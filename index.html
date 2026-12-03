@@ -178,6 +178,32 @@
         #ferramentaRtc .rtc-status-review { color: #fcd34d; border-color: #806820; }
         #ferramentaRtc .rtc-empty { padding: 28px 16px; border: 1px dashed var(--rtc-border); border-radius: 8px; text-align: center; }
         #ferramentaRtc .rtc-count { font-size: 13px; color: #cbd5e1; margin-top: 6px; }
+
+        #ferramentaCenarioCgo .cgo-aviso { border: 1px solid rgba(245, 158, 11, .4); background: rgba(69, 26, 3, .3); color: #fef3c7; border-radius: 8px; padding: 12px; font-size: 14px; }
+        #ferramentaCenarioCgo .cgo-texto-alerta { color: #fef3c7; }
+        #ferramentaCenarioCgo .cgo-legenda { color: #cbd5e1; font-size: 12px; margin: 0; }
+        #ferramentaCenarioCgo .cgo-campo { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+        #ferramentaCenarioCgo .cgo-rotulo { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+        #ferramentaCenarioCgo .cgo-obrigatorio { color: #f87171; font-weight: 700; }
+        #ferramentaCenarioCgo .cgo-info {
+            display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+            width: 16px; height: 16px; border: 1px solid #94a3b8; border-radius: 999px;
+            background: transparent; color: #cbd5e1; font: 700 10px/1 Georgia, serif; cursor: help; padding: 0;
+        }
+        #ferramentaCenarioCgo .cgo-info:hover, #ferramentaCenarioCgo .cgo-info:focus-visible { border-color: #ffc107; color: #ffc107; }
+        #ferramentaCenarioCgo .cgo-tooltip {
+            display: none; position: absolute; left: 0; right: 0; top: 24px; z-index: 40;
+            padding: 8px 10px; border: 1px solid #475569; border-radius: 6px; background: #0f172a;
+            color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 12px; font-weight: 500; line-height: 1.45; text-align: left;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .45); pointer-events: none;
+        }
+        #ferramentaCenarioCgo .cgo-info:hover .cgo-tooltip, #ferramentaCenarioCgo .cgo-info:focus .cgo-tooltip { display: block; }
+        #ferramentaCenarioCgo [aria-invalid="true"] { border-color: #f87171 !important; box-shadow: 0 0 0 1px #f87171; }
+        #ferramentaCenarioCgo .cgo-btn-confirmar { background: #fbbf24; color: #020617; }
+        #ferramentaCenarioCgo .cgo-btn-confirmar:hover:not(:disabled) { background: #fcd34d; }
+        #ferramentaCenarioCgo button:focus-visible, #ferramentaCenarioCgo input:focus-visible,
+        #ferramentaCenarioCgo select:focus-visible, #ferramentaCenarioCgo textarea:focus-visible { outline: 2px solid #ffc107; outline-offset: 2px; }
         #ferramentaRtc #rtcOrigem {
             color: #e2e8f0; background: #13161f; border: 1px solid var(--rtc-border);
             border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.6;
@@ -260,6 +286,8 @@
                 <div class="sidebar-group-label mt-2">Ferramentas</div>
                 <button onclick="abrirFerramentaViaSidebar('ipi')" class="sidebar-sublink">Atualização IPI</button>
                 <button onclick="abrirFerramentaViaSidebar('rtc')" class="sidebar-sublink">Implantador de Condições - RTC</button>
+                <button id="btnCenarioCgoSidebar" onclick="abrirFerramentaViaSidebar('cenarioCgo')" class="sidebar-sublink hidden">Cenários da Reforma por CGO</button>
+                <button id="btnReplicarTributacaoSidebar" onclick="abrirFerramentaViaSidebar('replicarTributacao')" class="sidebar-sublink hidden">Replicar Tributação</button>
                 <button onclick="abrirFerramentaViaSidebar('clientes')" class="sidebar-sublink">Adequação Tributária</button>
                 <button onclick="abrirFerramentaViaSidebar('regimes')" class="sidebar-sublink">Validador de Regimes/Divisões</button>
 
@@ -781,6 +809,148 @@
                     Central de Ferramentas em Lote
                 </h3>
                 <button onclick="fecharModalFerramentas()" class="text-slate-400 hover:text-amber-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 hover:border-amber-400 cursor-pointer transition-colors">← Voltar ao Início</button>
+            </div>
+
+            <div id="ferramentaCenarioCgo" class="p-6 flex flex-col gap-4 hidden">
+                <h4 class="text-white font-bold">Cadastro de cenário da Reforma Tributária por CGO</h4>
+                <p class="text-sm text-slate-300">Cria um cenário para o cliente selecionado, com o cClasTrib informado e todos os CGOs listados. Não altera o cClasTrib do produto.</p>
+                <div class="cgo-aviso">
+                    A precedência do cenário sobre a classificação do produto precisa ser confirmada em homologação Consinco. O payload da API não possui campo explícito de prioridade. Clientes em modo VPN ainda não são suportados por esta primeira entrega.
+                </div>
+                <p class="cgo-legenda">Campos marcados com <span class="cgo-obrigatorio">*</span> são obrigatórios. Campos opcionais vazios são enviados como <code>null</code>.</p>
+                <form id="formCenarioCgo" novalidate onsubmit="event.preventDefault(); revisarCadastroCenarioCgo()">
+                    <fieldset id="camposCenarioCgo" class="flex flex-col gap-4">
+                        <div class="cgo-campo">
+                            <div class="cgo-rotulo"><label for="selectClienteCenarioCgo">Cliente <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                            <select id="selectClienteCenarioCgo" required onchange="invalidarRevisaoCenarioCgo()" class="imendes-input border rounded p-2 w-full">
+                                <option value="">Selecione o Cliente...</option>
+                            </select>
+                        </div>
+                        <section class="border border-slate-700 rounded-lg p-4 flex flex-col gap-3">
+                            <h5 class="font-bold text-amber-300">Dados do cenário</h5>
+                            <div class="cgo-campo">
+                                <div class="cgo-rotulo">
+                                    <label for="cenarioCgoDesc">Descrição <span class="cgo-obrigatorio" aria-hidden="true">*</span></label>
+                                    <button type="button" class="cgo-info" aria-label="Ajuda sobre Descrição" aria-describedby="ajudaCenarioCgoDesc">i<span id="ajudaCenarioCgoDesc" role="tooltip" class="cgo-tooltip">Padrão: CST - Título CST - IMDS</span></button>
+                                </div>
+                                <input id="cenarioCgoDesc" required aria-describedby="ajudaCenarioCgoDesc" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                            </div>
+                            <div class="cgo-campo">
+                                <div class="cgo-rotulo">
+                                    <label for="cenarioCgoOrientacao">Orientação <span class="cgo-obrigatorio" aria-hidden="true">*</span></label>
+                                    <button type="button" class="cgo-info" aria-label="Ajuda sobre Orientação" aria-describedby="ajudaCenarioCgoOrientacao">i<span id="ajudaCenarioCgoOrientacao" role="tooltip" class="cgo-tooltip">Padrão: cClassTrib - descrição oficial - embasamento legal - IMDS</span></button>
+                                </div>
+                                <textarea id="cenarioCgoOrientacao" required rows="3" aria-describedby="ajudaCenarioCgoOrientacao" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()"></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoDataInicial">Data inicial <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoDataInicial" type="date" required class="imendes-input border rounded p-2 w-full" onchange="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoDataFinal">Data final</label></div>
+                                    <input id="cenarioCgoDataFinal" type="date" class="imendes-input border rounded p-2 w-full" onchange="invalidarRevisaoCenarioCgo()">
+                                </div>
+                            </div>
+                        </section>
+                        <section class="border border-slate-700 rounded-lg p-4 flex flex-col gap-3">
+                            <h5 class="font-bold text-amber-300">CGOs</h5>
+                            <div class="cgo-campo">
+                                <div class="cgo-rotulo"><label for="cenarioCgoValores">Um CGO por linha <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                <textarea id="cenarioCgoValores" required rows="5" placeholder="Ex.: 123&#10;456" class="imendes-input border rounded p-2 w-full font-mono" oninput="invalidarRevisaoCenarioCgo()"></textarea>
+                            </div>
+                            <p class="text-xs text-slate-400">Os valores serão enviados como texto, preservando zeros à esquerda. Linhas vazias serão ignoradas; não repita CGOs.</p>
+                        </section>
+                        <section class="border border-slate-700 rounded-lg p-4 flex flex-col gap-3">
+                            <h5 class="font-bold text-amber-300">Imposto</h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoIdImposto">idImposto <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <select id="cenarioCgoIdImposto" required class="imendes-input border rounded p-2 w-full" onchange="invalidarRevisaoCenarioCgo()">
+                                        <option value="">Selecione...</option>
+                                        <option value="1">CBS</option>
+                                        <option value="2">IBS</option>
+                                        <option value="3">IS</option>
+                                    </select>
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoAliquota">aliquota <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoAliquota" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoPerAliquotaReducao">perAliquotaReducao <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoPerAliquotaReducao" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoAliquotaMunicipio">aliquotaMunicipio <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoAliquotaMunicipio" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo">
+                                        <label for="cenarioCgoIdFormula">idFormula <span class="cgo-obrigatorio" aria-hidden="true">*</span></label>
+                                        <button type="button" class="cgo-info" aria-label="Ajuda sobre idFormula" aria-describedby="ajudaCenarioCgoIdFormula">i<span id="ajudaCenarioCgoIdFormula" role="tooltip" class="cgo-tooltip">Cada cliente tem um ID diferente, necessário validar no ERP Web.</span></button>
+                                    </div>
+                                    <input id="cenarioCgoIdFormula" type="number" min="0" step="any" required aria-describedby="ajudaCenarioCgoIdFormula" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo">
+                                        <label for="cenarioCgoCodigoCst">codigoTribCst <span class="cgo-obrigatorio" aria-hidden="true">*</span></label>
+                                        <button type="button" class="cgo-info" aria-label="Ajuda sobre codigoTribCst" aria-describedby="ajudaCenarioCgoCodigoCst">i<span id="ajudaCenarioCgoCodigoCst" role="tooltip" class="cgo-tooltip">CST do cClassTrib</span></button>
+                                    </div>
+                                    <input id="cenarioCgoCodigoCst" required aria-describedby="ajudaCenarioCgoCodigoCst" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo">
+                                        <label for="cenarioCgoCodigoCclass">codigoTribCclassTrib <span class="cgo-obrigatorio" aria-hidden="true">*</span></label>
+                                        <button type="button" class="cgo-info" aria-label="Ajuda sobre codigoTribCclassTrib" aria-describedby="ajudaCenarioCgoCodigoCclass">i<span id="ajudaCenarioCgoCodigoCclass" role="tooltip" class="cgo-tooltip">cClassTrib</span></button>
+                                    </div>
+                                    <input id="cenarioCgoCodigoCclass" required aria-describedby="ajudaCenarioCgoCodigoCclass" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoCodigoCredPres">codigoTribCCredPres</label></div>
+                                    <input id="cenarioCgoCodigoCredPres" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoPerAliqCredPres">perAliqCCredPres <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoPerAliqCredPres" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoPerAliqRedCredPres">perAliqRedCCredPres <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                    <input id="cenarioCgoPerAliqRedCredPres" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoIndRegular">indRegular</label></div>
+                                    <input id="cenarioCgoIndRegular" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoIndDiferido">indDiferido</label></div>
+                                    <input id="cenarioCgoIndDiferido" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoIndMonofasico">indMonofasico</label></div>
+                                    <input id="cenarioCgoIndMonofasico" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                                <div class="cgo-campo">
+                                    <div class="cgo-rotulo"><label for="cenarioCgoPerDiferimento">perDiferimento</label></div>
+                                    <input id="cenarioCgoPerDiferimento" type="number" min="0" step="any" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                </div>
+                            </div>
+                        </section>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="submit" class="imendes-btn px-4 py-2 rounded-lg text-sm font-bold">Revisar payload</button>
+                            <button id="btnConfirmarCenarioCgo" type="button" onclick="confirmarCadastroCenarioCgo()" class="hidden cgo-btn-confirmar px-4 py-2 rounded-lg text-sm font-bold">Confirmar e cadastrar</button>
+                        </div>
+                        <label id="cenarioCgoConferidoContainer" class="hidden text-sm cgo-texto-alerta">
+                            <input id="cenarioCgoConferido" type="checkbox" onchange="atualizarConfirmacaoCenarioCgo()">
+                            Já conferi no ERP que o cenário não foi criado e autorizo uma nova tentativa.
+                        </label>
+                        <p id="statusCenarioCgo" role="status" aria-live="polite" class="text-sm text-slate-200">Preencha os dados e revise o payload antes do cadastro.</p>
+                        <details id="revisaoCenarioCgo" class="hidden border border-slate-700 rounded-lg p-3">
+                            <summary class="cursor-pointer text-sm font-bold">Payload que será enviado</summary>
+                            <pre id="previewCenarioCgo" class="mt-3 max-h-[420px] overflow-auto whitespace-pre-wrap break-all text-xs text-slate-200"></pre>
+                        </details>
+                    </fieldset>
+                </form>
             </div>
 
             <div id="ferramentaConsultaApi" class="p-6 flex flex-col gap-4 hidden">
@@ -1327,6 +1497,131 @@
                 </div>
             </div>
 
+            <div id="ferramentaReplicarTributacao" class="p-4 sm:p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
+                <div>
+                    <h4 class="text-slate-100 text-lg font-semibold mb-2">Replicar Tributação</h4>
+                    <p class="text-slate-400 text-sm">Atualize tags de regras existentes ou crie no destino as regras por UF que só existem na origem, inclusive entre clientes. A origem e o destino devem ser compatíveis.</p>
+                    <p class="text-amber-300 text-xs mt-2">A alteração só será enviada depois da revisão da prévia e da confirmação explícita.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <section class="rounded-lg border border-slate-700 p-4 flex flex-col gap-3">
+                        <h5 class="text-amber-300 font-semibold">Origem</h5>
+                        <div>
+                            <label for="selectClienteReplicarOrigem" class="block">Cliente de origem</label>
+                            <select id="selectClienteReplicarOrigem" onchange="invalidarReplicacaoTributacao(true)" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="">Carregando...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inputIdReplicarOrigem" class="block">ID da tributação de origem</label>
+                            <input id="inputIdReplicarOrigem" type="text" inputmode="numeric" maxlength="100" oninput="invalidarReplicacaoTributacao(true)" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: 4693">
+                        </div>
+                    </section>
+                    <section class="rounded-lg border border-slate-700 p-4 flex flex-col gap-3">
+                        <h5 class="text-amber-300 font-semibold">Destino</h5>
+                        <div>
+                            <label for="selectClienteReplicarDestino" class="block">Cliente de destino</label>
+                            <select id="selectClienteReplicarDestino" onchange="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="">Carregando...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inputIdReplicarDestino" class="block">ID da tributação de destino</label>
+                            <input id="inputIdReplicarDestino" type="text" inputmode="numeric" maxlength="100" oninput="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="ID existente no cliente de destino">
+                        </div>
+                    </section>
+                </div>
+                <div class="rounded-lg border border-slate-700 p-4 flex flex-col gap-4">
+                    <div>
+                        <h5 class="text-slate-200 font-semibold">Filtros opcionais</h5>
+                        <p class="text-slate-400 text-xs mt-1">Sem filtros, serão consideradas todas as regras e tags copiáveis da origem. Separe vários valores por vírgula ou ponto e vírgula.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div>
+                            <label for="inputFiltroRegimeReplicar" class="block">Regime (idRegTributacao)</label>
+                            <input id="inputFiltroRegimeReplicar" oninput="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: 1;2">
+                        </div>
+                        <div>
+                            <label for="inputFiltroTipoReplicar" class="block">Tipo</label>
+                            <input id="inputFiltroTipoReplicar" oninput="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: EI;ED;SN">
+                        </div>
+                        <div>
+                            <label for="inputFiltroUfEmpresaReplicar" class="block">UF empresa</label>
+                            <input id="inputFiltroUfEmpresaReplicar" oninput="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: SP;RJ">
+                        </div>
+                        <div>
+                            <label for="inputFiltroUfClienteReplicar" class="block">UF cliente/fornecedor</label>
+                            <input id="inputFiltroUfClienteReplicar" oninput="invalidarReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: SP;RJ">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="inputBuscaTagsReplicar" class="block">Tags (opcional)</label>
+                        <input id="inputBuscaTagsReplicar" type="search" oninput="buscarTagsReplicar()" disabled class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Buscar tag pelo nome...">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                            <p id="contadorTagsReplicar" aria-live="polite" class="text-slate-300 text-xs">As tags aparecerão após carregar a origem.</p>
+                            <div class="flex gap-2">
+                                <button id="btnSelecionarTagsVisiveisReplicar" type="button" onclick="selecionarTagsVisiveisReplicar()" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Selecionar filtradas</button>
+                                <button id="btnLimparTagsReplicar" type="button" onclick="limparTagsReplicar()" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Usar todas</button>
+                            </div>
+                        </div>
+                        <div id="tagsSelecionadasReplicar" aria-label="Tags selecionadas" class="flex flex-wrap gap-2 min-h-1 mt-2"></div>
+                        <div id="listaTagsReplicar" role="group" aria-label="Tags disponíveis" class="mt-2 max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/60 p-2">
+                            <p class="text-slate-500 text-xs p-2">Carregue a origem para escolher tags.</p>
+                        </div>
+                        <div class="flex items-center justify-center gap-3 mt-2">
+                            <button id="btnPaginaAnteriorTagsReplicar" type="button" onclick="mudarPaginaTagsReplicar(-1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">← Anterior</button>
+                            <span id="paginaTagsReplicar" aria-live="polite" class="text-slate-300 text-xs">Página 0 de 0</span>
+                            <button id="btnProximaPaginaTagsReplicar" type="button" onclick="mudarPaginaTagsReplicar(1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Próxima →</button>
+                        </div>
+                        <p id="ajudaTagsReplicar" class="text-slate-400 text-xs mt-1">Carregue a origem para listar as tags disponíveis. A seleção de tags vale para atualizações; regras novas usam o JSON completo da origem, com o ID do destino e sem os campos de auditoria.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button id="btnCarregarOrigemReplicar" onclick="carregarOrigemReplicarTributacao()" class="imendes-btn px-5 py-2.5 text-sm rounded-lg cursor-pointer">Carregar origem e tags</button>
+                        <button id="btnGerarPreviaReplicar" onclick="gerarPreviaReplicarTributacao()" disabled class="imendes-btn px-5 py-2.5 text-sm rounded-lg cursor-pointer disabled:opacity-50">Gerar prévia</button>
+                    </div>
+                </div>
+                <p id="statusReplicarTributacao" role="status" aria-live="polite" class="text-slate-300 text-sm whitespace-pre-wrap"></p>
+                <section id="revisaoReplicarTributacao" class="hidden rounded-lg border border-slate-700 p-4 flex flex-col gap-4">
+                    <div>
+                        <h5 class="text-slate-100 font-semibold">Revisão das operações</h5>
+                        <p id="resumoReplicarTributacao" class="text-slate-400 text-xs mt-1"></p>
+                    </div>
+                    <div id="secaoPatchesReplicarTributacao" class="overflow-auto max-h-[28rem]">
+                        <table class="w-full text-xs text-left">
+                            <thead class="sticky top-0 bg-slate-900">
+                                <tr class="text-slate-400">
+                                    <th class="p-2 border-b border-slate-700">PATCH / parâmetros de destino</th>
+                                    <th class="p-2 border-b border-slate-700">Tag</th>
+                                    <th class="p-2 border-b border-slate-700">Destino atual</th>
+                                    <th class="p-2 border-b border-slate-700">Valor da origem</th>
+                                    <th class="p-2 border-b border-slate-700">Payload</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyPreviaReplicarTributacao"></tbody>
+                        </table>
+                    </div>
+                    <section id="revisaoCriacoesReplicarTributacao" class="hidden flex flex-col gap-3">
+                        <div>
+                            <h5 class="text-slate-100 font-semibold">Regras que precisam ser criadas</h5>
+                            <p class="text-amber-300 text-xs mt-1">Cada criação exige autorização individual. O JSON abaixo é o corpo enviado ao POST no destino; os campos de auditoria são gerados pelo ERP. A seleção de tags afeta somente atualizações de regras existentes.</p>
+                        </div>
+                        <div class="overflow-auto max-h-[28rem]">
+                            <table class="w-full text-xs text-left">
+                                <thead class="sticky top-0 bg-slate-900">
+                                    <tr class="text-slate-400">
+                                        <th class="p-2 border-b border-slate-700">Autorizar</th>
+                                        <th class="p-2 border-b border-slate-700">Regra</th>
+                                        <th class="p-2 border-b border-slate-700">POST / JSON a criar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyCriacoesReplicarTributacao"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <button id="btnConfirmarReplicarTributacao" onclick="confirmarReplicacaoTributacao()" disabled class="hidden imendes-btn self-start px-5 py-2.5 text-sm rounded-lg cursor-pointer disabled:opacity-50">Confirmar e aplicar selecionados</button>
+                </section>
+            </div>
+
             <!-- CONSULTA DE AGENDAMENTOS -->
             <div id="ferramentaAgendamentos" class="p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
                 <div class="bg-cyan-950/30 border border-cyan-900/50 p-4 rounded-lg">
@@ -1734,10 +2029,10 @@
     </dialog>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyDnpw47IEtfuVQd890anTM5JdKI96n9HmZGvLe64upPQhPPPsyKMRwr-iCcTYKjMZ-/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.52.6";
+        const VERSAO_FRONT = "v5.53.0";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -1775,8 +2070,26 @@
             // Nao persistir tokens, credenciais, respostas de API ou payloads completos no navegador.
             for (const campo of ['sku', 'ean', 'idFamilia', 'idDivisao', 'idTributacao', 'novoIdTributacao',
                 'idCenario', 'idCenarioAntigo', 'novoIdCenario', 'tipoImposto', 'valorIpi', 'skus',
-                'familias', 'page', 'titulo', 'status', 'dataInicio', 'arquivo', 'linhas', 'quantidade', 'sistema', 'aba', 'view', 'tipo', 'etapa']) {
+                'familias', 'page', 'titulo', 'status', 'dataInicio', 'arquivo', 'linhas', 'quantidade',
+                'qtdCgos', 'codigoTribCclassTrib', 'modoExecucao', 'sistema', 'aba', 'view', 'tipo', 'etapa',
+                'idRegimeTributacao', 'idRegTributacao', 'ufEmpresa', 'ufClienteFornecedor',
+                'clienteOrigem', 'idTributacaoOrigem']) {
                 if (parametros[campo] !== undefined) detalhes[campo] = String(parametros[campo]).slice(0, 2000);
+            }
+            if (Array.isArray(parametros.operacoes)) {
+                detalhes.tagsAlteradas = {
+                    quantidadeOperacoes: parametros.operacoes.length,
+                    paths: parametros.operacoes.map(operacao => operacao && operacao.path).filter(Boolean)
+                };
+            }
+            if (parametros.regra && typeof parametros.regra === 'object') {
+                detalhes.regraCriada = {
+                    idRegTributacao: parametros.regra.idRegTributacao,
+                    tipo: parametros.regra.tipo,
+                    ufEmpresa: parametros.regra.ufEmpresa,
+                    ufClienteFornecedor: parametros.regra.ufClienteFornecedor,
+                    quantidadeCampos: Object.keys(parametros.regra).length
+                };
             }
             return detalhes;
         }
@@ -2377,6 +2690,14 @@
         }
 
         function abrirFerramentaViaSidebar(aba) {
+            if (aba === 'cenarioCgo' && !perfilPodeUsarCenarioCgo()) {
+                alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
+                return;
+            }
+            if (aba === 'replicarTributacao' && !perfilPodeUsarCenarioCgo()) {
+                alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
+                return;
+            }
             abrirModalFerramentas();
             if (!document.getElementById('modalFerramentas').classList.contains('hidden')) alternarAbaFerramenta(aba);
         }
@@ -2389,6 +2710,8 @@
         function atualizarVisibilidadeAdmin() {
             const perfil = (localStorage.getItem('imendes_perfil') || '').toLowerCase();
             document.getElementById('grupoAdminSidebar').classList.toggle('hidden', perfil !== 'admin');
+            document.getElementById('btnCenarioCgoSidebar').classList.toggle('hidden', perfil !== 'admin' && perfil !== 'user');
+            document.getElementById('btnReplicarTributacaoSidebar').classList.toggle('hidden', perfil !== 'admin' && perfil !== 'user');
             aplicarRestricoesPerfil();
         }
 
@@ -2684,7 +3007,8 @@
         const ACOES_SOMENTE_ESCRITA = new Set([
             'atualizar_ipi', 'atualizar_tributacao', 'incluir_condicao_cenario',
             'alterar_condicao_cenario', 'excluir_condicao_cenario', 'vincular_cenarios_lote',
-            'salvar_status_regimes_divisoes', 'salvar_observacao_regime_divisao'
+            'salvar_status_regimes_divisoes', 'salvar_observacao_regime_divisao', 'replicar_tributacao',
+            'criar_tributacao_uf'
         ]);
 
         // Ações que só mexem na planilha de controle (nunca falam com a API TOTVS do cliente) -
@@ -2789,6 +3113,23 @@
                             fetchOptions.method = 'PATCH';
                             fetchOptions.headers["Content-Type"] = "application/json";
                             fetchOptions.body = JSON.stringify([{ "path": "idTributacao", "op": "replace", "value": String(novoIdTributacao) }]);
+                        } else if (action === 'replicar_tributacao') {
+                            const query = new URLSearchParams({
+                                idTributacao: parametrosAdicionais.idTributacao,
+                                idRegimeTributacao: parametrosAdicionais.idRegimeTributacao,
+                                tipo: parametrosAdicionais.tipo,
+                                ufEmpresa: parametrosAdicionais.ufEmpresa,
+                                ufClienteFornecedor: parametrosAdicionais.ufClienteFornecedor
+                            });
+                            urlLocal = `${cliente.urlBase.replace(/\/+$/, '')}/CadastrosEstruturaisAPI/api/v1/Tributacao/uf?${query.toString()}`;
+                            fetchOptions.method = 'PATCH';
+                            fetchOptions.headers["Content-Type"] = "application/json";
+                            fetchOptions.body = JSON.stringify(parametrosAdicionais.operacoes);
+                        } else if (action === 'criar_tributacao_uf') {
+                            urlLocal = `${cliente.urlBase.replace(/\/+$/, '')}/CadastrosEstruturaisAPI/api/v1/Tributacao/tributacao-uf`;
+                            fetchOptions.method = 'POST';
+                            fetchOptions.headers["Content-Type"] = "application/json";
+                            fetchOptions.body = JSON.stringify(parametrosAdicionais.regra);
                         } else if (action === 'vincular_cenarios_lote') {
                             urlLocal = `${cliente.urlBase}/ConfiguradorCenariosTributariosAPI/api/v1/Cenarios/${parametrosAdicionais.idCenario}/condicoes`;
                             const famArray = parametrosAdicionais.familias.split(',');
@@ -2837,6 +3178,8 @@
 
                         if (action === 'atualizar_ipi' && (response.status === 200 || response.status === 204)) return { sucesso: true, mensagem: "IPI Atualizado (Local)" };
                         if (action === 'atualizar_tributacao' && (response.status === 200 || response.status === 204)) return { sucesso: true, mensagem: "ID de Tributação atualizado com sucesso.", statusCode: response.status };
+                        if (action === 'replicar_tributacao' && (response.status === 200 || response.status === 204)) return { sucesso: true, mensagem: 'Tags tributárias atualizadas.', statusCode: response.status };
+                        if (action === 'criar_tributacao_uf' && [200, 201, 204].includes(response.status)) return { sucesso: true, mensagem: 'Regra tributária criada.', statusCode: response.status };
                         if (action === 'vincular_cenarios_lote' && response.ok) return { sucesso: true, mensagem: "Vinculado (Local)" };
                         if (action === 'excluir_condicao_cenario' && (response.status === 200 || response.status === 204)) return { sucesso: true, statusCode: response.status };
 
@@ -2865,6 +3208,26 @@
             // ==== FLUXO NUVEM (VIA APPS SCRIPT) ====
             else {
                 try {
+                    if (action === 'replicar_tributacao' || action === 'criar_tributacao_uf') {
+                        const response = await fetch(WEB_APP_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({
+                                ...parametrosAdicionais,
+                                action,
+                                cliente: clienteId,
+                                authToken: localStorage.getItem('imendes_token') || ''
+                            })
+                        });
+                        if (!response.ok) throw new Error(`Google Apps Script: HTTP ${response.status}. Verifique o destino antes de repetir.`);
+                        const resultado = await response.json();
+                        if (tratarSessaoExpirada(resultado, action, clienteId, parametrosAdicionais)) return { erro: resultado.erro, statusCode: 401 };
+                        if (resultado.avisoAuditoria) {
+                            auditoriaAvisoServidor = resultado.avisoAuditoria;
+                            avisarAuditoria(resultado.avisoAuditoria);
+                        }
+                        return resultado;
+                    }
                     let urlGas = `${WEB_APP_URL}?action=${action}&cliente=${encodeURIComponent(clienteId)}`;
                     for (let key in parametrosAdicionais) {
                         urlGas += `&${key}=${encodeURIComponent(parametrosAdicionais[key])}`;
@@ -3049,6 +3412,9 @@
                 const selectRegimes = document.getElementById('selectClienteRegimes');
                 const selectAgendamentos = document.getElementById('selectClienteAgendamentos');
                 const selectTributacaoUf = document.getElementById('selectClienteTributacaoUf');
+                const selectReplicarOrigem = document.getElementById('selectClienteReplicarOrigem');
+                const selectReplicarDestino = document.getElementById('selectClienteReplicarDestino');
+                const selectClienteCenarioCgo = document.getElementById('selectClienteCenarioCgo');
                 
                 selectMain.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectIpi.innerHTML = '<option value="">Selecione o Cliente...</option>';
@@ -3057,6 +3423,9 @@
                 selectRegimes.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectAgendamentos.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectTributacaoUf.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                selectReplicarOrigem.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                selectReplicarDestino.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                selectClienteCenarioCgo.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 
                 if (data.clientes && Array.isArray(data.clientes)) {
                     data.clientes.forEach(c => {
@@ -3076,6 +3445,9 @@
                         selectRegimes.appendChild(optRegimes);
                         selectAgendamentos.appendChild(optAgendamentos);
                         selectTributacaoUf.appendChild(new Option(c.nome + tagLocal, c.id));
+                        selectReplicarOrigem.appendChild(new Option(c.nome + tagLocal, c.id));
+                        selectReplicarDestino.appendChild(new Option(c.nome + tagLocal, c.id));
+                        selectClienteCenarioCgo.appendChild(new Option(c.nome + tagLocal, c.id));
                     });
                 }
             } catch (error) {
@@ -3792,6 +4164,7 @@
                 document.getElementById('selectClienteRegimes').value = clienteMain;
                 document.getElementById('selectClienteAgendamentos').value = clienteMain;
                 document.getElementById('selectClienteTributacaoUf').value = clienteMain;
+                document.getElementById('selectClienteCenarioCgo').value = clienteMain;
             }
             mostrarView('ferramentas');
         }
@@ -3801,11 +4174,21 @@
         }
 
         function alternarAbaFerramenta(aba) {
-            ['ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf'].forEach(f => {
+            if (aba === 'cenarioCgo' && !perfilPodeUsarCenarioCgo()) {
+                alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
+                return;
+            }
+            if (aba === 'replicarTributacao' && !perfilPodeUsarCenarioCgo()) {
+                alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
+                return;
+            }
+            ['ferramentaCenarioCgo', 'ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf', 'ferramentaReplicarTributacao'].forEach(f => {
                 document.getElementById(f).classList.add('hidden');
             });
 
-            if (aba === 'consultaApi') {
+            if (aba === 'cenarioCgo') {
+                document.getElementById('ferramentaCenarioCgo').classList.remove('hidden');
+            } else if (aba === 'consultaApi') {
                 document.getElementById('ferramentaConsultaApi').classList.remove('hidden');
             } else if (aba === 'ipi') {
                 document.getElementById('ferramentaIpi').classList.remove('hidden');
@@ -3821,6 +4204,267 @@
                 document.getElementById('ferramentaAgendamentos').classList.remove('hidden');
             } else if (aba === 'tributacaoUf') {
                 document.getElementById('ferramentaTributacaoUf').classList.remove('hidden');
+            } else if (aba === 'replicarTributacao') {
+                document.getElementById('ferramentaReplicarTributacao').classList.remove('hidden');
+            }
+        }
+
+        let cenarioCgoRevisao = null;
+        let cenarioCgoEnvioAtivo = false;
+        let cenarioCgoResultadoIndeterminado = false;
+        let cenarioCgoCadastroConcluido = false;
+
+        function perfilPodeUsarCenarioCgo() {
+            const perfil = (localStorage.getItem('imendes_perfil') || '').toLowerCase();
+            return perfil === 'user' || perfil === 'admin';
+        }
+
+        function invalidarRevisaoCenarioCgo() {
+            cenarioCgoRevisao = null;
+            cenarioCgoCadastroConcluido = false;
+            const campoAtivo = document.activeElement;
+            if (campoAtivo && campoAtivo.getAttribute('aria-invalid') === 'true' && String(campoAtivo.value || '').trim()) {
+                campoAtivo.removeAttribute('aria-invalid');
+            }
+            document.getElementById('btnConfirmarCenarioCgo').classList.add('hidden');
+            document.getElementById('revisaoCenarioCgo').classList.add('hidden');
+            document.getElementById('cenarioCgoConferidoContainer').classList.add('hidden');
+            document.getElementById('cenarioCgoConferido').checked = false;
+            const status = document.getElementById('statusCenarioCgo');
+            status.textContent = cenarioCgoResultadoIndeterminado
+                ? 'O resultado anterior é indeterminado. Confira o ERP antes de revisar uma nova tentativa.'
+                : 'Os dados foram alterados. Revise novamente antes de cadastrar.';
+        }
+
+        function coletarPayloadCenarioCgo() {
+            const valor = id => document.getElementById(id).value;
+            const texto = id => valor(id).trim();
+            const falha = (mensagem, campos) => Object.assign(new Error(mensagem), { campos });
+            const camposNumericos = [
+                ['cenarioCgoAliquota', 'aliquota'],
+                ['cenarioCgoPerAliquotaReducao', 'perAliquotaReducao'],
+                ['cenarioCgoAliquotaMunicipio', 'aliquotaMunicipio'],
+                ['cenarioCgoIdFormula', 'idFormula'],
+                ['cenarioCgoPerAliqCredPres', 'perAliqCCredPres'],
+                ['cenarioCgoPerAliqRedCredPres', 'perAliqRedCCredPres'],
+                ['cenarioCgoPerDiferimento', 'perDiferimento']
+            ];
+            const numerosIlegiveis = camposNumericos.filter(([id]) => {
+                const validade = document.getElementById(id).validity;
+                return Boolean(validade && validade.badInput);
+            });
+            if (numerosIlegiveis.length) {
+                throw falha('Valor numérico inválido em: ' + numerosIlegiveis.map(([, rotulo]) => rotulo).join(', ') + '.',
+                    numerosIlegiveis.map(([id]) => id));
+            }
+
+            const obrigatorios = [
+                ['selectClienteCenarioCgo', 'Cliente'],
+                ['cenarioCgoDesc', 'Descrição'],
+                ['cenarioCgoOrientacao', 'Orientação'],
+                ['cenarioCgoDataInicial', 'Data inicial'],
+                ['cenarioCgoValores', 'CGOs'],
+                ['cenarioCgoIdImposto', 'idImposto'],
+                ['cenarioCgoAliquota', 'aliquota'],
+                ['cenarioCgoPerAliquotaReducao', 'perAliquotaReducao'],
+                ['cenarioCgoAliquotaMunicipio', 'aliquotaMunicipio'],
+                ['cenarioCgoIdFormula', 'idFormula'],
+                ['cenarioCgoCodigoCst', 'codigoTribCst'],
+                ['cenarioCgoCodigoCclass', 'codigoTribCclassTrib'],
+                ['cenarioCgoPerAliqCredPres', 'perAliqCCredPres'],
+                ['cenarioCgoPerAliqRedCredPres', 'perAliqRedCCredPres']
+            ];
+            const faltantes = obrigatorios.filter(([id]) => !texto(id));
+            if (faltantes.length) {
+                throw falha('Preencha os campos obrigatórios: ' + faltantes.map(([, rotulo]) => rotulo).join(', ') + '.',
+                    faltantes.map(([id]) => id));
+            }
+
+            const idImposto = texto('cenarioCgoIdImposto');
+            if (!['1', '2', '3'].includes(idImposto)) throw falha('Selecione o imposto: CBS, IBS ou IS.', ['cenarioCgoIdImposto']);
+
+            const dataInicial = texto('cenarioCgoDataInicial');
+            const dataFinal = texto('cenarioCgoDataFinal');
+            if (dataFinal && dataFinal < dataInicial) {
+                throw falha('A validade final não pode anteceder a validade inicial.', ['cenarioCgoDataFinal']);
+            }
+
+            const cgos = valor('cenarioCgoValores').split(/\r?\n/).map(cgo => cgo.trim()).filter(Boolean);
+            if (!cgos.length) throw falha('Informe pelo menos um CGO, um por linha.', ['cenarioCgoValores']);
+            if (new Set(cgos).size !== cgos.length) throw falha('A lista contém CGOs repetidos.', ['cenarioCgoValores']);
+
+            const numero = id => {
+                const convertido = Number(texto(id));
+                if (!Number.isFinite(convertido) || convertido < 0) {
+                    throw falha('Informe valores numéricos válidos maiores ou iguais a zero.', [id]);
+                }
+                return convertido;
+            };
+            const numeroOpcional = id => texto(id) === '' ? null : numero(id);
+            const textoOpcional = id => texto(id) || null;
+            return {
+                descCenario: texto('cenarioCgoDesc'),
+                orientacao: texto('cenarioCgoOrientacao'),
+                dtaInicialValidade: dataInicial,
+                dtaFinalValidade: dataFinal || null,
+                cenarioCondicaoItem: cgos.map(cgo => ({
+                    idCondicao: 5,
+                    identificador: 'CGO',
+                    valor: cgo,
+                    indTipoEntidade: 'N'
+                })),
+                cenarioImposto: {
+                    idImposto,
+                    aliquota: numero('cenarioCgoAliquota'),
+                    perAliquotaReducao: numero('cenarioCgoPerAliquotaReducao'),
+                    aliquotaMunicipio: numero('cenarioCgoAliquotaMunicipio'),
+                    idFormula: numero('cenarioCgoIdFormula'),
+                    codigoTribCst: texto('cenarioCgoCodigoCst'),
+                    codigoTribCclassTrib: texto('cenarioCgoCodigoCclass'),
+                    codigoTribCCredPres: textoOpcional('cenarioCgoCodigoCredPres'),
+                    perAliqCCredPres: numero('cenarioCgoPerAliqCredPres'),
+                    perAliqRedCCredPres: numero('cenarioCgoPerAliqRedCredPres'),
+                    indRegular: textoOpcional('cenarioCgoIndRegular'),
+                    indDiferido: textoOpcional('cenarioCgoIndDiferido'),
+                    indMonofasico: textoOpcional('cenarioCgoIndMonofasico'),
+                    perDiferimento: numeroOpcional('cenarioCgoPerDiferimento')
+                }
+            };
+        }
+
+        function marcarCamposInvalidosCenarioCgo(ids) {
+            document.querySelectorAll('#formCenarioCgo [aria-invalid="true"]').forEach(campo => campo.removeAttribute('aria-invalid'));
+            ids.forEach(id => document.getElementById(id).setAttribute('aria-invalid', 'true'));
+            if (ids.length) document.getElementById(ids[0]).focus();
+        }
+
+        function revisarCadastroCenarioCgo() {
+            if (!perfilPodeUsarCenarioCgo()) {
+                alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
+                return;
+            }
+            const clienteId = document.getElementById('selectClienteCenarioCgo').value;
+            try {
+                const payload = coletarPayloadCenarioCgo();
+                const cliente = bdClientes[clienteId];
+                if (!cliente) {
+                    throw Object.assign(new Error('Selecione um cliente válido.'), { campos: ['selectClienteCenarioCgo'] });
+                }
+                if (cliente.modoVpn) {
+                    throw Object.assign(new Error('Cadastro indisponível: clientes em modo VPN ainda não são suportados. Não haverá envio pelo navegador.'),
+                        { campos: ['selectClienteCenarioCgo'] });
+                }
+                marcarCamposInvalidosCenarioCgo([]);
+                const serializado = JSON.stringify(payload, null, 2);
+                if (cenarioCgoCadastroConcluido && cenarioCgoRevisao &&
+                    cenarioCgoRevisao.clienteId === clienteId && cenarioCgoRevisao.serializado === serializado) {
+                    document.getElementById('statusCenarioCgo').textContent = 'Este payload já foi cadastrado. Altere os dados apenas se precisar criar outro cenário.';
+                    return;
+                }
+                cenarioCgoRevisao = { clienteId, payload, serializado };
+                document.getElementById('previewCenarioCgo').textContent = serializado;
+                document.getElementById('revisaoCenarioCgo').classList.remove('hidden');
+                document.getElementById('btnConfirmarCenarioCgo').classList.remove('hidden');
+                document.getElementById('cenarioCgoConferidoContainer').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
+                document.getElementById('statusCenarioCgo').textContent = 'Confira o cliente e o payload. A confirmação enviará um único cenário com todos os CGOs listados.';
+            } catch (erro) {
+                cenarioCgoRevisao = null;
+                marcarCamposInvalidosCenarioCgo(erro.campos || []);
+                document.getElementById('statusCenarioCgo').textContent = erro.message;
+                document.getElementById('btnConfirmarCenarioCgo').classList.add('hidden');
+                document.getElementById('revisaoCenarioCgo').classList.add('hidden');
+            }
+        }
+
+        function atualizarConfirmacaoCenarioCgo() {
+            const botao = document.getElementById('btnConfirmarCenarioCgo');
+            botao.textContent = cenarioCgoResultadoIndeterminado
+                ? 'Confirmar nova tentativa após conferência'
+                : 'Confirmar e cadastrar';
+        }
+
+        async function confirmarCadastroCenarioCgo() {
+            if (cenarioCgoEnvioAtivo || !cenarioCgoRevisao || !perfilPodeUsarCenarioCgo()) return;
+            if (cenarioCgoRevisao.clienteId !== document.getElementById('selectClienteCenarioCgo').value) {
+                invalidarRevisaoCenarioCgo();
+                return;
+            }
+            if (cenarioCgoResultadoIndeterminado && !document.getElementById('cenarioCgoConferido').checked) {
+                alert('Confira os cenários no ERP antes de autorizar uma nova tentativa.');
+                return;
+            }
+            const cliente = bdClientes[cenarioCgoRevisao.clienteId];
+            if (!cliente || cliente.modoVpn) {
+                document.getElementById('statusCenarioCgo').textContent = 'Cadastro indisponível: selecione um cliente acessível pelo modo nuvem.';
+                return;
+            }
+            if (!confirm('Confirma o cadastro de um cenário no cliente selecionado? Após o envio, não repita a operação sem conferir o ERP.')) return;
+            const clienteId = cenarioCgoRevisao.clienteId;
+            const payload = cenarioCgoRevisao.payload;
+            const authToken = localStorage.getItem('imendes_token') || '';
+            const detalhesAuditoria = {
+                qtdCgos: payload.cenarioCondicaoItem.length,
+                codigoTribCclassTrib: payload.cenarioImposto.codigoTribCclassTrib,
+                modoExecucao: 'nuvem'
+            };
+            if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, 'navegador', 'inicio') === false) return;
+
+            cenarioCgoEnvioAtivo = true;
+            cenarioCgoResultadoIndeterminado = false;
+            document.getElementById('camposCenarioCgo').disabled = true;
+            document.getElementById('statusCenarioCgo').textContent = 'Enviando ao Consinco. Não feche a tela nem repita o envio.';
+            const iniciadoEm = Date.now();
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 60000);
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: controller.signal,
+                    body: JSON.stringify({ action: 'cadastrar_cenario_cgo', authToken, cliente: clienteId, payload })
+                });
+                if (!response.ok) throw new Error('Resposta HTTP ' + response.status + ' do Inspector.');
+                const resultado = await response.json();
+                if (tratarSessaoExpirada(resultado, 'cadastrar_cenario_cgo', clienteId, detalhesAuditoria)) {
+                    document.getElementById('statusCenarioCgo').textContent = 'Sessão expirada. Faça login novamente; nenhuma confirmação de cadastro foi recebida.';
+                    cenarioCgoRevisao = null;
+                    return;
+                }
+                if (resultado.sucesso !== true) {
+                    cenarioCgoResultadoIndeterminado = resultado.resultadoIndeterminado === true || Number(resultado.statusCode) >= 500;
+                    cenarioCgoRevisao = cenarioCgoResultadoIndeterminado ? cenarioCgoRevisao : null;
+                    document.getElementById('btnConfirmarCenarioCgo').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
+                    document.getElementById('cenarioCgoConferidoContainer').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
+                    const mensagem = [resultado.erro || 'O cadastro não foi confirmado.', resultado.detalhes].filter(Boolean).join(' ');
+                    document.getElementById('statusCenarioCgo').textContent = cenarioCgoResultadoIndeterminado
+                        ? mensagem + ' Resultado indeterminado: confira no ERP antes de autorizar nova tentativa.'
+                        : mensagem;
+                    registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+                    return;
+                }
+                cenarioCgoCadastroConcluido = true;
+                cenarioCgoResultadoIndeterminado = false;
+                document.getElementById('btnConfirmarCenarioCgo').classList.add('hidden');
+                const id = resultado.idCenario === undefined ? '' : ' ID do cenário: ' + resultado.idCenario + '.';
+                const mensagem = resultado.processamentoPendente
+                    ? 'O Consinco aceitou a solicitação (HTTP 202); confirme o processamento no ERP.'
+                    : 'Cadastro confirmado pelo Consinco (HTTP ' + resultado.statusCode + ').';
+                const avisoAuditoria = resultado.avisoAuditoria ? ' ' + resultado.avisoAuditoria : '';
+                document.getElementById('statusCenarioCgo').textContent = mensagem + id + ' A precedência fiscal ainda requer homologação.' + avisoAuditoria;
+                registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+            } catch (erro) {
+                cenarioCgoResultadoIndeterminado = true;
+                document.getElementById('btnConfirmarCenarioCgo').textContent = 'Confirmar nova tentativa após conferência';
+                document.getElementById('btnConfirmarCenarioCgo').classList.remove('hidden');
+                document.getElementById('cenarioCgoConferidoContainer').classList.remove('hidden');
+                document.getElementById('statusCenarioCgo').textContent = 'Não foi possível confirmar o resultado (' + erro.message + '). Confira o ERP antes de autorizar nova tentativa; não reenviaremos automaticamente.';
+                registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: false, resultadoIndeterminado: true }, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+            } finally {
+                clearTimeout(timeout);
+                cenarioCgoEnvioAtivo = false;
+                document.getElementById('camposCenarioCgo').disabled = false;
+                document.getElementById('cenarioCgoConferido').checked = false;
+                if (cenarioCgoResultadoIndeterminado) atualizarConfirmacaoCenarioCgo();
             }
         }
 
@@ -4008,6 +4652,587 @@
             } finally {
                 controles.forEach(controle => { controle.disabled = false; });
             }
+        }
+
+        let replicacaoTributacaoOrigem = null;
+        let replicacaoTributacaoPrevia = null;
+        let replicacaoTributacaoOcupada = false;
+        let replicacaoTributacaoVersao = 0;
+        let replicacaoTagsDisponiveis = [];
+        let replicacaoTagsSelecionadas = new Set();
+        let replicacaoTagsPagina = 1;
+        const REPLICACAO_TAGS_POR_PAGINA = 25;
+        const REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS = new Set([
+            'idtributacao', 'ufempresa', 'ufclientefornecedor', 'tipo',
+            'idregtributacao', 'dataalteracao', 'usuarioalteracao'
+        ]);
+
+        function invalidarReplicacaoTributacao(invalidarOrigem = false) {
+            replicacaoTributacaoVersao++;
+            replicacaoTributacaoPrevia = null;
+            document.getElementById('revisaoReplicarTributacao').classList.add('hidden');
+            document.getElementById('btnConfirmarReplicarTributacao').classList.add('hidden');
+            document.getElementById('btnConfirmarReplicarTributacao').disabled = true;
+            document.getElementById('btnGerarPreviaReplicar').disabled = !replicacaoTributacaoOrigem;
+            if (invalidarOrigem) {
+                replicacaoTributacaoOrigem = null;
+                replicacaoTagsDisponiveis = [];
+                replicacaoTagsSelecionadas.clear();
+                replicacaoTagsPagina = 1;
+                document.getElementById('btnGerarPreviaReplicar').disabled = true;
+                document.getElementById('inputBuscaTagsReplicar').value = '';
+                document.getElementById('inputBuscaTagsReplicar').disabled = true;
+                document.getElementById('btnSelecionarTagsVisiveisReplicar').disabled = true;
+                document.getElementById('btnLimparTagsReplicar').disabled = true;
+                renderizarTagsReplicar();
+                document.getElementById('ajudaTagsReplicar').textContent = 'Carregue a origem para listar as tags disponíveis. Sem seleção, todas as tags copiáveis serão incluídas.';
+            }
+        }
+
+        function renderizarTagsReplicar() {
+            const filtro = document.getElementById('inputBuscaTagsReplicar').value.trim().toLocaleLowerCase();
+            const tagsFiltradas = replicacaoTagsDisponiveis.filter(tag => tag.toLocaleLowerCase().includes(filtro));
+            const totalPaginas = Math.max(1, Math.ceil(tagsFiltradas.length / REPLICACAO_TAGS_POR_PAGINA));
+            replicacaoTagsPagina = Math.min(Math.max(1, replicacaoTagsPagina), totalPaginas);
+            const inicio = (replicacaoTagsPagina - 1) * REPLICACAO_TAGS_POR_PAGINA;
+            const tagsVisiveis = tagsFiltradas.slice(inicio, inicio + REPLICACAO_TAGS_POR_PAGINA);
+            const lista = document.getElementById('listaTagsReplicar');
+            const selecionadas = [...replicacaoTagsSelecionadas];
+            const contador = document.getElementById('contadorTagsReplicar');
+            const chips = document.getElementById('tagsSelecionadasReplicar');
+            const carregada = Boolean(replicacaoTributacaoOrigem);
+
+            contador.textContent = carregada
+                ? (selecionadas.length
+                    ? `${selecionadas.length} de ${replicacaoTagsDisponiveis.length} tag(s) selecionada(s)`
+                    : `Nenhuma seleção: todas as ${replicacaoTagsDisponiveis.length} tags copiáveis serão incluídas`)
+                : 'As tags aparecerão após carregar a origem.';
+            document.getElementById('btnSelecionarTagsVisiveisReplicar').disabled = !carregada || !tagsVisiveis.length;
+            document.getElementById('btnLimparTagsReplicar').disabled = !carregada || !selecionadas.length;
+            document.getElementById('paginaTagsReplicar').textContent = tagsFiltradas.length
+                ? `Exibindo ${inicio + 1}–${Math.min(inicio + REPLICACAO_TAGS_POR_PAGINA, tagsFiltradas.length)} de ${tagsFiltradas.length} · Página ${replicacaoTagsPagina} de ${totalPaginas}`
+                : 'Página 0 de 0';
+            document.getElementById('btnPaginaAnteriorTagsReplicar').disabled = !carregada || replicacaoTagsPagina <= 1;
+            document.getElementById('btnProximaPaginaTagsReplicar').disabled = !carregada || replicacaoTagsPagina >= totalPaginas;
+
+            chips.classList.add('max-h-32', 'overflow-y-auto');
+            chips.innerHTML = selecionadas.length
+                ? selecionadas.map(tag => {
+                    const indice = replicacaoTagsDisponiveis.indexOf(tag);
+                    return `<span class="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-950/40 px-2.5 py-1 text-xs text-amber-200">
+                        ${escapeHtml(tag)}
+                        <button type="button" aria-label="Remover tag ${escapeHtml(tag)}" onclick="removerTagReplicar(${indice})" class="ml-1 rounded-full px-1 text-amber-200 hover:bg-amber-800" title="Remover">×</button>
+                    </span>`;
+                }).join('')
+                : '<span class="text-slate-500 text-xs">Nenhuma tag específica selecionada.</span>';
+            lista.innerHTML = tagsVisiveis.length
+                ? tagsVisiveis.map((tag, indice) => `
+                    <label class="flex items-start gap-2 rounded px-2 py-1.5 text-xs text-slate-200 hover:bg-slate-800 cursor-pointer">
+                        <input type="checkbox" value="${escapeHtml(tag)}" ${replicacaoTagsSelecionadas.has(tag) ? 'checked' : ''}
+                            onchange="alternarTagReplicar(this.value, this.checked)" class="mt-0.5 h-4 w-4 shrink-0 accent-amber-400">
+                        <span class="break-all">${escapeHtml(tag)}</span>
+                    </label>
+                `).join('')
+                : `<p class="text-slate-500 text-xs p-2">${carregada ? 'Nenhuma tag corresponde à busca.' : 'Carregue a origem para escolher tags.'}</p>`;
+        }
+
+        function buscarTagsReplicar() {
+            replicacaoTagsPagina = 1;
+            renderizarTagsReplicar();
+        }
+
+        function mudarPaginaTagsReplicar(delta) {
+            replicacaoTagsPagina += delta;
+            renderizarTagsReplicar();
+        }
+
+        function alternarTagReplicar(tag, selecionada) {
+            if (!replicacaoTagsDisponiveis.includes(tag)) return;
+            if (selecionada) replicacaoTagsSelecionadas.add(tag);
+            else replicacaoTagsSelecionadas.delete(tag);
+            invalidarReplicacaoTributacao();
+            renderizarTagsReplicar();
+        }
+
+        function removerTagReplicar(indice) {
+            const tag = replicacaoTagsDisponiveis[indice];
+            if (tag !== undefined) alternarTagReplicar(tag, false);
+        }
+
+        function selecionarTagsVisiveisReplicar() {
+            const filtro = document.getElementById('inputBuscaTagsReplicar').value.trim().toLocaleLowerCase();
+            for (const tag of replicacaoTagsDisponiveis) {
+                if (tag.toLocaleLowerCase().includes(filtro)) replicacaoTagsSelecionadas.add(tag);
+            }
+            invalidarReplicacaoTributacao();
+            renderizarTagsReplicar();
+        }
+
+        function limparTagsReplicar() {
+            replicacaoTagsSelecionadas.clear();
+            invalidarReplicacaoTributacao();
+            renderizarTagsReplicar();
+        }
+
+        function validarIdentificadorReplicacao(valor, rotulo) {
+            const texto = String(valor || '').trim();
+            if (!/^[a-zA-Z0-9_-]{1,100}$/.test(texto)) throw new Error(`${rotulo} inválido.`);
+            return texto;
+        }
+
+        function valoresFiltroReplicacao(id, maiusculo = false) {
+            const valor = document.getElementById(id).value.trim();
+            const normalizados = valor.split(/[;,\s]+/).map(item => item.trim()).filter(Boolean);
+            return new Set(normalizados.map(item => maiusculo ? item.toUpperCase() : item));
+        }
+
+        function chaveRegraReplicacao(regra) {
+            const valores = [
+                regra.idRegTributacao,
+                regra.tipo,
+                regra.ufEmpresa,
+                regra.ufClienteFornecedor
+            ];
+            if (valores.some(valor => valor === undefined || valor === null || String(valor).trim() === '')) return null;
+            return JSON.stringify(valores.map(valor => String(valor).trim().toUpperCase()));
+        }
+
+        function valorReplicacaoTributacao(valor) {
+            if (valor === undefined) return '—';
+            if (valor === null) return 'null';
+            return typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
+        }
+
+        function valoresIguaisReplicacao(a, b) {
+            if (Object.is(a, b)) return true;
+            if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+            if (Array.isArray(a) !== Array.isArray(b)) return false;
+            const chavesA = Object.keys(a).sort();
+            const chavesB = Object.keys(b).sort();
+            return chavesA.length === chavesB.length &&
+                chavesA.every((chave, indice) =>
+                    chave === chavesB[indice] && valoresIguaisReplicacao(a[chave], b[chave]));
+        }
+
+        function possuiCampoProtegidoReplicacao(valor) {
+            if (Array.isArray(valor)) return valor.some(possuiCampoProtegidoReplicacao);
+            if (!valor || typeof valor !== 'object') return false;
+            return Object.entries(valor).some(([chave, item]) =>
+                REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS.has(chave.toLowerCase()) ||
+                possuiCampoProtegidoReplicacao(item));
+        }
+
+        function prepararRegraCriacaoReplicacao(regra, idDestino) {
+            const copiar = (valor, profundidade = 0) => {
+                if (profundidade > 20) throw new Error('A regra da origem excede a profundidade máxima permitida.');
+                if (Array.isArray(valor)) return valor.map(item => copiar(item, profundidade + 1));
+                if (!valor || typeof valor !== 'object') return valor;
+                const resultado = {};
+                for (const [chave, item] of Object.entries(valor)) {
+                    if (['dataalteracao', 'usuarioalteracao'].includes(chave.toLowerCase())) continue;
+                    if (['__proto__', 'prototype', 'constructor'].includes(chave.toLowerCase())) {
+                        throw new Error(`A regra contém uma propriedade não permitida: ${chave}.`);
+                    }
+                    resultado[chave] = copiar(item, profundidade + 1);
+                }
+                return resultado;
+            };
+            const payload = copiar(regra);
+            const camposIdTributacao = Object.keys(payload).filter(chave => chave.toLowerCase() === 'idtributacao');
+            if (camposIdTributacao.length) {
+                camposIdTributacao.forEach(chave => { payload[chave] = String(idDestino); });
+            } else {
+                payload.idTributacao = String(idDestino);
+            }
+            return payload;
+        }
+
+        function autorizarCriacaoReplicarTributacao(indice, autorizada) {
+            if (!replicacaoTributacaoPrevia || !replicacaoTributacaoPrevia.criacoes[indice]) return;
+            replicacaoTributacaoPrevia.criacoes[indice].autorizada = Boolean(autorizada);
+            const botao = document.getElementById('btnConfirmarReplicarTributacao');
+            botao.disabled = !replicacaoTributacaoPrevia.grupos.length &&
+                !replicacaoTributacaoPrevia.criacoes.some(criacao => criacao.autorizada);
+        }
+
+        async function carregarOrigemReplicarTributacao() {
+            if (replicacaoTributacaoOcupada) return;
+            const clienteId = document.getElementById('selectClienteReplicarOrigem').value;
+            const idTributacao = document.getElementById('inputIdReplicarOrigem').value.trim();
+            const status = document.getElementById('statusReplicarTributacao');
+            const botao = document.getElementById('btnCarregarOrigemReplicar');
+            try {
+                if (!clienteId || !bdClientes[clienteId]) throw new Error('Selecione o cliente de origem.');
+                validarIdentificadorReplicacao(idTributacao, 'ID da tributação de origem');
+                invalidarReplicacaoTributacao(true);
+                const versao = replicacaoTributacaoVersao;
+                replicacaoTributacaoOcupada = true;
+                botao.disabled = true;
+                status.textContent = 'Consultando a tributação de origem...';
+                const regras = await consultarPaginasTributacaoUf('tributacao', clienteId, { idTributacao });
+                if (versao !== replicacaoTributacaoVersao) {
+                    status.textContent = 'Os campos mudaram durante a consulta. Confira os dados e carregue a origem novamente.';
+                    return;
+                }
+                if (!regras.length) throw new Error('A tributação de origem não possui regras por UF.');
+                if (regras.some(regra => regra.idTributacao !== undefined &&
+                    String(regra.idTributacao).trim() !== idTributacao)) {
+                    throw new Error('A API retornou regras de outra tributação para a origem.');
+                }
+                replicacaoTributacaoOrigem = { clienteId, idTributacao, regras };
+                const tags = [...new Set(regras.flatMap(regra => Object.keys(regra)
+                    .filter(tag => !REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS.has(tag.toLowerCase()) &&
+                        !possuiCampoProtegidoReplicacao(regra[tag]))))].sort();
+                replicacaoTagsDisponiveis = tags;
+                replicacaoTagsSelecionadas.clear();
+                replicacaoTagsPagina = 1;
+                document.getElementById('inputBuscaTagsReplicar').value = '';
+                document.getElementById('inputBuscaTagsReplicar').disabled = tags.length === 0;
+                renderizarTagsReplicar();
+                document.getElementById('ajudaTagsReplicar').textContent = tags.length
+                    ? `${tags.length} tag(s) copiável(is) disponível(is). Clique para selecionar; use a busca e “Selecionar filtradas” para múltiplas tags.`
+                    : 'A origem não retornou tags copiáveis.';
+                document.getElementById('btnGerarPreviaReplicar').disabled = false;
+                status.textContent = `${regras.length} regra(s) carregada(s) da origem. Selecione filtros opcionais e gere a prévia.`;
+            } catch (erro) {
+                replicacaoTributacaoOrigem = null;
+                document.getElementById('btnGerarPreviaReplicar').disabled = true;
+                status.textContent = 'Falha ao carregar origem: ' + erro.message;
+            } finally {
+                replicacaoTributacaoOcupada = false;
+                botao.disabled = false;
+            }
+        }
+
+        async function gerarPreviaReplicarTributacao() {
+            if (replicacaoTributacaoOcupada) return;
+            const status = document.getElementById('statusReplicarTributacao');
+            const botao = document.getElementById('btnGerarPreviaReplicar');
+            try {
+                if (!replicacaoTributacaoOrigem ||
+                    replicacaoTributacaoOrigem.clienteId !== document.getElementById('selectClienteReplicarOrigem').value ||
+                    replicacaoTributacaoOrigem.idTributacao !== document.getElementById('inputIdReplicarOrigem').value.trim()) {
+                    throw new Error('Carregue novamente os dados da tributação de origem.');
+                }
+                const clienteDestino = document.getElementById('selectClienteReplicarDestino').value;
+                if (!clienteDestino || !bdClientes[clienteDestino]) throw new Error('Selecione o cliente de destino.');
+                const idDestino = validarIdentificadorReplicacao(
+                    document.getElementById('inputIdReplicarDestino').value,
+                    'ID da tributação de destino'
+                );
+                if (clienteDestino === replicacaoTributacaoOrigem.clienteId && idDestino === replicacaoTributacaoOrigem.idTributacao) {
+                    throw new Error('Origem e destino não podem ser a mesma tributação.');
+                }
+                const filtros = {
+                    regime: valoresFiltroReplicacao('inputFiltroRegimeReplicar'),
+                    tipo: valoresFiltroReplicacao('inputFiltroTipoReplicar', true),
+                    ufEmpresa: valoresFiltroReplicacao('inputFiltroUfEmpresaReplicar', true),
+                    ufClienteFornecedor: valoresFiltroReplicacao('inputFiltroUfClienteReplicar', true)
+                };
+                const tagsSelecionadas = [...replicacaoTagsSelecionadas];
+                const tagsPermitidas = tagsSelecionadas.length
+                    ? new Set(tagsSelecionadas)
+                    : null;
+                replicacaoTributacaoOcupada = true;
+                botao.disabled = true;
+                status.textContent = 'Consultando destino e preparando a prévia...';
+                invalidarReplicacaoTributacao();
+                const versao = replicacaoTributacaoVersao;
+                const regrasDestino = await consultarPaginasTributacaoUf('tributacao', clienteDestino, { idTributacao: idDestino });
+                if (versao !== replicacaoTributacaoVersao) {
+                    status.textContent = 'Os filtros ou o destino mudaram durante a consulta. Gere uma nova prévia.';
+                    return;
+                }
+                if (regrasDestino.some(regra => regra.idTributacao !== undefined &&
+                    String(regra.idTributacao).trim() !== idDestino)) {
+                    throw new Error('A API retornou regras de outra tributação para o destino.');
+                }
+
+                const mapaDestino = new Map();
+                for (const regra of regrasDestino) {
+                    const chave = chaveRegraReplicacao(regra);
+                    if (!chave) continue;
+                    if (mapaDestino.has(chave)) throw new Error('O destino contém regras duplicadas para a mesma combinação de regime, tipo e UFs.');
+                    mapaDestino.set(chave, regra);
+                }
+
+                const regrasOrigem = replicacaoTributacaoOrigem.regras.filter(regra => {
+                    const correspondencias = [
+                        [filtros.regime, regra.idRegTributacao, false],
+                        [filtros.tipo, regra.tipo, true],
+                        [filtros.ufEmpresa, regra.ufEmpresa, true],
+                        [filtros.ufClienteFornecedor, regra.ufClienteFornecedor, true]
+                    ];
+                    return correspondencias.every(([filtro, valor, maiusculo]) =>
+                        !filtro.size || filtro.has(maiusculo ? String(valor ?? '').trim().toUpperCase() : String(valor ?? '').trim()));
+                });
+                if (!regrasOrigem.length) throw new Error('Nenhuma regra da origem corresponde aos filtros informados.');
+
+                const mapaOrigem = new Map();
+                for (const regra of regrasOrigem) {
+                    const chave = chaveRegraReplicacao(regra);
+                    if (!chave) throw new Error('Uma regra selecionada da origem não contém regime, tipo ou UFs válidos.');
+                    if (mapaOrigem.has(chave)) throw new Error('A origem contém regras duplicadas para a mesma combinação de regime, tipo e UFs.');
+                    mapaOrigem.set(chave, regra);
+                }
+
+                const grupos = new Map();
+                const criacoes = [];
+                let tagsSemAlteracao = 0;
+                for (const [chave, origem] of mapaOrigem) {
+                    const destino = mapaDestino.get(chave);
+                    const tags = Object.keys(origem).filter(tag =>
+                        !REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS.has(tag.toLowerCase()) &&
+                        !possuiCampoProtegidoReplicacao(origem[tag]) &&
+                        (!tagsPermitidas || tagsPermitidas.has(tag)));
+                    if (tagsPermitidas && tagsSelecionadas.some(tag =>
+                        !Object.prototype.hasOwnProperty.call(origem, tag) ||
+                        REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS.has(tag.toLowerCase()) ||
+                        possuiCampoProtegidoReplicacao(origem[tag]))) {
+                        throw new Error('Uma ou mais tags selecionadas não existem ou contêm campos protegidos nas regras de origem filtradas.');
+                    }
+                    if (!destino) {
+                        criacoes.push({
+                            chave,
+                            descricao: `Regime ${origem.idRegTributacao} · ${origem.tipo} · ${origem.ufEmpresa} → ${origem.ufClienteFornecedor}`,
+                            regra: prepararRegraCriacaoReplicacao(origem, idDestino),
+                            autorizada: false
+                        });
+                        continue;
+                    }
+                    const operacoes = [];
+                    for (const tag of tags) {
+                        if (!Object.prototype.hasOwnProperty.call(destino, tag)) {
+                            throw new Error(`A tag "${tag}" não existe na regra correspondente do destino.`);
+                        }
+                        if (possuiCampoProtegidoReplicacao(destino[tag])) {
+                            throw new Error(`A tag "${tag}" do destino contém campos protegidos e não pode ser substituída.`);
+                        }
+                        if (!valoresIguaisReplicacao(origem[tag], destino[tag])) {
+                            operacoes.push({
+                                operationType: 0,
+                                path: tag,
+                                op: 'replace',
+                                from: '',
+                                value: origem[tag]
+                            });
+                        } else {
+                            tagsSemAlteracao++;
+                        }
+                    }
+                    if (operacoes.length) {
+                        grupos.set(chave, {
+                            idRegTributacao: String(origem.idRegTributacao),
+                            tipo: String(origem.tipo),
+                            ufEmpresa: String(origem.ufEmpresa),
+                            ufClienteFornecedor: String(origem.ufClienteFornecedor),
+                            operacoes,
+                            descricao: `Regime ${origem.idRegTributacao} · ${origem.tipo} · ${origem.ufEmpresa} → ${origem.ufClienteFornecedor}`,
+                            destinoAtual: destino
+                        });
+                    }
+                }
+                const totalOperacoes = [...grupos.values()].reduce((total, grupo) => total + grupo.operacoes.length, 0);
+                if (!totalOperacoes && !criacoes.length) throw new Error('Não há diferenças para aplicar com os filtros selecionados.');
+                replicacaoTributacaoPrevia = {
+                    clienteOrigem: replicacaoTributacaoOrigem.clienteId,
+                    idOrigem: replicacaoTributacaoOrigem.idTributacao,
+                    clienteDestino,
+                    idDestino,
+                    grupos: [...grupos.values()],
+                    criacoes,
+                    totalOperacoes
+                };
+                const linhas = replicacaoTributacaoPrevia.grupos.flatMap(grupo => grupo.operacoes.map(operacao => `
+                    <tr class="text-slate-300">
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(
+                            `PATCH /CadastrosEstruturaisAPI/api/v1/Tributacao/uf?idTributacao=${encodeURIComponent(idDestino)}` +
+                            `&idRegimeTributacao=${encodeURIComponent(grupo.idRegTributacao)}` +
+                            `&tipo=${encodeURIComponent(grupo.tipo)}` +
+                            `&ufEmpresa=${encodeURIComponent(grupo.ufEmpresa)}` +
+                            `&ufClienteFornecedor=${encodeURIComponent(grupo.ufClienteFornecedor)}`
+                        )}<br><span class="text-slate-500">${escapeHtml(grupo.descricao)}</span></td>
+                        <td class="p-2 border-b border-slate-800 font-mono">${escapeHtml(operacao.path)}</td>
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(grupo.destinoAtual[operacao.path]))}</td>
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(operacao.value))}</td>
+                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(JSON.stringify([operacao]))}</td>
+                    </tr>
+                `)).join('');
+                document.getElementById('tbodyPreviaReplicarTributacao').innerHTML = linhas;
+                document.getElementById('secaoPatchesReplicarTributacao').classList.toggle('hidden', !replicacaoTributacaoPrevia.grupos.length);
+                document.getElementById('tbodyCriacoesReplicarTributacao').innerHTML = criacoes.map((criacao, indice) => `
+                    <tr class="text-slate-300 align-top">
+                        <td class="p-2 border-b border-slate-800">
+                            <input type="checkbox" aria-label="Autorizar criação ${escapeHtml(criacao.descricao)}"
+                                onchange="autorizarCriacaoReplicarTributacao(${indice}, this.checked)">
+                        </td>
+                        <td class="p-2 border-b border-slate-800">${escapeHtml(criacao.descricao)}</td>
+                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(
+                            `POST /CadastrosEstruturaisAPI/api/v1/Tributacao/tributacao-uf`
+                        )}<pre class="whitespace-pre-wrap text-slate-400 mt-2">${escapeHtml(JSON.stringify(criacao.regra, null, 2))}</pre></td>
+                    </tr>
+                `).join('');
+                document.getElementById('revisaoCriacoesReplicarTributacao').classList.toggle('hidden', !criacoes.length);
+                document.getElementById('resumoReplicarTributacao').textContent =
+                    `${replicacaoTributacaoPrevia.grupos.length} PATCH(es) · ${totalOperacoes} tag(s) diferente(s) · ${tagsSemAlteracao} tag(s) já iguais · ${criacoes.length} regra(s) a criar. ` +
+                    `Origem ${bdClientes[replicacaoTributacaoPrevia.clienteOrigem].nome} / ${replicacaoTributacaoPrevia.idOrigem} → ` +
+                    `Destino ${bdClientes[clienteDestino].nome} / ${idDestino}.`;
+                document.getElementById('revisaoReplicarTributacao').classList.remove('hidden');
+                document.getElementById('btnConfirmarReplicarTributacao').classList.remove('hidden');
+                document.getElementById('btnConfirmarReplicarTributacao').disabled =
+                    !replicacaoTributacaoPrevia.grupos.length && !criacoes.some(criacao => criacao.autorizada);
+                status.textContent = criacoes.length
+                    ? 'Revise as alterações e autorize individualmente cada criação desejada. Nenhuma operação foi enviada.'
+                    : 'Revise cada valor antes de confirmar. Nenhum PATCH foi enviado ainda.';
+            } catch (erro) {
+                replicacaoTributacaoPrevia = null;
+                document.getElementById('revisaoReplicarTributacao').classList.add('hidden');
+                document.getElementById('btnConfirmarReplicarTributacao').classList.add('hidden');
+                status.textContent = 'Não foi possível gerar a prévia: ' + erro.message;
+            } finally {
+                replicacaoTributacaoOcupada = false;
+                botao.disabled = !replicacaoTributacaoOrigem;
+            }
+        }
+
+        async function enviarPatchReplicacaoTributacao(clienteId, payload) {
+            const cliente = bdClientes[clienteId];
+            if (!cliente) throw new Error('Cliente de destino não encontrado.');
+            if (cliente.modoVpn) {
+                const resultado = await fetchHibrido('replicar_tributacao', clienteId, payload, 'PATCH');
+                if (resultado.erro || resultado.sucesso !== true) {
+                    throw new Error(resultado.erro || `Resposta de PATCH inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`);
+                }
+                return resultado;
+            }
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    ...payload,
+                    action: 'replicar_tributacao',
+                    cliente: clienteId,
+                    authToken: localStorage.getItem('imendes_token') || ''
+                })
+            });
+            if (!response.ok) throw new Error(`Google Apps Script: HTTP ${response.status}. Verifique o destino antes de repetir.`);
+            const resultado = await response.json();
+            if (tratarSessaoExpirada(resultado, 'replicar_tributacao', clienteId, {
+                idTributacao: payload.idTributacao,
+                operacoes: payload.operacoes.length
+            })) throw new Error('Sessão expirada.');
+            if (resultado.avisoAuditoria) {
+                auditoriaAvisoServidor = resultado.avisoAuditoria;
+                avisarAuditoria(resultado.avisoAuditoria);
+            }
+            if (resultado.erro || resultado.sucesso !== true) {
+                throw new Error([resultado.erro || 'PATCH não confirmado.', resultado.detalhes].filter(Boolean).join(': '));
+            }
+            return resultado;
+        }
+
+        async function enviarCriacaoReplicacaoTributacao(clienteId, payload) {
+            const cliente = bdClientes[clienteId];
+            if (!cliente) throw new Error('Cliente de destino não encontrado.');
+            if (cliente.modoVpn) {
+                const resultado = await fetchHibrido('criar_tributacao_uf', clienteId, payload, 'POST');
+                if (resultado.erro || resultado.sucesso !== true) {
+                    throw new Error(resultado.erro || `Resposta de POST inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`);
+                }
+                return resultado;
+            }
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    ...payload,
+                    action: 'criar_tributacao_uf',
+                    cliente: clienteId,
+                    authToken: localStorage.getItem('imendes_token') || ''
+                })
+            });
+            if (!response.ok) throw new Error(`Google Apps Script: HTTP ${response.status}. Verifique o destino antes de repetir.`);
+            const resultado = await response.json();
+            if (tratarSessaoExpirada(resultado, 'criar_tributacao_uf', clienteId, {
+                idTributacao: payload.idTributacao,
+                idRegTributacao: payload.regra.idRegTributacao,
+                tipo: payload.regra.tipo,
+                ufEmpresa: payload.regra.ufEmpresa,
+                ufClienteFornecedor: payload.regra.ufClienteFornecedor
+            })) throw new Error('Sessão expirada.');
+            if (resultado.avisoAuditoria) {
+                auditoriaAvisoServidor = resultado.avisoAuditoria;
+                avisarAuditoria(resultado.avisoAuditoria);
+            }
+            if (resultado.erro || resultado.sucesso !== true) {
+                throw new Error([resultado.erro || 'POST não confirmado.', resultado.detalhes].filter(Boolean).join(': '));
+            }
+            return resultado;
+        }
+
+        async function confirmarReplicacaoTributacao() {
+            if (replicacaoTributacaoOcupada || !replicacaoTributacaoPrevia) return;
+            const previa = replicacaoTributacaoPrevia;
+            const criacoesAutorizadas = previa.criacoes.filter(criacao => criacao.autorizada);
+            if (!previa.grupos.length && !criacoesAutorizadas.length) return;
+            const confirmacao = `Aplicar ${previa.totalOperacoes} alteração(ões) em ${previa.grupos.length} PATCH(es) e criar ${criacoesAutorizadas.length} regra(s)?\n\n` +
+                `Origem: ${bdClientes[previa.clienteOrigem].nome} / ${previa.idOrigem}\n` +
+                `Destino: ${bdClientes[previa.clienteDestino].nome} / ${previa.idDestino}\n\n` +
+                'Confira a prévia e as autorizações individuais. Esta ação altera o ERP e não será repetida automaticamente.';
+            if (!confirm(confirmacao)) return;
+            replicacaoTributacaoOcupada = true;
+            const botao = document.getElementById('btnConfirmarReplicarTributacao');
+            botao.disabled = true;
+            let patchesConcluidos = 0;
+            let criacoesConcluidas = 0;
+            for (const grupo of previa.grupos) {
+                try {
+                    await enviarPatchReplicacaoTributacao(previa.clienteDestino, {
+                        clienteOrigem: previa.clienteOrigem,
+                        idTributacaoOrigem: previa.idOrigem,
+                        idTributacao: previa.idDestino,
+                        idRegimeTributacao: grupo.idRegTributacao,
+                        tipo: grupo.tipo,
+                        ufEmpresa: grupo.ufEmpresa,
+                        ufClienteFornecedor: grupo.ufClienteFornecedor,
+                        operacoes: grupo.operacoes
+                    });
+                    patchesConcluidos++;
+                } catch (erro) {
+                    const estado = patchesConcluidos || criacoesConcluidas
+                        ? `Resultado PARCIAL: ${patchesConcluidos}/${previa.grupos.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
+                        : 'Nenhuma operação foi confirmada.';
+                    document.getElementById('statusReplicarTributacao').textContent =
+                        `${estado}\nFalha no grupo ${grupo.descricao}: ${erro.message}\nConfira o ERP antes de iniciar outra tentativa; não houve repetição automática.`;
+                    invalidarReplicacaoTributacao();
+                    replicacaoTributacaoOcupada = false;
+                    return;
+                }
+            }
+            for (const criacao of criacoesAutorizadas) {
+                try {
+                    await enviarCriacaoReplicacaoTributacao(previa.clienteDestino, {
+                        clienteOrigem: previa.clienteOrigem,
+                        idTributacaoOrigem: previa.idOrigem,
+                        idTributacao: previa.idDestino,
+                        regra: criacao.regra
+                    });
+                    criacoesConcluidas++;
+                } catch (erro) {
+                    const estado = patchesConcluidos || criacoesConcluidas
+                        ? `Resultado PARCIAL: ${patchesConcluidos}/${previa.grupos.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
+                        : 'Nenhuma operação foi confirmada.';
+                    document.getElementById('statusReplicarTributacao').textContent =
+                        `${estado}\nFalha na criação ${criacao.descricao}: ${erro.message}\nConfira o ERP antes de iniciar outra tentativa; não houve repetição automática.`;
+                    invalidarReplicacaoTributacao();
+                    replicacaoTributacaoOcupada = false;
+                    return;
+                }
+            }
+            document.getElementById('statusReplicarTributacao').textContent =
+                `Concluído: ${patchesConcluidos} PATCH(es) confirmados, ${previa.totalOperacoes} tag(s) atualizadas e ${criacoesConcluidas} regra(s) criadas.`;
+            invalidarReplicacaoTributacao();
+            replicacaoTributacaoOcupada = false;
         }
 
         const AGENDAMENTOS_POR_PAGINA = 100;
