@@ -1586,30 +1586,60 @@
                         <h5 class="text-slate-100 font-semibold">Revisão das operações</h5>
                         <p id="resumoReplicarTributacao" class="text-slate-400 text-xs mt-1"></p>
                     </div>
-                    <div id="secaoPatchesReplicarTributacao" class="overflow-auto max-h-[28rem]">
-                        <table class="w-full text-xs text-left">
-                            <thead class="sticky top-0 bg-slate-900">
-                                <tr class="text-slate-400">
-                                    <th class="p-2 border-b border-slate-700">PATCH / parâmetros de destino</th>
-                                    <th class="p-2 border-b border-slate-700">Tag</th>
-                                    <th class="p-2 border-b border-slate-700">Destino atual</th>
-                                    <th class="p-2 border-b border-slate-700">Valor da origem</th>
-                                    <th class="p-2 border-b border-slate-700">Payload</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbodyPreviaReplicarTributacao"></tbody>
-                        </table>
+                    <div role="tablist" aria-label="Operações de replicação" class="flex flex-wrap gap-2 border-b border-slate-700">
+                        <button id="abaDivergenciasReplicarTributacao" role="tab" aria-selected="true"
+                            onclick="mudarAbaPreviaReplicarTributacao('divergencias')"
+                            class="px-4 py-2 text-sm border-b-2 border-amber-400 text-amber-300">Alterações divergentes</button>
+                        <button id="abaCriacoesReplicarTributacao" role="tab" aria-selected="false"
+                            onclick="mudarAbaPreviaReplicarTributacao('criacoes')"
+                            class="px-4 py-2 text-sm border-b-2 border-transparent text-slate-400">Criações de tributações</button>
                     </div>
-                    <section id="revisaoCriacoesReplicarTributacao" class="hidden flex flex-col gap-3">
-                        <div>
-                            <h5 class="text-slate-100 font-semibold">Regras que precisam ser criadas</h5>
-                            <p class="text-amber-300 text-xs mt-1">Cada criação exige autorização individual. O JSON abaixo é o corpo enviado ao POST no destino; os campos de auditoria são gerados pelo ERP. A seleção de tags afeta somente atualizações de regras existentes.</p>
+                    <section id="painelDivergenciasReplicarTributacao" role="tabpanel" class="flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p id="contadorDivergenciasReplicarTributacao" aria-live="polite" class="text-slate-300 text-xs"></p>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="selecionarTodasDivergenciasReplicarTributacao(true)" class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800">Selecionar todas</button>
+                                <button type="button" onclick="selecionarTodasDivergenciasReplicarTributacao(false)" class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800">Limpar seleção</button>
+                            </div>
                         </div>
-                        <div class="overflow-auto max-h-[28rem]">
+                        <div id="secaoPatchesReplicarTributacao" class="overflow-auto max-h-[28rem]">
                             <table class="w-full text-xs text-left">
                                 <thead class="sticky top-0 bg-slate-900">
                                     <tr class="text-slate-400">
-                                        <th class="p-2 border-b border-slate-700">Autorizar</th>
+                                        <th class="p-2 border-b border-slate-700">Selecionar</th>
+                                        <th class="p-2 border-b border-slate-700">PATCH / parâmetros de destino</th>
+                                        <th class="p-2 border-b border-slate-700">Tag</th>
+                                        <th class="p-2 border-b border-slate-700">Destino atual</th>
+                                        <th class="p-2 border-b border-slate-700">Valor da origem</th>
+                                        <th class="p-2 border-b border-slate-700">Payload</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyPreviaReplicarTributacao"></tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-center gap-3">
+                            <button id="btnAnteriorDivergenciasReplicarTributacao" type="button" onclick="mudarPaginaPreviaReplicarTributacao('divergencias', -1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">← Anterior</button>
+                            <span id="paginaDivergenciasReplicarTributacao" aria-live="polite" class="text-slate-300 text-xs">Página 0 de 0</span>
+                            <button id="btnProximaDivergenciasReplicarTributacao" type="button" onclick="mudarPaginaPreviaReplicarTributacao('divergencias', 1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Próxima →</button>
+                        </div>
+                    </section>
+                    <section id="painelCriacoesReplicarTributacao" role="tabpanel" class="hidden flex flex-col gap-3">
+                        <div>
+                            <h5 class="text-slate-100 font-semibold">Regras que precisam ser criadas</h5>
+                            <p class="text-amber-300 text-xs mt-1">As regras novas usam o JSON completo da origem. Autorize individualmente ou selecione todas; os campos de auditoria são gerados pelo ERP.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p id="contadorCriacoesReplicarTributacao" aria-live="polite" class="text-slate-300 text-xs"></p>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="selecionarTodasCriacoesReplicarTributacao(true)" class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800">Selecionar todas</button>
+                                <button type="button" onclick="selecionarTodasCriacoesReplicarTributacao(false)" class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800">Limpar seleção</button>
+                            </div>
+                        </div>
+                        <div id="revisaoCriacoesReplicarTributacao" class="overflow-auto max-h-[28rem]">
+                            <table class="w-full text-xs text-left">
+                                <thead class="sticky top-0 bg-slate-900">
+                                    <tr class="text-slate-400">
+                                        <th class="p-2 border-b border-slate-700">Autorizar criação</th>
                                         <th class="p-2 border-b border-slate-700">Regra</th>
                                         <th class="p-2 border-b border-slate-700">POST / JSON a criar</th>
                                     </tr>
@@ -1617,8 +1647,13 @@
                                 <tbody id="tbodyCriacoesReplicarTributacao"></tbody>
                             </table>
                         </div>
+                        <div class="flex items-center justify-center gap-3">
+                            <button id="btnAnteriorCriacoesReplicarTributacao" type="button" onclick="mudarPaginaPreviaReplicarTributacao('criacoes', -1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">← Anterior</button>
+                            <span id="paginaCriacoesReplicarTributacao" aria-live="polite" class="text-slate-300 text-xs">Página 0 de 0</span>
+                            <button id="btnProximaCriacoesReplicarTributacao" type="button" onclick="mudarPaginaPreviaReplicarTributacao('criacoes', 1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Próxima →</button>
+                        </div>
                     </section>
-                    <button id="btnConfirmarReplicarTributacao" onclick="confirmarReplicacaoTributacao()" disabled class="hidden imendes-btn self-start px-5 py-2.5 text-sm rounded-lg cursor-pointer disabled:opacity-50">Confirmar e aplicar selecionados</button>
+                    <button id="btnConfirmarReplicarTributacao" onclick="confirmarReplicacaoTributacao()" disabled class="hidden imendes-btn self-start px-5 py-2.5 text-sm rounded-lg cursor-pointer disabled:opacity-50">Implantar selecionados</button>
                 </section>
             </div>
 
@@ -2032,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.53.1";
+        const VERSAO_FRONT = "v5.54.0";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4661,11 +4696,153 @@
         let replicacaoTagsDisponiveis = [];
         let replicacaoTagsSelecionadas = new Set();
         let replicacaoTagsPagina = 1;
+        let replicacaoPreviaAbaAtiva = 'divergencias';
+        let replicacaoPreviaPaginaDivergencias = 1;
+        let replicacaoPreviaPaginaCriacoes = 1;
         const REPLICACAO_TAGS_POR_PAGINA = 25;
+        const REPLICACAO_PREVIA_POR_PAGINA = 25;
         const REPLICACAO_TRIBUTACAO_CAMPOS_PROTEGIDOS = new Set([
             'idtributacao', 'ufempresa', 'ufclientefornecedor', 'tipo',
             'idregtributacao', 'dataalteracao', 'usuarioalteracao'
         ]);
+
+        function atualizarBotaoImplantarReplicarTributacao() {
+            if (!replicacaoTributacaoPrevia) return;
+            const divergenciasSelecionadas = replicacaoTributacaoPrevia.divergencias.filter(item => item.selecionada).length;
+            const criacoesSelecionadas = replicacaoTributacaoPrevia.criacoes.filter(item => item.autorizada).length;
+            document.getElementById('btnConfirmarReplicarTributacao').disabled =
+                !divergenciasSelecionadas && !criacoesSelecionadas;
+            document.getElementById('contadorDivergenciasReplicarTributacao').textContent =
+                `${divergenciasSelecionadas} de ${replicacaoTributacaoPrevia.divergencias.length} alteração(ões) selecionada(s)`;
+            document.getElementById('contadorCriacoesReplicarTributacao').textContent =
+                `${criacoesSelecionadas} de ${replicacaoTributacaoPrevia.criacoes.length} criação(ões) autorizada(s)`;
+            document.getElementById('abaDivergenciasReplicarTributacao').textContent =
+                `Alterações divergentes (${replicacaoTributacaoPrevia.divergencias.length})`;
+            document.getElementById('abaCriacoesReplicarTributacao').textContent =
+                `Criações de tributações (${replicacaoTributacaoPrevia.criacoes.length})`;
+        }
+
+        function mudarAbaPreviaReplicarTributacao(aba) {
+            if (!['divergencias', 'criacoes'].includes(aba)) return;
+            replicacaoPreviaAbaAtiva = aba;
+            const divergenciasAtivas = aba === 'divergencias';
+            document.getElementById('painelDivergenciasReplicarTributacao').classList.toggle('hidden', !divergenciasAtivas);
+            document.getElementById('painelCriacoesReplicarTributacao').classList.toggle('hidden', divergenciasAtivas);
+            const abaDivergencias = document.getElementById('abaDivergenciasReplicarTributacao');
+            const abaCriacoes = document.getElementById('abaCriacoesReplicarTributacao');
+            abaDivergencias.setAttribute('aria-selected', String(divergenciasAtivas));
+            abaCriacoes.setAttribute('aria-selected', String(!divergenciasAtivas));
+            abaDivergencias.classList.toggle('border-amber-400', divergenciasAtivas);
+            abaDivergencias.classList.toggle('text-amber-300', divergenciasAtivas);
+            abaDivergencias.classList.toggle('border-transparent', !divergenciasAtivas);
+            abaDivergencias.classList.toggle('text-slate-400', !divergenciasAtivas);
+            abaCriacoes.classList.toggle('border-amber-400', !divergenciasAtivas);
+            abaCriacoes.classList.toggle('text-amber-300', !divergenciasAtivas);
+            abaCriacoes.classList.toggle('border-transparent', divergenciasAtivas);
+            abaCriacoes.classList.toggle('text-slate-400', divergenciasAtivas);
+        }
+
+        function mudarPaginaPreviaReplicarTributacao(tipo, delta) {
+            if (!replicacaoTributacaoPrevia) return;
+            const itens = tipo === 'divergencias'
+                ? replicacaoTributacaoPrevia.divergencias
+                : replicacaoTributacaoPrevia.criacoes;
+            const totalPaginas = Math.max(1, Math.ceil(itens.length / REPLICACAO_PREVIA_POR_PAGINA));
+            const paginaAtual = tipo === 'divergencias'
+                ? replicacaoPreviaPaginaDivergencias
+                : replicacaoPreviaPaginaCriacoes;
+            const paginaNova = Math.min(totalPaginas, Math.max(1, paginaAtual + delta));
+            if (tipo === 'divergencias') replicacaoPreviaPaginaDivergencias = paginaNova;
+            else replicacaoPreviaPaginaCriacoes = paginaNova;
+            renderizarPreviaReplicarTributacao();
+        }
+
+        function renderizarPreviaReplicarTributacao() {
+            if (!replicacaoTributacaoPrevia) return;
+            const previa = replicacaoTributacaoPrevia;
+            const inicioDivergencias = (replicacaoPreviaPaginaDivergencias - 1) * REPLICACAO_PREVIA_POR_PAGINA;
+            const divergenciasVisiveis = previa.divergencias.slice(inicioDivergencias, inicioDivergencias + REPLICACAO_PREVIA_POR_PAGINA);
+            document.getElementById('tbodyPreviaReplicarTributacao').innerHTML = divergenciasVisiveis.map(item => {
+                const grupo = previa.grupos[item.grupoIndice];
+                const operacao = grupo.operacoes[item.operacaoIndice];
+                return `
+                    <tr class="text-slate-300">
+                        <td class="p-2 border-b border-slate-800">
+                            <input type="checkbox" aria-label="Selecionar divergência ${escapeHtml(grupo.descricao)} ${escapeHtml(operacao.path)}"
+                                ${item.selecionada ? 'checked' : ''}
+                                onchange="selecionarDivergenciaReplicarTributacao(${inicioDivergencias + divergenciasVisiveis.indexOf(item)}, this.checked)">
+                        </td>
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(
+                            `PATCH /CadastrosEstruturaisAPI/api/v1/Tributacao/uf?idTributacao=${encodeURIComponent(previa.idDestino)}` +
+                            `&idRegimeTributacao=${encodeURIComponent(grupo.idRegTributacao)}` +
+                            `&tipo=${encodeURIComponent(grupo.tipo)}` +
+                            `&ufEmpresa=${encodeURIComponent(grupo.ufEmpresa)}` +
+                            `&ufClienteFornecedor=${encodeURIComponent(grupo.ufClienteFornecedor)}`
+                        )}<br><span class="text-slate-500">${escapeHtml(grupo.descricao)}</span></td>
+                        <td class="p-2 border-b border-slate-800 font-mono">${escapeHtml(operacao.path)}</td>
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(grupo.destinoAtual[operacao.path]))}</td>
+                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(operacao.value))}</td>
+                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(JSON.stringify([operacao]))}</td>
+                    </tr>
+                `;
+            }).join('');
+            const totalPaginasDivergencias = Math.max(1, Math.ceil(previa.divergencias.length / REPLICACAO_PREVIA_POR_PAGINA));
+            document.getElementById('paginaDivergenciasReplicarTributacao').textContent = previa.divergencias.length
+                ? `Exibindo ${inicioDivergencias + 1}–${Math.min(inicioDivergencias + REPLICACAO_PREVIA_POR_PAGINA, previa.divergencias.length)} de ${previa.divergencias.length} · Página ${replicacaoPreviaPaginaDivergencias} de ${totalPaginasDivergencias}`
+                : 'Nenhuma alteração divergente';
+            document.getElementById('btnAnteriorDivergenciasReplicarTributacao').disabled =
+                !previa.divergencias.length || replicacaoPreviaPaginaDivergencias <= 1;
+            document.getElementById('btnProximaDivergenciasReplicarTributacao').disabled =
+                !previa.divergencias.length || replicacaoPreviaPaginaDivergencias >= totalPaginasDivergencias;
+            document.getElementById('secaoPatchesReplicarTributacao').classList.toggle('hidden', !previa.divergencias.length);
+
+            const inicioCriacoes = (replicacaoPreviaPaginaCriacoes - 1) * REPLICACAO_PREVIA_POR_PAGINA;
+            const criacoesVisiveis = previa.criacoes.slice(inicioCriacoes, inicioCriacoes + REPLICACAO_PREVIA_POR_PAGINA);
+            document.getElementById('tbodyCriacoesReplicarTributacao').innerHTML = criacoesVisiveis.map((criacao, indicePagina) => {
+                const indice = inicioCriacoes + indicePagina;
+                return `
+                    <tr class="text-slate-300 align-top">
+                        <td class="p-2 border-b border-slate-800">
+                            <input type="checkbox" aria-label="Autorizar criação ${escapeHtml(criacao.descricao)}"
+                                ${criacao.autorizada ? 'checked' : ''}
+                                onchange="autorizarCriacaoReplicarTributacao(${indice}, this.checked)">
+                        </td>
+                        <td class="p-2 border-b border-slate-800">${escapeHtml(criacao.descricao)}</td>
+                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(
+                            'POST /CadastrosEstruturaisAPI/api/v1/Tributacao/tributacao-uf'
+                        )}<pre class="whitespace-pre-wrap text-slate-400 mt-2">${escapeHtml(JSON.stringify(criacao.regra, null, 2))}</pre></td>
+                    </tr>
+                `;
+            }).join('');
+            const totalPaginasCriacoes = Math.max(1, Math.ceil(previa.criacoes.length / REPLICACAO_PREVIA_POR_PAGINA));
+            document.getElementById('paginaCriacoesReplicarTributacao').textContent = previa.criacoes.length
+                ? `Exibindo ${inicioCriacoes + 1}–${Math.min(inicioCriacoes + REPLICACAO_PREVIA_POR_PAGINA, previa.criacoes.length)} de ${previa.criacoes.length} · Página ${replicacaoPreviaPaginaCriacoes} de ${totalPaginasCriacoes}`
+                : 'Nenhuma regra para criar';
+            document.getElementById('btnAnteriorCriacoesReplicarTributacao').disabled =
+                !previa.criacoes.length || replicacaoPreviaPaginaCriacoes <= 1;
+            document.getElementById('btnProximaCriacoesReplicarTributacao').disabled =
+                !previa.criacoes.length || replicacaoPreviaPaginaCriacoes >= totalPaginasCriacoes;
+            document.getElementById('revisaoCriacoesReplicarTributacao').classList.toggle('hidden', !previa.criacoes.length);
+            atualizarBotaoImplantarReplicarTributacao();
+        }
+
+        function selecionarDivergenciaReplicarTributacao(indice, selecionada) {
+            if (!replicacaoTributacaoPrevia || !replicacaoTributacaoPrevia.divergencias[indice]) return;
+            replicacaoTributacaoPrevia.divergencias[indice].selecionada = Boolean(selecionada);
+            atualizarBotaoImplantarReplicarTributacao();
+        }
+
+        function selecionarTodasDivergenciasReplicarTributacao(selecionada) {
+            if (!replicacaoTributacaoPrevia) return;
+            replicacaoTributacaoPrevia.divergencias.forEach(item => { item.selecionada = Boolean(selecionada); });
+            renderizarPreviaReplicarTributacao();
+        }
+
+        function selecionarTodasCriacoesReplicarTributacao(autorizada) {
+            if (!replicacaoTributacaoPrevia) return;
+            replicacaoTributacaoPrevia.criacoes.forEach(item => { item.autorizada = Boolean(autorizada); });
+            renderizarPreviaReplicarTributacao();
+        }
 
         function invalidarReplicacaoTributacao(invalidarOrigem = false) {
             replicacaoTributacaoVersao++;
@@ -4673,6 +4850,8 @@
             document.getElementById('revisaoReplicarTributacao').classList.add('hidden');
             document.getElementById('btnConfirmarReplicarTributacao').classList.add('hidden');
             document.getElementById('btnConfirmarReplicarTributacao').disabled = true;
+            replicacaoPreviaPaginaDivergencias = 1;
+            replicacaoPreviaPaginaCriacoes = 1;
             document.getElementById('btnGerarPreviaReplicar').disabled = !replicacaoTributacaoOrigem;
             if (invalidarOrigem) {
                 replicacaoTributacaoOrigem = null;
@@ -4850,9 +5029,7 @@
         function autorizarCriacaoReplicarTributacao(indice, autorizada) {
             if (!replicacaoTributacaoPrevia || !replicacaoTributacaoPrevia.criacoes[indice]) return;
             replicacaoTributacaoPrevia.criacoes[indice].autorizada = Boolean(autorizada);
-            const botao = document.getElementById('btnConfirmarReplicarTributacao');
-            botao.disabled = !replicacaoTributacaoPrevia.grupos.length &&
-                !replicacaoTributacaoPrevia.criacoes.some(criacao => criacao.autorizada);
+            atualizarBotaoImplantarReplicarTributacao();
         }
 
         async function carregarOrigemReplicarTributacao() {
@@ -5034,55 +5211,34 @@
                 }
                 const totalOperacoes = [...grupos.values()].reduce((total, grupo) => total + grupo.operacoes.length, 0);
                 if (!totalOperacoes && !criacoes.length) throw new Error('Não há diferenças para aplicar com os filtros selecionados.');
+                const gruposPrevia = [...grupos.values()];
                 replicacaoTributacaoPrevia = {
                     clienteOrigem: replicacaoTributacaoOrigem.clienteId,
                     idOrigem: replicacaoTributacaoOrigem.idTributacao,
                     clienteDestino,
                     idDestino,
-                    grupos: [...grupos.values()],
+                    grupos: gruposPrevia,
+                    divergencias: gruposPrevia.flatMap((grupo, grupoIndice) =>
+                        grupo.operacoes.map((operacao, operacaoIndice) => ({
+                            grupoIndice,
+                            operacaoIndice,
+                            selecionada: true
+                        }))),
                     criacoes,
                     totalOperacoes
                 };
-                const linhas = replicacaoTributacaoPrevia.grupos.flatMap(grupo => grupo.operacoes.map(operacao => `
-                    <tr class="text-slate-300">
-                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(
-                            `PATCH /CadastrosEstruturaisAPI/api/v1/Tributacao/uf?idTributacao=${encodeURIComponent(idDestino)}` +
-                            `&idRegimeTributacao=${encodeURIComponent(grupo.idRegTributacao)}` +
-                            `&tipo=${encodeURIComponent(grupo.tipo)}` +
-                            `&ufEmpresa=${encodeURIComponent(grupo.ufEmpresa)}` +
-                            `&ufClienteFornecedor=${encodeURIComponent(grupo.ufClienteFornecedor)}`
-                        )}<br><span class="text-slate-500">${escapeHtml(grupo.descricao)}</span></td>
-                        <td class="p-2 border-b border-slate-800 font-mono">${escapeHtml(operacao.path)}</td>
-                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(grupo.destinoAtual[operacao.path]))}</td>
-                        <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(operacao.value))}</td>
-                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(JSON.stringify([operacao]))}</td>
-                    </tr>
-                `)).join('');
-                document.getElementById('tbodyPreviaReplicarTributacao').innerHTML = linhas;
-                document.getElementById('secaoPatchesReplicarTributacao').classList.toggle('hidden', !replicacaoTributacaoPrevia.grupos.length);
-                document.getElementById('tbodyCriacoesReplicarTributacao').innerHTML = criacoes.map((criacao, indice) => `
-                    <tr class="text-slate-300 align-top">
-                        <td class="p-2 border-b border-slate-800">
-                            <input type="checkbox" aria-label="Autorizar criação ${escapeHtml(criacao.descricao)}"
-                                onchange="autorizarCriacaoReplicarTributacao(${indice}, this.checked)">
-                        </td>
-                        <td class="p-2 border-b border-slate-800">${escapeHtml(criacao.descricao)}</td>
-                        <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(
-                            `POST /CadastrosEstruturaisAPI/api/v1/Tributacao/tributacao-uf`
-                        )}<pre class="whitespace-pre-wrap text-slate-400 mt-2">${escapeHtml(JSON.stringify(criacao.regra, null, 2))}</pre></td>
-                    </tr>
-                `).join('');
-                document.getElementById('revisaoCriacoesReplicarTributacao').classList.toggle('hidden', !criacoes.length);
+                replicacaoPreviaPaginaDivergencias = 1;
+                replicacaoPreviaPaginaCriacoes = 1;
+                mudarAbaPreviaReplicarTributacao(gruposPrevia.length ? 'divergencias' : 'criacoes');
+                renderizarPreviaReplicarTributacao();
                 document.getElementById('resumoReplicarTributacao').textContent =
                     `${replicacaoTributacaoPrevia.grupos.length} PATCH(es) · ${totalOperacoes} tag(s) diferente(s) · ${tagsSemAlteracao} tag(s) já iguais · ${criacoes.length} regra(s) a criar. ` +
                     `Origem ${bdClientes[replicacaoTributacaoPrevia.clienteOrigem].nome} / ${replicacaoTributacaoPrevia.idOrigem} → ` +
                     `Destino ${bdClientes[clienteDestino].nome} / ${idDestino}.`;
                 document.getElementById('revisaoReplicarTributacao').classList.remove('hidden');
                 document.getElementById('btnConfirmarReplicarTributacao').classList.remove('hidden');
-                document.getElementById('btnConfirmarReplicarTributacao').disabled =
-                    !replicacaoTributacaoPrevia.grupos.length && !criacoes.some(criacao => criacao.autorizada);
                 status.textContent = criacoes.length
-                    ? 'Revise as alterações e autorize individualmente cada criação desejada. Nenhuma operação foi enviada.'
+                    ? 'Revise as divergências e criações nas abas. As alterações divergentes estão selecionadas; selecione as criações que deseja autorizar. Nada foi enviado.'
                     : 'Revise cada valor antes de confirmar. Nenhum PATCH foi enviado ainda.';
             } catch (erro) {
                 replicacaoTributacaoPrevia = null;
@@ -5173,19 +5329,26 @@
         async function confirmarReplicacaoTributacao() {
             if (replicacaoTributacaoOcupada || !replicacaoTributacaoPrevia) return;
             const previa = replicacaoTributacaoPrevia;
+            const gruposSelecionados = previa.grupos.map((grupo, grupoIndice) => ({
+                ...grupo,
+                operacoes: previa.divergencias
+                    .filter(item => item.selecionada && item.grupoIndice === grupoIndice)
+                    .map(item => grupo.operacoes[item.operacaoIndice])
+            })).filter(grupo => grupo.operacoes.length);
+            const divergenciasSelecionadas = gruposSelecionados.reduce((total, grupo) => total + grupo.operacoes.length, 0);
             const criacoesAutorizadas = previa.criacoes.filter(criacao => criacao.autorizada);
-            if (!previa.grupos.length && !criacoesAutorizadas.length) return;
-            const confirmacao = `Aplicar ${previa.totalOperacoes} alteração(ões) em ${previa.grupos.length} PATCH(es) e criar ${criacoesAutorizadas.length} regra(s)?\n\n` +
+            if (!divergenciasSelecionadas && !criacoesAutorizadas.length) return;
+            const confirmacao = `Implantar ${divergenciasSelecionadas} alteração(ões) em ${gruposSelecionados.length} PATCH(es) e criar ${criacoesAutorizadas.length} regra(s)?\n\n` +
                 `Origem: ${bdClientes[previa.clienteOrigem].nome} / ${previa.idOrigem}\n` +
                 `Destino: ${bdClientes[previa.clienteDestino].nome} / ${previa.idDestino}\n\n` +
-                'Confira a prévia e as autorizações individuais. Esta ação altera o ERP e não será repetida automaticamente.';
+                'Serão implantados somente os itens selecionados nas abas. Esta ação altera o ERP e não será repetida automaticamente.';
             if (!confirm(confirmacao)) return;
             replicacaoTributacaoOcupada = true;
             const botao = document.getElementById('btnConfirmarReplicarTributacao');
             botao.disabled = true;
             let patchesConcluidos = 0;
             let criacoesConcluidas = 0;
-            for (const grupo of previa.grupos) {
+            for (const grupo of gruposSelecionados) {
                 try {
                     await enviarPatchReplicacaoTributacao(previa.clienteDestino, {
                         clienteOrigem: previa.clienteOrigem,
@@ -5200,7 +5363,7 @@
                     patchesConcluidos++;
                 } catch (erro) {
                     const estado = patchesConcluidos || criacoesConcluidas
-                        ? `Resultado PARCIAL: ${patchesConcluidos}/${previa.grupos.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
+                        ? `Resultado PARCIAL: ${patchesConcluidos}/${gruposSelecionados.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
                         : 'Nenhuma operação foi confirmada.';
                     document.getElementById('statusReplicarTributacao').textContent =
                         `${estado}\nFalha no grupo ${grupo.descricao}: ${erro.message}\nConfira o ERP antes de iniciar outra tentativa; não houve repetição automática.`;
@@ -5220,7 +5383,7 @@
                     criacoesConcluidas++;
                 } catch (erro) {
                     const estado = patchesConcluidos || criacoesConcluidas
-                        ? `Resultado PARCIAL: ${patchesConcluidos}/${previa.grupos.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
+                        ? `Resultado PARCIAL: ${patchesConcluidos}/${gruposSelecionados.length} PATCH(es) e ${criacoesConcluidas}/${criacoesAutorizadas.length} POST(s) confirmados.`
                         : 'Nenhuma operação foi confirmada.';
                     document.getElementById('statusReplicarTributacao').textContent =
                         `${estado}\nFalha na criação ${criacao.descricao}: ${erro.message}\nConfira o ERP antes de iniciar outra tentativa; não houve repetição automática.`;
@@ -5230,7 +5393,7 @@
                 }
             }
             document.getElementById('statusReplicarTributacao').textContent =
-                `Concluído: ${patchesConcluidos} PATCH(es) confirmados, ${previa.totalOperacoes} tag(s) atualizadas e ${criacoesConcluidas} regra(s) criadas.`;
+                `Concluído: ${patchesConcluidos} PATCH(es) confirmados, ${divergenciasSelecionadas} tag(s) atualizadas e ${criacoesConcluidas} regra(s) criadas.`;
             invalidarReplicacaoTributacao();
             replicacaoTributacaoOcupada = false;
         }
