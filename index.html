@@ -2032,7 +2032,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.53.0";
+        const VERSAO_FRONT = "v5.53.1";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4585,7 +4585,7 @@
                     }
                 }
             }
-            const tamanhoAba = 1048575;
+            const tamanhoAba = Math.max(1, Math.min(5000, Math.floor(40000 / colunas.length)));
             for (let inicio = 0; inicio < linhas.length; inicio += tamanhoAba) {
                 const worksheet = XLSX.utils.json_to_sheet(linhas.slice(inicio, inicio + tamanhoAba), { header: colunas });
                 worksheet['!autofilter'] = { ref: worksheet['!ref'] };
