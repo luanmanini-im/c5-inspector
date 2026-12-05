@@ -2067,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.6";
+        const VERSAO_FRONT = "v5.54.7";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4811,14 +4811,14 @@
                 return `
                     <tr class="text-slate-300 align-top">
                         <td class="p-2 border-b border-slate-800">
-                            <input type="checkbox" aria-label="Autorizar criação ${escapeHtml(criacao.descricao)}"
+                            <input type="checkbox" aria-label="Autorizar criação ${escapeHtml(criacao.descricao)}${criacao.ajustesDifal.length ? ' com ajuste de DIFAL para S' : ''}"
                                 ${criacao.autorizada ? 'checked' : ''}
                                 onchange="autorizarCriacaoReplicarTributacao(${indice}, this.checked)">
                         </td>
                         <td class="p-2 border-b border-slate-800">${escapeHtml(criacao.descricao)}</td>
                         <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(
                             'POST /CadastrosEstruturaisAPI/api/v1/Tributacao/tributacao-uf'
-                        )}<pre class="whitespace-pre-wrap text-slate-400 mt-2">${escapeHtml(JSON.stringify(criacao.regra, null, 2))}</pre></td>
+                        )}${criacao.ajustesDifal.length ? '<p class="font-sans text-amber-300 mt-2">A origem tem CalculaSTDifal=S e TipoCalculoPartilhaIcms nulo. Este POST enviará CalculaSTDifal=S e TipoCalculoPartilhaIcms=S. Marque a autorização individual para aprovar esse ajuste.</p>' : ''}<pre class="whitespace-pre-wrap text-slate-400 mt-2">${escapeHtml(JSON.stringify(criacao.regra, null, 2))}</pre></td>
                     </tr>
                 `;
             }).join('');
@@ -5095,6 +5095,27 @@
             return payload;
         }
 
+        function ajustarRegraCriacaoDifalReplicacao(origem, regra) {
+            const chaveCalculaOrigem = Object.keys(origem)
+                .find(chave => chave.toLowerCase() === 'calculastdifal');
+            const chavePartilhaOrigem = Object.keys(origem)
+                .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms');
+            const partilhaOrigem = chavePartilhaOrigem ? origem[chavePartilhaOrigem] : undefined;
+            const partilhaNula = !chavePartilhaOrigem || partilhaOrigem === null ||
+                partilhaOrigem === undefined || String(partilhaOrigem).trim() === '';
+            if (!chaveCalculaOrigem ||
+                String(origem[chaveCalculaOrigem] ?? '').trim().toUpperCase() !== 'S' ||
+                !partilhaNula) return [];
+
+            const chaveCalculaRegra = Object.keys(regra)
+                .find(chave => chave.toLowerCase() === 'calculastdifal') || 'CalculaSTDifal';
+            const chavePartilhaRegra = Object.keys(regra)
+                .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms') || 'TipoCalculoPartilhaIcms';
+            regra[chaveCalculaRegra] = 'S';
+            regra[chavePartilhaRegra] = 'S';
+            return [chaveCalculaRegra, chavePartilhaRegra];
+        }
+
         function autorizarCriacaoReplicarTributacao(indice, autorizada) {
             if (!replicacaoTributacaoPrevia || !replicacaoTributacaoPrevia.criacoes[indice]) return;
             replicacaoTributacaoPrevia.criacoes[indice].autorizada = Boolean(autorizada);
@@ -5238,10 +5259,12 @@
                         throw new Error('Uma ou mais tags selecionadas não existem ou contêm campos protegidos nas regras de origem filtradas.');
                     }
                     if (!destino) {
+                        const regra = prepararRegraCriacaoReplicacao(origem, idDestino);
                         criacoes.push({
                             chave,
                             descricao: `Regime ${origem.idRegTributacao} · ${origem.tipo} · ${origem.ufEmpresa} → ${origem.ufClienteFornecedor}`,
-                            regra: prepararRegraCriacaoReplicacao(origem, idDestino),
+                            regra,
+                            ajustesDifal: ajustarRegraCriacaoDifalReplicacao(origem, regra),
                             autorizada: false
                         });
                         continue;
@@ -5430,6 +5453,7 @@
             }
             const divergenciasSelecionadas = gruposSelecionados.reduce((total, grupo) => total + grupo.operacoes.length, 0);
             const criacoesAutorizadas = previa.criacoes.filter(criacao => criacao.autorizada);
+            const criacoesDifalAutorizadas = criacoesAutorizadas.filter(criacao => criacao.ajustesDifal.length);
             const camposSAutorizados = [...new Set(gruposSelecionados.flatMap(grupo =>
                 grupo.operacoes
                     .filter(operacao => grupo.tagsDependentes.some(tag => tag.toLowerCase() === operacao.path.toLowerCase()))
@@ -5439,6 +5463,7 @@
                 `Origem: ${bdClientes[previa.clienteOrigem].nome} / ${previa.idOrigem}\n` +
                 `Destino: ${bdClientes[previa.clienteDestino].nome} / ${previa.idDestino}\n\n` +
                 `${camposSAutorizados.length ? `Você autorizou o ajuste de ${camposSAutorizados.join(' e ')} para "S" no destino.\n\n` : ''}` +
+                `${criacoesDifalAutorizadas.length ? `Você autorizou ${criacoesDifalAutorizadas.length} POST(s) com CalculaSTDifal=S e TipoCalculoPartilhaIcms=S, conforme a condição identificada na origem.\n\n` : ''}` +
                 'Serão implantados somente os itens selecionados nas abas. Esta ação altera o ERP e não será repetida automaticamente.';
             if (!confirm(confirmacao)) return;
             replicacaoTributacaoOcupada = true;
