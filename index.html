@@ -2067,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.0";
+        const VERSAO_FRONT = "v5.54.1";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -3203,11 +3203,12 @@
                         if (!response.ok) {
                             const errorBody = await response.text();
                             console.error(`[LOCAL ERROR] HTTP ${response.status}: ${errorBody}`);
+                            const limiteDetalhes = ['replicar_tributacao', 'criar_tributacao_uf'].includes(action) ? 4000 : 200;
                             return {
                                 erro: `Erro HTTP ${response.status} da API`,
                                 statusCode: response.status,
                                 message: response.statusText,
-                                detalhes: errorBody.substring(0, 200)
+                                detalhes: errorBody.substring(0, limiteDetalhes)
                             };
                         }
 
@@ -5257,7 +5258,11 @@
             if (cliente.modoVpn) {
                 const resultado = await fetchHibrido('replicar_tributacao', clienteId, payload, 'PATCH');
                 if (resultado.erro || resultado.sucesso !== true) {
-                    throw new Error(resultado.erro || `Resposta de PATCH inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`);
+                    throw new Error([
+                        resultado.erro || `Resposta de PATCH inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`,
+                        resultado.message ? `Status HTTP: ${resultado.message}` : '',
+                        resultado.detalhes ? `Detalhes da API: ${resultado.detalhes}` : ''
+                    ].filter(Boolean).join('\n'));
                 }
                 return resultado;
             }
@@ -5293,7 +5298,11 @@
             if (cliente.modoVpn) {
                 const resultado = await fetchHibrido('criar_tributacao_uf', clienteId, payload, 'POST');
                 if (resultado.erro || resultado.sucesso !== true) {
-                    throw new Error(resultado.erro || `Resposta de POST inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`);
+                    throw new Error([
+                        resultado.erro || `Resposta de POST inválida${resultado.statusCode ? ` (HTTP ${resultado.statusCode})` : ''}.`,
+                        resultado.message ? `Status HTTP: ${resultado.message}` : '',
+                        resultado.detalhes ? `Detalhes da API: ${resultado.detalhes}` : ''
+                    ].filter(Boolean).join('\n'));
                 }
                 return resultado;
             }
