@@ -2067,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.1";
+        const VERSAO_FRONT = "v5.54.2";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -5002,6 +5002,26 @@
                 possuiCampoProtegidoReplicacao(item));
         }
 
+        function validarRegraPatchReplicacao(grupo) {
+            if (String(grupo.tipo ?? '').trim().toUpperCase() !== 'SC') return '';
+            const obterValorFinal = campo => {
+                const chave = Object.keys(grupo.destinoAtual || {})
+                    .find(item => item.toLowerCase() === campo.toLowerCase());
+                let valor = chave ? grupo.destinoAtual[chave] : undefined;
+                for (const operacao of grupo.operacoes) {
+                    if (operacao.path.toLowerCase() === campo.toLowerCase()) valor = operacao.value;
+                }
+                return String(valor ?? '').trim().toUpperCase();
+            };
+            if (obterValorFinal('CalculaSTDifal') === 'S' &&
+                !['S', 'P'].includes(obterValorFinal('TipoCalculoPartilhaIcms'))) {
+                return `Grupo ${grupo.descricao}: com Tipo "SC" e CalculaSTDifal="S", ` +
+                    `TipoCalculoPartilhaIcms deve ser "S" ou "P". Se o valor correto estiver na origem, ` +
+                    `selecione essa tag na prévia e gere uma nova; caso contrário, corrija o cadastro fiscal antes de replicar.`;
+            }
+            return '';
+        }
+
         function prepararRegraCriacaoReplicacao(regra, idDestino) {
             const copiar = (valor, profundidade = 0) => {
                 if (profundidade > 20) throw new Error('A regra da origem excede a profundidade máxima permitida.');
@@ -5344,6 +5364,12 @@
                     .filter(item => item.selecionada && item.grupoIndice === grupoIndice)
                     .map(item => grupo.operacoes[item.operacaoIndice])
             })).filter(grupo => grupo.operacoes.length);
+            const grupoInvalido = gruposSelecionados.map(validarRegraPatchReplicacao).find(Boolean);
+            if (grupoInvalido) {
+                document.getElementById('statusReplicarTributacao').textContent =
+                    `PATCH bloqueado antes do envio: ${grupoInvalido}`;
+                return;
+            }
             const divergenciasSelecionadas = gruposSelecionados.reduce((total, grupo) => total + grupo.operacoes.length, 0);
             const criacoesAutorizadas = previa.criacoes.filter(criacao => criacao.autorizada);
             if (!divergenciasSelecionadas && !criacoesAutorizadas.length) return;
