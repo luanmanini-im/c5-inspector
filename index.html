@@ -2215,7 +2215,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.22";
+        const VERSAO_FRONT = "v5.54.23";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -5333,6 +5333,7 @@
                         .filtro { display: flex; align-items: center; gap: 5px; }
                         .filtro label { color: #94a3b8; font-size: 9px; text-transform: uppercase; }
                         .filtro select { color: #fbbf24; border: 0; outline: 0; background: #020617; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+                        .filtro input[type="checkbox"] { width: 12px; height: 12px; margin: 0; accent-color: #ef4444; cursor: pointer; }
                         .origem { color: #7dd3fc; border-color: #0369a1; }
                         .destino { color: #fcd34d; border-color: #b45309; }
                         .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
@@ -5381,6 +5382,10 @@
                                 <label for="filtroUfEmpresaAmpliado">UF empresa</label>
                                 <select id="filtroUfEmpresaAmpliado"></select>
                             </div>
+                            <label class="filtro" for="filtroColunasDivergentesAmpliado">
+                                <input id="filtroColunasDivergentesAmpliado" type="checkbox">
+                                <span>Só colunas divergentes</span>
+                            </label>
                         </div>
                         <div id="indicadores" class="stats"></div>
                     </header>
@@ -5433,17 +5438,25 @@
                             const filtradas = dadosAtuais.linhas.filter(linha =>
                                 linha.regime === regime && linha.ufEmpresa === ufEmpresa
                             );
+                            const apenasDivergentes = document.getElementById('filtroColunasDivergentesAmpliado').checked;
+                            const indicesColunas = dadosAtuais.campos
+                                .map((_, indice) => indice)
+                                .filter(indice => !apenasDivergentes ||
+                                    filtradas.some(linha => linha.valores[indice].diferente));
+                            const camposExibidos = indicesColunas.map(indice => dadosAtuais.campos[indice]);
                             document.getElementById('cabecalho').innerHTML =
                                 '<tr><th rowspan="2">UF Dest.</th><th rowspan="2">Situação</th>' +
-                                dadosAtuais.campos.map(campo => '<th colspan="2">' + escapar(campo) + '</th>').join('') +
-                                '</tr><tr>' + dadosAtuais.campos.map(() =>
+                                camposExibidos.map(campo => '<th colspan="2">' + escapar(campo) + '</th>').join('') +
+                                '</tr><tr>' + camposExibidos.map(() =>
                                     '<th class="text-sky-300">ORIGEM</th><th class="text-amber-300">DESTINO</th>'
                                 ).join('') + '</tr>';
-                            document.getElementById('corpo').innerHTML = filtradas.length
+                            document.getElementById('corpo').innerHTML = apenasDivergentes && !camposExibidos.length
+                                ? '<tr><td colspan="2" style="text-align:center;padding:24px">Nenhuma coluna divergente para estes filtros.</td></tr>'
+                                : filtradas.length
                                 ? filtradas.map(linha => '<tr><td>' + escapar(linha.ufDestino) +
                                     '</td><td class="' + escapar((rotulos[linha.situacao] || ['', ''])[1]) + '">' +
                                     escapar((rotulos[linha.situacao] || [linha.situacao])[0]) + '</td>' +
-                                    linha.valores.map(valor =>
+                                    indicesColunas.map(indice => linha.valores[indice]).map(valor =>
                                         '<td class="bg-sky-950/20"' + (valor.diferente ? ' style="color:#ef4444!important;font-weight:700"' : '') + '>' +
                                         escapar(valor.origem) + '</td><td class="bg-amber-950/20"' +
                                         (valor.diferente ? ' style="color:#ef4444!important;font-weight:700"' : '') + '>' +
@@ -5466,7 +5479,8 @@
                             document.getElementById('total').textContent =
                                 'Exibindo ' + filtradas.length + ' de ' + dadosAtuais.linhas.length +
                                 ' regra(s) do tipo ' + document.getElementById('filtroTipoAmpliado').value +
-                                ', regime ' + regime + ' e UF empresa ' + ufEmpresa + '.';
+                                ', regime ' + regime + ' e UF empresa ' + ufEmpresa +
+                                (apenasDivergentes ? ' · ' + camposExibidos.length + ' coluna(s) divergente(s).' : '.');
                         }
                         document.getElementById('filtroTipoAmpliado').addEventListener('change', () => {
                             atualizarFiltrosTipo();
@@ -5474,6 +5488,7 @@
                         });
                         document.getElementById('filtroRegimeAmpliado').addEventListener('change', atualizarVisualizacao);
                         document.getElementById('filtroUfEmpresaAmpliado').addEventListener('change', atualizarVisualizacao);
+                        document.getElementById('filtroColunasDivergentesAmpliado').addEventListener('change', atualizarVisualizacao);
                         atualizarFiltrosTipo();
                         atualizarVisualizacao();
                     <\/script>
