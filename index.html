@@ -132,18 +132,20 @@
             color: #fbbf24;
         }
 
-        #ferramentaTributacaoUf .uf-heading { color: #f1f5f9; font-size: 18px; font-weight: 650; margin: 0 0 8px; }
-        #ferramentaTributacaoUf .uf-help { color: #a3adbf; font-size: 13px; line-height: 1.6; margin: 0; }
-        #ferramentaTributacaoUf .uf-guide { border: 1px solid #2d3748; border-radius: 8px; padding: 12px 16px; }
-        #ferramentaTributacaoUf .uf-guide summary { color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer; }
-        #ferramentaTributacaoUf .uf-guide[open] summary { margin-bottom: 10px; }
-        #ferramentaTributacaoUf label { color: #cbd5e1; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
-        #ferramentaTributacaoUf select, #ferramentaTributacaoUf textarea { font-size: 13px; border-radius: 8px; }
-        #ferramentaTributacaoUf textarea { min-height: 112px; resize: vertical; }
+        #ferramentaTributacaoUf .uf-heading, #ferramentaAnaliseReplicacao .uf-heading { color: #f1f5f9; font-size: 18px; font-weight: 650; margin: 0 0 8px; }
+        #ferramentaTributacaoUf .uf-help, #ferramentaAnaliseReplicacao .uf-help { color: #a3adbf; font-size: 13px; line-height: 1.6; margin: 0; }
+        #ferramentaTributacaoUf .uf-guide, #ferramentaAnaliseReplicacao .uf-guide { border: 1px solid #2d3748; border-radius: 8px; padding: 12px 16px; }
+        #ferramentaTributacaoUf .uf-guide summary, #ferramentaAnaliseReplicacao .uf-guide summary { color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer; }
+        #ferramentaTributacaoUf .uf-guide[open] summary, #ferramentaAnaliseReplicacao .uf-guide[open] summary { margin-bottom: 10px; }
+        #ferramentaTributacaoUf label, #ferramentaAnaliseReplicacao label { color: #cbd5e1; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+        #ferramentaTributacaoUf select, #ferramentaTributacaoUf textarea, #ferramentaAnaliseReplicacao select, #ferramentaAnaliseReplicacao textarea { font-size: 13px; border-radius: 8px; }
+        #ferramentaTributacaoUf textarea, #ferramentaAnaliseReplicacao textarea { min-height: 112px; resize: vertical; }
         #ferramentaTributacaoUf .uf-footer { border-top: 1px solid #2d3748; padding-top: 20px; }
-        #ferramentaTributacaoUf .uf-status { color: #a3adbf; font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+        #ferramentaTributacaoUf .uf-status, #ferramentaAnaliseReplicacao .uf-status { color: #a3adbf; font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
         #ferramentaTributacaoUf button:focus-visible, #ferramentaTributacaoUf select:focus-visible,
-        #ferramentaTributacaoUf textarea:focus-visible, #ferramentaTributacaoUf summary:focus-visible { outline: 2px solid #ffc107; outline-offset: 3px; }
+        #ferramentaTributacaoUf textarea:focus-visible, #ferramentaTributacaoUf summary:focus-visible,
+        #ferramentaAnaliseReplicacao button:focus-visible, #ferramentaAnaliseReplicacao select:focus-visible,
+        #ferramentaAnaliseReplicacao textarea:focus-visible, #ferramentaAnaliseReplicacao summary:focus-visible { outline: 2px solid #ffc107; outline-offset: 3px; }
 
         #ferramentaRtc { --rtc-accent: #ffc107; --rtc-border: #343b4d; }
         #ferramentaRtc .rtc-card { background: #1b1f2e; border: 1px solid var(--rtc-border); border-radius: 12px; padding: 20px; }
@@ -295,6 +297,7 @@
                 <button onclick="abrirFerramentaViaSidebar('analise')" class="sidebar-sublink">Análise de Tributação por Produto</button>
                 <button onclick="abrirFerramentaViaSidebar('consultaApi')" class="sidebar-sublink">Saneamento de produtos / JSONL → XLSX</button>
                 <button onclick="abrirFerramentaViaSidebar('tributacaoUf')" class="sidebar-sublink">Análise de Tributação por UF</button>
+                <button id="btnAnaliseReplicacaoSidebar" onclick="abrirFerramentaViaSidebar('analiseReplicacao')" class="sidebar-sublink hidden">Análise de Replicação</button>
                 <button onclick="abrirFerramentaViaSidebar('agendamentos')" class="sidebar-sublink">Consulta de Agendamentos</button>
                 <button onclick="abrirConversorPdf()" class="sidebar-sublink">Conversor pdf -> xlsx - Inconsistências</button>
                 <button id="btnBaixarLauncher" onclick="abrirDownloadLauncher()" class="sidebar-sublink">Baixar Launcher Local (Windows/Linux)</button>
@@ -1657,6 +1660,151 @@
                 </section>
             </div>
 
+            <div id="ferramentaAnaliseReplicacao" class="p-4 sm:p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
+                <div>
+                    <h4 class="uf-heading">Análise de Replicação</h4>
+                    <p class="uf-help">Compare duas consultas de tributação por UF, com todos os campos retornados pela API. A ferramenta é somente leitura: não envia PATCH nem POST.</p>
+                </div>
+                <details class="uf-guide">
+                    <summary>Como funciona a comparação</summary>
+                    <p class="uf-help">Use os mesmos filtros da Análise de Tributação por UF para cada lado. Cada regra é pareada por regime, tipo, UF empresa e UF cliente/fornecedor. O resultado mostra cada campo da origem e do destino, inclusive campos iguais, ausentes e diferenças.</p>
+                    <p class="uf-help mt-2">A consulta ocorre localmente no Inspector; os dados não são enviados a ferramentas externas. A exportação inclui a comparação e os dados completos dos dois lados.</p>
+                </details>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <section class="uf-guide flex flex-col gap-3">
+                        <h5 class="text-amber-300 font-semibold">Tributação de origem</h5>
+                        <div>
+                            <label for="selectClienteAnaliseRepOrigem" class="block">Cliente</label>
+                            <select id="selectClienteAnaliseRepOrigem" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="">Carregando...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="selectFiltroAnaliseRepOrigem" class="block">Filtro</label>
+                            <select id="selectFiltroAnaliseRepOrigem" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="sku">SKU</option>
+                                <option value="ean">EAN</option>
+                                <option value="familia">FAMÍLIA</option>
+                                <option value="id_trib">TRIBUTAÇÃO</option>
+                                <option value="titulo_trib">TÍTULO TRIBUTAÇÃO</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inputTermosAnaliseRepOrigem" class="block">Valores da consulta</label>
+                            <textarea id="inputTermosAnaliseRepOrigem" rows="3" placeholder="Ex.: 4693;4694" class="w-full p-3 border rounded-lg imendes-input"></textarea>
+                            <p class="uf-help">Separe os valores por ponto e vírgula (;).</p>
+                        </div>
+                    </section>
+                    <section class="uf-guide flex flex-col gap-3">
+                        <h5 class="text-amber-300 font-semibold">Tributação de destino</h5>
+                        <div>
+                            <label for="selectClienteAnaliseRepDestino" class="block">Cliente</label>
+                            <select id="selectClienteAnaliseRepDestino" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="">Carregando...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="selectFiltroAnaliseRepDestino" class="block">Filtro</label>
+                            <select id="selectFiltroAnaliseRepDestino" class="w-full p-2.5 border rounded-lg imendes-input cursor-pointer">
+                                <option value="sku">SKU</option>
+                                <option value="ean">EAN</option>
+                                <option value="familia">FAMÍLIA</option>
+                                <option value="id_trib">TRIBUTAÇÃO</option>
+                                <option value="titulo_trib">TÍTULO TRIBUTAÇÃO</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inputTermosAnaliseRepDestino" class="block">Valores da consulta</label>
+                            <textarea id="inputTermosAnaliseRepDestino" rows="3" placeholder="Ex.: 4693;4694" class="w-full p-3 border rounded-lg imendes-input"></textarea>
+                            <p class="uf-help">Separe os valores por ponto e vírgula (;).</p>
+                        </div>
+                    </section>
+                </div>
+                <section class="uf-guide flex flex-col gap-3">
+                    <h5 class="text-slate-200 font-semibold">Filtros de regras (opcionais)</h5>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div>
+                            <label for="inputFiltroRegimeAnaliseRep" class="block">Regime (idRegTributacao)</label>
+                            <input id="inputFiltroRegimeAnaliseRep" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: 1;2">
+                        </div>
+                        <div>
+                            <label for="inputFiltroTipoAnaliseRep" class="block">Tipo</label>
+                            <input id="inputFiltroTipoAnaliseRep" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: EI;ED;SN">
+                        </div>
+                        <div>
+                            <label for="inputFiltroUfEmpresaAnaliseRep" class="block">UF empresa</label>
+                            <input id="inputFiltroUfEmpresaAnaliseRep" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: SP;RJ">
+                        </div>
+                        <div>
+                            <label for="inputFiltroUfClienteAnaliseRep" class="block">UF cliente/fornecedor</label>
+                            <input id="inputFiltroUfClienteAnaliseRep" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: SP;RJ">
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button id="btnCompararAnaliseRep" onclick="executarAnaliseReplicacaoTributacao()" class="imendes-btn px-5 py-2.5 text-sm rounded-lg cursor-pointer">Comparar tributações</button>
+                        <button id="btnExportarAnaliseRep" onclick="exportarAnaliseReplicacaoTributacao()" disabled class="px-5 py-2.5 text-sm rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 disabled:opacity-50">Exportar XLSX</button>
+                        <button id="btnVisualizarAmpliadoAnaliseRep" onclick="abrirJanelaAnaliseReplicacao()" disabled class="px-5 py-2.5 text-sm rounded-lg border border-sky-700 text-sky-200 hover:bg-sky-950 disabled:opacity-50">Abrir visualização ampliada</button>
+                    </div>
+                </section>
+                <p id="statusAnaliseRep" role="status" aria-live="polite" class="uf-status whitespace-pre-wrap">Aguardando consulta...</p>
+                <section id="resultadoAnaliseRep" class="hidden flex flex-col gap-4">
+                    <div id="resumoAnaliseRep" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+                    <div class="bg-slate-950 p-3 border border-slate-800 rounded flex flex-wrap gap-3 items-center justify-between">
+                        <div class="flex flex-wrap gap-3 items-center">
+                            <div class="bg-sky-950/40 px-3 py-1.5 rounded border border-sky-700/70 shadow-xs flex items-center gap-2">
+                                <span class="text-xs font-bold text-sky-300 uppercase">Origem:</span>
+                                <span id="identificacaoAnaliseRepOrigem" class="font-bold text-sky-100 text-sm"></span>
+                            </div>
+                            <div class="bg-amber-950/40 px-3 py-1.5 rounded border border-amber-700/70 shadow-xs flex items-center gap-2">
+                                <span class="text-xs font-bold text-amber-300 uppercase">Destino:</span>
+                                <span id="identificacaoAnaliseRepDestino" class="font-bold text-amber-100 text-sm"></span>
+                            </div>
+                            <div class="bg-slate-900 px-3 py-1.5 rounded border border-slate-700 shadow-xs flex items-center gap-2">
+                                <label for="selectRegimeMatrizAnaliseRep" class="text-xs font-bold text-slate-400 uppercase">Regime:</label>
+                                <select id="selectRegimeMatrizAnaliseRep" onchange="renderizarAnaliseReplicacaoTributacao()" class="font-bold text-amber-400 text-sm bg-transparent border-none focus:outline-none cursor-pointer"></select>
+                            </div>
+                            <div class="bg-slate-900 px-3 py-1.5 rounded border border-slate-700 shadow-xs flex items-center gap-2">
+                                <label for="selectUfEmpresaMatrizAnaliseRep" class="text-xs font-bold text-slate-400 uppercase">UF Empresa:</label>
+                                <select id="selectUfEmpresaMatrizAnaliseRep" onchange="renderizarAnaliseReplicacaoTributacao()" class="font-bold text-white text-sm bg-transparent border-none focus:outline-none cursor-pointer"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="abasTipoAnaliseRep" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 bg-slate-950 p-2.5 border-b border-slate-800"></div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1">
+                            <label for="inputBuscaAnaliseRep" class="block">Buscar UF, campo ou valor</label>
+                            <input id="inputBuscaAnaliseRep" type="search" oninput="renderizarAnaliseReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input" placeholder="Ex.: CalculaSTDifal, SP, null...">
+                        </div>
+                        <div>
+                            <label for="selectSituacaoAnaliseRep" class="block">Situação</label>
+                            <select id="selectSituacaoAnaliseRep" onchange="renderizarAnaliseReplicacaoTributacao()" class="w-full p-2.5 border rounded-lg imendes-input">
+                                <option value="">Todas</option>
+                                <option value="DIFERENTE">Campos diferentes</option>
+                                <option value="IGUAL">Campos iguais</option>
+                                <option value="SO_ORIGEM">Só na origem</option>
+                                <option value="SO_DESTINO">Só no destino</option>
+                                <option value="AMBIGUA">Regras ambíguas</option>
+                                <option value="CHAVE_INCOMPLETA">Chave incompleta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 flex items-center text-xs text-slate-400 font-semibold shrink-0">
+                        <span id="totalLinhasAnaliseRep" class="bg-slate-950 px-3 py-1 rounded border border-slate-800 text-slate-300">Registros: 0</span>
+                    </div>
+                    <div class="border border-slate-800 rounded shadow-xs overflow-auto bg-slate-950 flex-1 max-h-[62vh]">
+                        <table class="w-max text-left border-collapse text-xs font-mono whitespace-nowrap relative">
+                            <thead id="theadAnaliseRep" class="bg-slate-900 text-slate-300 uppercase font-bold text-[11px] sticky top-0 z-30 shadow-xs"></thead>
+                            <tbody id="tbodyAnaliseRep" class="divide-y divide-slate-800 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                    <div class="flex items-center justify-center gap-3">
+                        <button id="btnPaginaAnteriorAnaliseRep" type="button" onclick="mudarPaginaAnaliseReplicacao(-1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">← Anterior</button>
+                        <span id="paginaAnaliseRep" aria-live="polite" class="text-slate-300 text-xs">Página 0 de 0</span>
+                        <button id="btnProximaPaginaAnaliseRep" type="button" onclick="mudarPaginaAnaliseReplicacao(1)" disabled class="px-3 py-1.5 rounded border border-slate-600 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50">Próxima →</button>
+                    </div>
+                </section>
+            </div>
+
             <!-- CONSULTA DE AGENDAMENTOS -->
             <div id="ferramentaAgendamentos" class="p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
                 <div class="bg-cyan-950/30 border border-cyan-900/50 p-4 rounded-lg">
@@ -2067,7 +2215,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.7";
+        const VERSAO_FRONT = "v5.54.22";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -2733,6 +2881,11 @@
                 alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
                 return;
             }
+            if (aba === 'analiseReplicacao' && perfilEhSomenteLeitura()) {
+                mostrarView('ferramentas');
+                alternarAbaFerramenta(aba);
+                return;
+            }
             abrirModalFerramentas();
             if (!document.getElementById('modalFerramentas').classList.contains('hidden')) alternarAbaFerramenta(aba);
         }
@@ -2747,6 +2900,7 @@
             document.getElementById('grupoAdminSidebar').classList.toggle('hidden', perfil !== 'admin');
             document.getElementById('btnCenarioCgoSidebar').classList.toggle('hidden', perfil !== 'admin' && perfil !== 'user');
             document.getElementById('btnReplicarTributacaoSidebar').classList.toggle('hidden', perfil !== 'admin' && perfil !== 'user');
+            document.getElementById('btnAnaliseReplicacaoSidebar').classList.remove('hidden');
             aplicarRestricoesPerfil();
         }
 
@@ -3450,6 +3604,8 @@
                 const selectTributacaoUf = document.getElementById('selectClienteTributacaoUf');
                 const selectReplicarOrigem = document.getElementById('selectClienteReplicarOrigem');
                 const selectReplicarDestino = document.getElementById('selectClienteReplicarDestino');
+                const selectAnaliseRepOrigem = document.getElementById('selectClienteAnaliseRepOrigem');
+                const selectAnaliseRepDestino = document.getElementById('selectClienteAnaliseRepDestino');
                 const selectClienteCenarioCgo = document.getElementById('selectClienteCenarioCgo');
                 
                 selectMain.innerHTML = '<option value="">Selecione o Cliente...</option>';
@@ -3461,6 +3617,8 @@
                 selectTributacaoUf.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectReplicarOrigem.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectReplicarDestino.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                selectAnaliseRepOrigem.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                selectAnaliseRepDestino.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 selectClienteCenarioCgo.innerHTML = '<option value="">Selecione o Cliente...</option>';
                 
                 if (data.clientes && Array.isArray(data.clientes)) {
@@ -3483,6 +3641,8 @@
                         selectTributacaoUf.appendChild(new Option(c.nome + tagLocal, c.id));
                         selectReplicarOrigem.appendChild(new Option(c.nome + tagLocal, c.id));
                         selectReplicarDestino.appendChild(new Option(c.nome + tagLocal, c.id));
+                        selectAnaliseRepOrigem.appendChild(new Option(c.nome + tagLocal, c.id));
+                        selectAnaliseRepDestino.appendChild(new Option(c.nome + tagLocal, c.id));
                         selectClienteCenarioCgo.appendChild(new Option(c.nome + tagLocal, c.id));
                     });
                 }
@@ -4218,7 +4378,7 @@
                 alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
                 return;
             }
-            ['ferramentaCenarioCgo', 'ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf', 'ferramentaReplicarTributacao'].forEach(f => {
+            ['ferramentaCenarioCgo', 'ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf', 'ferramentaReplicarTributacao', 'ferramentaAnaliseReplicacao'].forEach(f => {
                 document.getElementById(f).classList.add('hidden');
             });
 
@@ -4242,6 +4402,8 @@
                 document.getElementById('ferramentaTributacaoUf').classList.remove('hidden');
             } else if (aba === 'replicarTributacao') {
                 document.getElementById('ferramentaReplicarTributacao').classList.remove('hidden');
+            } else if (aba === 'analiseReplicacao') {
+                document.getElementById('ferramentaAnaliseReplicacao').classList.remove('hidden');
             }
         }
 
@@ -4687,6 +4849,738 @@
                 alert(status.innerText);
             } finally {
                 controles.forEach(controle => { controle.disabled = false; });
+            }
+        }
+
+        let analiseReplicacaoResultado = null;
+        let analiseReplicacaoPagina = 1;
+        let analiseReplicacaoTipoAtivo = '';
+        const ANALISE_REPLICACAO_POR_PAGINA = 50;
+        const ANALISE_REPLICACAO_METADADOS = new Set([
+            'idtributacao', 'dataalteracao', 'usuarioalteracao'
+        ]);
+
+        function achatarCamposAnaliseReplicacao(valor, prefixo = '', campos = new Map(), profundidade = 0) {
+            if (profundidade > 20) throw new Error('Uma regra excede a profundidade máxima permitida para comparação.');
+            if (Array.isArray(valor)) {
+                if (!valor.length) campos.set(prefixo, valor);
+                else valor.forEach((item, indice) =>
+                    achatarCamposAnaliseReplicacao(item, `${prefixo}[${indice}]`, campos, profundidade + 1));
+            } else if (valor && typeof valor === 'object') {
+                const entradas = Object.entries(valor);
+                if (!entradas.length) campos.set(prefixo, valor);
+                else entradas.forEach(([chave, item]) =>
+                    achatarCamposAnaliseReplicacao(item, prefixo ? `${prefixo}.${chave}` : chave, campos, profundidade + 1));
+            } else {
+                campos.set(prefixo, valor);
+            }
+            return campos;
+        }
+
+        function linhasCamposAnaliseReplicacao(regraOrigem, regraDestino, situacaoRegra) {
+            const camposOrigem = regraOrigem ? achatarCamposAnaliseReplicacao(regraOrigem) : new Map();
+            const camposDestino = regraDestino ? achatarCamposAnaliseReplicacao(regraDestino) : new Map();
+            const nomes = [...new Set([...camposOrigem.keys(), ...camposDestino.keys()])];
+            const dimensoes = regraOrigem || regraDestino || {};
+            return nomes.map(campo => {
+                const existeOrigem = camposOrigem.has(campo);
+                const existeDestino = camposDestino.has(campo);
+                const segmentosCampo = campo.split(/[.\[\]]+/).filter(Boolean);
+                const chaveSuperior = segmentosCampo[0]?.toLowerCase() || '';
+                const chaveFinal = segmentosCampo[segmentosCampo.length - 1]?.toLowerCase() || '';
+                let situacaoCampo;
+                if (situacaoRegra === 'AMBIGUA' || situacaoRegra === 'CHAVE_INCOMPLETA') {
+                    situacaoCampo = situacaoRegra;
+                } else if (!existeDestino) {
+                    situacaoCampo = 'SO_ORIGEM';
+                } else if (!existeOrigem) {
+                    situacaoCampo = 'SO_DESTINO';
+                } else if (ANALISE_REPLICACAO_METADADOS.has(chaveSuperior) ||
+                    ['dataalteracao', 'usuarioalteracao'].includes(chaveFinal)) {
+                    situacaoCampo = 'METADADO';
+                } else {
+                    situacaoCampo = valoresIguaisReplicacao(camposOrigem.get(campo), camposDestino.get(campo))
+                        ? 'IGUAL'
+                        : 'DIFERENTE';
+                }
+                return {
+                    situacao: situacaoCampo,
+                    situacaoRegra,
+                    idOrigem: regraOrigem ? regraOrigem.idTributacao : undefined,
+                    idDestino: regraDestino ? regraDestino.idTributacao : undefined,
+                    regime: dimensoes.idRegTributacao ?? '',
+                    tipo: dimensoes.tipo ?? '',
+                    ufEmpresa: dimensoes.ufEmpresa ?? '',
+                    ufClienteFornecedor: dimensoes.ufClienteFornecedor ?? '',
+                    campo,
+                    valorOrigem: existeOrigem ? camposOrigem.get(campo) : undefined,
+                    valorDestino: existeDestino ? camposDestino.get(campo) : undefined
+                };
+            });
+        }
+
+        function compararRegrasAnaliseReplicacao(regrasOrigem, regrasDestino) {
+            const agrupar = regras => {
+                const mapa = new Map();
+                const semChave = [];
+                for (const regra of regras) {
+                    const chave = chaveRegraReplicacao(regra);
+                    if (!chave) {
+                        semChave.push(regra);
+                        continue;
+                    }
+                    if (!mapa.has(chave)) mapa.set(chave, []);
+                    mapa.get(chave).push(regra);
+                }
+                return { mapa, semChave };
+            };
+            const origem = agrupar(regrasOrigem);
+            const destino = agrupar(regrasDestino);
+            const linhas = [];
+            const pares = [];
+            const resumo = { iguais: 0, diferentes: 0, soOrigem: 0, soDestino: 0, ambiguas: 0 };
+
+            for (const regra of origem.semChave) {
+                linhas.push(...linhasCamposAnaliseReplicacao(regra, null, 'CHAVE_INCOMPLETA'));
+                pares.push({ regraOrigem: regra, regraDestino: null, situacao: 'CHAVE_INCOMPLETA' });
+                resumo.ambiguas++;
+            }
+            for (const regra of destino.semChave) {
+                linhas.push(...linhasCamposAnaliseReplicacao(null, regra, 'CHAVE_INCOMPLETA'));
+                pares.push({ regraOrigem: null, regraDestino: regra, situacao: 'CHAVE_INCOMPLETA' });
+                resumo.ambiguas++;
+            }
+
+            const chaves = new Set([...origem.mapa.keys(), ...destino.mapa.keys()]);
+            for (const chave of chaves) {
+                const regrasOrigem = origem.mapa.get(chave) || [];
+                const regrasDestino = destino.mapa.get(chave) || [];
+                if (regrasOrigem.length > 1 || regrasDestino.length > 1) {
+                    resumo.ambiguas++;
+                    for (const regra of regrasOrigem) {
+                        linhas.push(...linhasCamposAnaliseReplicacao(regra, null, 'AMBIGUA'));
+                        pares.push({ regraOrigem: regra, regraDestino: null, situacao: 'AMBIGUA' });
+                    }
+                    for (const regra of regrasDestino) {
+                        linhas.push(...linhasCamposAnaliseReplicacao(null, regra, 'AMBIGUA'));
+                        pares.push({ regraOrigem: null, regraDestino: regra, situacao: 'AMBIGUA' });
+                    }
+                    continue;
+                }
+                if (!regrasDestino.length) {
+                    resumo.soOrigem++;
+                    linhas.push(...linhasCamposAnaliseReplicacao(regrasOrigem[0], null, 'SO_ORIGEM'));
+                    pares.push({ regraOrigem: regrasOrigem[0], regraDestino: null, situacao: 'SO_ORIGEM' });
+                    continue;
+                }
+                if (!regrasOrigem.length) {
+                    resumo.soDestino++;
+                    linhas.push(...linhasCamposAnaliseReplicacao(null, regrasDestino[0], 'SO_DESTINO'));
+                    pares.push({ regraOrigem: null, regraDestino: regrasDestino[0], situacao: 'SO_DESTINO' });
+                    continue;
+                }
+                const campos = linhasCamposAnaliseReplicacao(regrasOrigem[0], regrasDestino[0], 'COMPARADA');
+                const temDiferenca = campos.some(linha =>
+                    linha.situacao === 'DIFERENTE' || linha.situacao === 'SO_ORIGEM' || linha.situacao === 'SO_DESTINO');
+                const situacaoRegra = temDiferenca ? 'DIFERENTE' : 'IGUAL';
+                if (temDiferenca) resumo.diferentes++;
+                else resumo.iguais++;
+                pares.push({
+                    regraOrigem: regrasOrigem[0],
+                    regraDestino: regrasDestino[0],
+                    situacao: situacaoRegra
+                });
+                linhas.push(...campos.map(linha => ({
+                    ...linha,
+                    situacaoRegra,
+                    situacao: linha.situacao === 'COMPARADA' ? situacaoRegra : linha.situacao
+                })));
+            }
+            return { linhas, pares, resumo };
+        }
+
+        function obterFiltrosAnaliseReplicacao() {
+            const ler = (id, maiusculo = false) => new Set(
+                document.getElementById(id).value.split(/[;,\s]+/).map(valor => valor.trim()).filter(Boolean)
+                    .map(valor => maiusculo ? valor.toUpperCase() : valor)
+            );
+            return {
+                regime: ler('inputFiltroRegimeAnaliseRep'),
+                tipo: ler('inputFiltroTipoAnaliseRep', true),
+                ufEmpresa: ler('inputFiltroUfEmpresaAnaliseRep', true),
+                ufClienteFornecedor: ler('inputFiltroUfClienteAnaliseRep', true)
+            };
+        }
+
+        function filtrarRegrasAnaliseReplicacao(regras, filtros) {
+            return regras.filter(regra =>
+                (!filtros.regime.size || filtros.regime.has(String(regra.idRegTributacao ?? '').trim())) &&
+                (!filtros.tipo.size || filtros.tipo.has(String(regra.tipo ?? '').trim().toUpperCase())) &&
+                (!filtros.ufEmpresa.size || filtros.ufEmpresa.has(String(regra.ufEmpresa ?? '').trim().toUpperCase())) &&
+                (!filtros.ufClienteFornecedor.size ||
+                    filtros.ufClienteFornecedor.has(String(regra.ufClienteFornecedor ?? '').trim().toUpperCase())));
+        }
+
+        async function consultarLadoAnaliseReplicacao(lado) {
+            const prefixo = lado === 'origem' ? 'Origem' : 'Destino';
+            const clienteId = document.getElementById(`selectClienteAnaliseRep${prefixo}`).value;
+            const filtro = document.getElementById(`selectFiltroAnaliseRep${prefixo}`).value;
+            const entrada = document.getElementById(`inputTermosAnaliseRep${prefixo}`).value;
+            const termos = [...new Set(entrada.split(';').map(termo => termo.trim()).filter(Boolean))];
+            if (!clienteId || !bdClientes[clienteId]) throw new Error(`Selecione o cliente de ${lado}.`);
+            if (!termos.length) throw new Error(`Informe ao menos um valor para a tributação de ${lado}.`);
+
+            const ids = new Set();
+            const consultas = [];
+            const cacheProdutos = new Map();
+            for (const termo of termos) {
+                const encontrados = await resolverIdsTributacaoUf(clienteId, filtro, termo, cacheProdutos);
+                for (const id of encontrados) {
+                    ids.add(id);
+                    consultas.push({
+                        Cliente: bdClientes[clienteId].nome,
+                        Filtro: filtro,
+                        Termo: termo,
+                        'ID TRIBUTAÇÃO': id
+                    });
+                }
+            }
+            if (!ids.size) throw new Error(`Nenhuma tributação foi encontrada para ${lado}.`);
+
+            const regras = [];
+            for (const id of ids) {
+                const encontradas = await consultarPaginasTributacaoUf('tributacao', clienteId, { idTributacao: id });
+                if (!encontradas.length) throw new Error(`Nenhuma regra por UF encontrada para a tributação ${id} (${lado}).`);
+                if (encontradas.some(regra => regra.idTributacao !== undefined &&
+                    String(regra.idTributacao).trim() !== id)) {
+                    throw new Error(`A API retornou regras de outra tributação para ${lado}, ID ${id}.`);
+                }
+                regras.push(...encontradas.map(regra => regra.idTributacao === undefined
+                    ? { ...regra, idTributacao: id }
+                    : regra));
+            }
+            return {
+                clienteId,
+                filtro,
+                termos,
+                consultas,
+                ids: [...ids],
+                regras
+            };
+        }
+
+        function valorVisivelAnaliseReplicacao(valor) {
+            if (valor === undefined) return '—';
+            if (valor === null) return 'null';
+            return typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
+        }
+
+        function prepararMatrizAnaliseReplicacao() {
+            if (!analiseReplicacaoResultado) return;
+            const resultado = analiseReplicacaoResultado;
+            const regras = [...resultado.regrasOrigem, ...resultado.regrasDestino];
+            const regimes = [...new Set(regras.map(regra => String(regra.idRegTributacao ?? 0)))].sort((a, b) =>
+                a.localeCompare(b, 'pt-BR', { numeric: true }));
+            const ufs = [...new Set(regras.map(regra => String(regra.ufEmpresa || 'N/A')))].sort();
+            const tiposEncontrados = [...new Set(regras.map(regra => String(regra.tipo || 'GERAL')))];
+            const tiposConhecidos = MAPA_ABAS.filter(aba => tiposEncontrados.includes(aba.sigla));
+            const tiposAdicionais = tiposEncontrados
+                .filter(tipo => !MAPA_ABAS.some(aba => aba.sigla === tipo))
+                .sort((a, b) => a.localeCompare(b));
+            resultado.tipos = [...tiposConhecidos.map(aba => aba.sigla), ...tiposAdicionais];
+            analiseReplicacaoTipoAtivo = resultado.tipos[0] || '';
+
+            const montarOpcoes = (id, valores, rotulo, todos) => {
+                const select = document.getElementById(id);
+                select.innerHTML = valores.map(valor =>
+                    `<option value="${escapeHtml(valor)}">${escapeHtml(rotulo(valor))}</option>`
+                ).join('');
+                select.value = valores[0] || '';
+            };
+            montarOpcoes('selectRegimeMatrizAnaliseRep', regimes, valor => valor);
+            montarOpcoes('selectUfEmpresaMatrizAnaliseRep', ufs, valor => valor);
+
+            const nomeClienteOrigem = bdClientes[resultado.origem.clienteId]?.nome || resultado.origem.clienteId;
+            const nomeClienteDestino = bdClientes[resultado.destino.clienteId]?.nome || resultado.destino.clienteId;
+            const descricaoOrigem = resultado.origem.descricao ? ` · ${resultado.origem.descricao}` : '';
+            const descricaoDestino = resultado.destino.descricao ? ` · ${resultado.destino.descricao}` : '';
+            document.getElementById('identificacaoAnaliseRepOrigem').textContent =
+                `${nomeClienteOrigem} · Tributação: ${resultado.origem.ids.join(', ')}${descricaoOrigem}`;
+            document.getElementById('identificacaoAnaliseRepDestino').textContent =
+                `${nomeClienteDestino} · Tributação: ${resultado.destino.ids.join(', ')}${descricaoDestino}`;
+            renderizarAbasTipoAnaliseReplicacao();
+        }
+
+        function renderizarAbasTipoAnaliseReplicacao() {
+            if (!analiseReplicacaoResultado) return;
+            const abas = document.getElementById('abasTipoAnaliseRep');
+            abas.innerHTML = analiseReplicacaoResultado.tipos.map(tipo => {
+                const aba = MAPA_ABAS.find(item => item.sigla === tipo);
+                const rotulo = aba ? aba.nome : tipo;
+                const encoded = encodeURIComponent(tipo).replace(/'/g, '%27');
+                const ativo = tipo === analiseReplicacaoTipoAtivo;
+                return `<button type="button" title="${escapeHtml(rotulo)}"
+                    onclick="selecionarTipoAnaliseReplicacao(decodeURIComponent('${encoded}'))"
+                    class="p-2 text-xs font-bold rounded border transition-all cursor-pointer text-center truncate ${
+                        ativo ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                    }">${escapeHtml(rotulo)}</button>`;
+            }).join('');
+        }
+
+        function selecionarTipoAnaliseReplicacao(tipo) {
+            if (!analiseReplicacaoResultado || !analiseReplicacaoResultado.tipos.includes(tipo)) return;
+            analiseReplicacaoTipoAtivo = tipo;
+            analiseReplicacaoPagina = 1;
+            renderizarAbasTipoAnaliseReplicacao();
+            renderizarAnaliseReplicacaoTributacao();
+        }
+
+        function rotuloSituacaoAnaliseReplicacao(situacao) {
+            return ({
+                IGUAL: 'IGUAL',
+                DIFERENTE: 'DIVERGENTE',
+                SO_ORIGEM: 'SÓ NA ORIGEM',
+                SO_DESTINO: 'SÓ NO DESTINO',
+                AMBIGUA: 'AMBÍGUA',
+                CHAVE_INCOMPLETA: 'CHAVE INCOMPLETA'
+            })[situacao] || situacao;
+        }
+
+        function renderizarAnaliseReplicacaoTributacao() {
+            if (!analiseReplicacaoResultado) return;
+            const resultado = analiseReplicacaoResultado;
+            const busca = document.getElementById('inputBuscaAnaliseRep').value.trim().toLocaleLowerCase();
+            const situacao = document.getElementById('selectSituacaoAnaliseRep').value;
+            const regimeSelecionado = document.getElementById('selectRegimeMatrizAnaliseRep').value;
+            const ufSelecionada = document.getElementById('selectUfEmpresaMatrizAnaliseRep').value;
+            const pares = resultado.pares.filter(par => {
+                const regra = par.regraOrigem || par.regraDestino || {};
+                const regime = String(regra.idRegTributacao ?? 0);
+                const ufEmpresa = String(regra.ufEmpresa || 'N/A');
+                const tipo = String(regra.tipo || 'GERAL');
+                if ((regimeSelecionado && regime !== regimeSelecionado) ||
+                    (ufSelecionada && ufEmpresa !== ufSelecionada) ||
+                    tipo !== analiseReplicacaoTipoAtivo || (situacao && situacao !== par.situacao)) return false;
+                if (!busca) return true;
+                const campos = [
+                    ...achatarCamposAnaliseReplicacao(par.regraOrigem || {}).entries(),
+                    ...achatarCamposAnaliseReplicacao(par.regraDestino || {}).entries()
+                ];
+                return [
+                    par.situacao, regra.idRegTributacao, regra.tipo, regra.ufEmpresa,
+                    regra.ufClienteFornecedor, ...campos.flat()
+                ].join(' ').toLocaleLowerCase().includes(busca);
+            });
+            const paginas = Math.max(1, Math.ceil(pares.length / ANALISE_REPLICACAO_POR_PAGINA));
+            analiseReplicacaoPagina = Math.min(Math.max(1, analiseReplicacaoPagina), paginas);
+            const inicio = (analiseReplicacaoPagina - 1) * ANALISE_REPLICACAO_POR_PAGINA;
+            const visiveis = pares.slice(inicio, inicio + ANALISE_REPLICACAO_POR_PAGINA);
+            const camposVisiveis = [...new Set(pares.flatMap(par => [
+                ...achatarCamposAnaliseReplicacao(par.regraOrigem || {}).keys(),
+                ...achatarCamposAnaliseReplicacao(par.regraDestino || {}).keys()
+            ]))];
+            const origemNome = bdClientes[resultado.origem.clienteId]?.nome || resultado.origem.clienteId;
+            const destinoNome = bdClientes[resultado.destino.clienteId]?.nome || resultado.destino.clienteId;
+            const origemTitulos = `${origemNome} · ${resultado.origem.ids.join(', ')}`;
+            const destinoTitulos = `${destinoNome} · ${resultado.destino.ids.join(', ')}`;
+            document.getElementById('totalLinhasAnaliseRep').textContent =
+                `Registros na aba [${analiseReplicacaoTipoAtivo}] (Regime ${regimeSelecionado}, UF Empresa ${ufSelecionada}): ${pares.length} (Total geral: ${resultado.pares.length})`;
+            document.getElementById('theadAnaliseRep').innerHTML = `
+                <tr>
+                    <th rowspan="2" class="p-2.5 border-r border-b border-slate-800 text-center sticky left-0 bg-slate-900 z-40 w-16 shadow-xs">UF Dest.</th>
+                    <th rowspan="2" class="p-2.5 border-r border-b border-slate-800 text-center">Situação</th>
+                    ${camposVisiveis.map(campo => `<th colspan="2" class="p-2.5 border-r border-b border-slate-800 text-center">${escapeHtml(campo)}</th>`).join('')}
+                </tr>
+                <tr>
+                    ${camposVisiveis.map(() => `
+                        <th class="p-2.5 border-r border-b border-slate-800 text-sky-300" title="${escapeHtml(origemTitulos)}">ORIGEM</th>
+                        <th class="p-2.5 border-r border-b border-slate-800 text-amber-300" title="${escapeHtml(destinoTitulos)}">DESTINO</th>
+                    `).join('')}
+                </tr>
+            `;
+            document.getElementById('tbodyAnaliseRep').innerHTML = visiveis.length
+                ? visiveis.map((par, indice) => {
+                    const regra = par.regraOrigem || par.regraDestino || {};
+                    const camposOrigem = achatarCamposAnaliseReplicacao(par.regraOrigem || {});
+                    const camposDestino = achatarCamposAnaliseReplicacao(par.regraDestino || {});
+                    const linhasCampos = camposVisiveis.map(campo => {
+                        const temOrigem = camposOrigem.has(campo);
+                        const temDestino = camposDestino.has(campo);
+                        const valorOrigem = temOrigem ? camposOrigem.get(campo) : undefined;
+                        const valorDestino = temDestino ? camposDestino.get(campo) : undefined;
+                        const diferente = temOrigem && temDestino &&
+                            !valoresIguaisReplicacao(valorOrigem, valorDestino);
+                        return `
+                            <td title="${escapeHtml(origemTitulos)}" class="p-2 border-r border-b border-slate-800 ${diferente ? 'text-red-500 ring-1 ring-inset ring-red-500/70 font-bold' : 'text-sky-100'} bg-sky-950/20" ${diferente ? 'style="color: #ef4444 !important;"' : ''}>
+                                ${escapeHtml(valorVisivelAnaliseReplicacao(valorOrigem))}
+                            </td>
+                            <td title="${escapeHtml(destinoTitulos)}" class="p-2 border-r border-b border-slate-800 ${diferente ? 'text-red-500 ring-1 ring-inset ring-red-500/70 font-bold' : 'text-amber-100'} bg-amber-950/20" ${diferente ? 'style="color: #ef4444 !important;"' : ''}>
+                                ${escapeHtml(valorVisivelAnaliseReplicacao(valorDestino))}
+                            </td>
+                        `;
+                    }).join('');
+                    const zebra = indice % 2 ? 'bg-slate-900/60' : 'bg-slate-950';
+                    const classeSituacao = ({
+                        IGUAL: 'text-emerald-300',
+                        DIFERENTE: 'text-rose-300',
+                        SO_ORIGEM: 'text-sky-300',
+                        SO_DESTINO: 'text-amber-300',
+                        AMBIGUA: 'text-orange-300',
+                        CHAVE_INCOMPLETA: 'text-orange-300'
+                    })[par.situacao] || 'text-slate-300';
+                    return `
+                        <tr class="align-top ${zebra}">
+                            <td class="p-2.5 border-r border-b border-slate-800 text-center font-bold bg-slate-900 sticky left-0 z-20">
+                                <span class="text-amber-400">${escapeHtml(valorVisivelAnaliseReplicacao(regra.ufClienteFornecedor || 'GERAL'))}</span>
+                            </td>
+                            <td class="p-2.5 border-r border-b border-slate-800 text-center font-bold ${classeSituacao}">${escapeHtml(rotuloSituacaoAnaliseReplicacao(par.situacao))}</td>
+                            ${linhasCampos}
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="${2 + camposVisiveis.length * 2}" class="p-6 text-center text-slate-500">Nenhum registro encontrado para este Regime e Tipo de Operação.</td></tr>`;
+            document.getElementById('paginaAnaliseRep').textContent = pares.length
+                ? `Exibindo ${inicio + 1}–${Math.min(inicio + ANALISE_REPLICACAO_POR_PAGINA, pares.length)} de ${pares.length} regra(s) · Página ${analiseReplicacaoPagina} de ${paginas}`
+                : 'Nenhuma regra encontrada';
+            document.getElementById('btnPaginaAnteriorAnaliseRep').disabled = !pares.length || analiseReplicacaoPagina <= 1;
+            document.getElementById('btnProximaPaginaAnaliseRep').disabled = !pares.length || analiseReplicacaoPagina >= paginas;
+        }
+
+        function mudarPaginaAnaliseReplicacao(delta) {
+            if (!analiseReplicacaoResultado) return;
+            analiseReplicacaoPagina += delta;
+            renderizarAnaliseReplicacaoTributacao();
+        }
+
+        function abrirJanelaAnaliseReplicacao() {
+            if (!analiseReplicacaoResultado) return;
+            const largura = Math.max(1200, screen.availWidth || 1600);
+            const altura = Math.max(700, screen.availHeight || 900);
+            const janela = window.open(
+                '',
+                '_blank',
+                `popup=yes,width=${largura},height=${altura},left=0,top=0,resizable=yes,scrollbars=yes`
+            );
+            if (!janela) {
+                document.getElementById('statusAnaliseRep').textContent =
+                    'O navegador bloqueou a nova janela. Permita pop-ups para abrir a visualização ampliada.';
+                return;
+            }
+
+            const origem = escapeHtml(document.getElementById('identificacaoAnaliseRepOrigem').textContent);
+            const destino = escapeHtml(document.getElementById('identificacaoAnaliseRepDestino').textContent);
+            const tipos = analiseReplicacaoResultado.tipos;
+            const dadosPorTipo = Object.create(null);
+            tipos.forEach(tipoResultado => {
+                const paresTipo = analiseReplicacaoResultado.pares.filter(par => {
+                    const regra = par.regraOrigem || par.regraDestino || {};
+                    return String(regra.tipo || 'GERAL') === tipoResultado;
+                });
+                const campos = [...new Set(paresTipo.flatMap(par => [
+                    ...achatarCamposAnaliseReplicacao(par.regraOrigem || {}).keys(),
+                    ...achatarCamposAnaliseReplicacao(par.regraDestino || {}).keys()
+                ]))];
+                const linhas = paresTipo.map(par => {
+                    const regra = par.regraOrigem || par.regraDestino || {};
+                    const camposOrigem = achatarCamposAnaliseReplicacao(par.regraOrigem || {});
+                    const camposDestino = achatarCamposAnaliseReplicacao(par.regraDestino || {});
+                    return {
+                        regime: String(regra.idRegTributacao ?? 0),
+                        ufEmpresa: String(regra.ufEmpresa || 'N/A'),
+                        ufDestino: valorVisivelAnaliseReplicacao(regra.ufClienteFornecedor || 'GERAL'),
+                        situacao: par.situacao,
+                        valores: campos.map(campo => {
+                            const temOrigem = camposOrigem.has(campo);
+                            const temDestino = camposDestino.has(campo);
+                            const valorOrigem = camposOrigem.get(campo);
+                            const valorDestino = camposDestino.get(campo);
+                            return {
+                                origem: valorVisivelAnaliseReplicacao(valorOrigem),
+                                destino: valorVisivelAnaliseReplicacao(valorDestino),
+                                diferente: temOrigem && temDestino &&
+                                    !valoresIguaisReplicacao(valorOrigem, valorDestino)
+                            };
+                        })
+                    };
+                });
+                dadosPorTipo[tipoResultado] = { campos, linhas };
+            });
+            const dados = JSON.stringify(dadosPorTipo)
+                .replace(/</g, '\\u003c')
+                .replace(/\u2028/g, '\\u2028')
+                .replace(/\u2029/g, '\\u2029');
+            const filtrosIniciais = JSON.stringify({
+                regime: document.getElementById('selectRegimeMatrizAnaliseRep').value,
+                ufEmpresa: document.getElementById('selectUfEmpresaMatrizAnaliseRep').value
+            }).replace(/</g, '\\u003c');
+            const opcoesTipos = tipos.map(tipoResultado =>
+                `<option value="${escapeHtml(tipoResultado)}"${tipoResultado === analiseReplicacaoTipoAtivo ? ' selected' : ''}>${escapeHtml(tipoResultado)}</option>`
+            ).join('');
+            const conteudo = `<!doctype html>
+                <html lang="pt-BR">
+                <head>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>Análise de Replicação — Visualização Ampliada</title>
+                    <style>
+                        * { box-sizing: border-box; }
+                        html, body { width: 100%; height: 100%; margin: 0; }
+                        body { display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #0f172a; color: #cbd5e1; font: 12px system-ui, sans-serif; }
+                        header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+                        h1 { margin: 0; font-size: 12px; color: #f8fafc; white-space: nowrap; }
+                        .identificacoes, .filtros { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+                        .identificacao, .filtro { padding: 3px 6px; border: 1px solid #334155; border-radius: 4px; background: #020617; font-size: 10px; font-weight: 700; }
+                        .filtro { display: flex; align-items: center; gap: 5px; }
+                        .filtro label { color: #94a3b8; font-size: 9px; text-transform: uppercase; }
+                        .filtro select { color: #fbbf24; border: 0; outline: 0; background: #020617; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+                        .origem { color: #7dd3fc; border-color: #0369a1; }
+                        .destino { color: #fcd34d; border-color: #b45309; }
+                        .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+                        .stats > div { display: flex; align-items: baseline; gap: 3px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+                        .stats p { margin: 0; color: #94a3b8; font-size: 9px; }
+                        .stats p + p { margin: 0; color: #f8fafc; font-size: 10px; font-weight: 700; }
+                        .tabela { flex: 1; min-height: 0; overflow: auto; border: 1px solid #334155; border-radius: 6px; background: #020617; }
+                        table { width: max-content; min-width: 100%; border-collapse: collapse; white-space: nowrap; font: 11px ui-monospace, monospace; }
+                        th, td { padding: 5px 7px; border: 1px solid #1e293b; }
+                        thead { position: sticky; top: 0; z-index: 3; background: #0f172a; color: #cbd5e1; }
+                        th { font-size: 11px; font-weight: 700; }
+                        tbody tr:nth-child(even) { background: #0b1220; }
+                        thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+                        [class~="text-sky-300"] { color: #7dd3fc; }
+                        [class~="text-amber-300"] { color: #fcd34d; }
+                        [class~="text-sky-100"] { color: #e0f2fe; }
+                        [class~="text-amber-100"] { color: #fef3c7; }
+                        [class~="text-red-500"] { color: #ef4444 !important; }
+                        [class~="bg-sky-950/20"] { background: rgba(8, 47, 73, .35); }
+                        [class~="bg-amber-950/20"] { background: rgba(69, 26, 3, .35); }
+                        .igual { color: #6ee7b7; }
+                        .diferente { color: #fda4af; }
+                        .so-origem { color: #7dd3fc; }
+                        .so-destino, .ambigua { color: #fdba74; }
+                        footer { color: #94a3b8; font-size: 10px; }
+                        @media print { body { height: auto; background: white; color: black; } .tabela { overflow: visible; } }
+                    </style>
+                </head>
+                <body>
+                    <header>
+                        <h1>Análise de Replicação</h1>
+                        <div class="identificacoes">
+                            <div class="identificacao origem">ORIGEM: ${origem}</div>
+                            <div class="identificacao destino">DESTINO: ${destino}</div>
+                        </div>
+                        <div class="filtros">
+                            <div class="filtro">
+                                <label for="filtroTipoAmpliado">Tipo</label>
+                                <select id="filtroTipoAmpliado">${opcoesTipos}</select>
+                            </div>
+                            <div class="filtro">
+                                <label for="filtroRegimeAmpliado">Regime</label>
+                                <select id="filtroRegimeAmpliado"></select>
+                            </div>
+                            <div class="filtro">
+                                <label for="filtroUfEmpresaAmpliado">UF empresa</label>
+                                <select id="filtroUfEmpresaAmpliado"></select>
+                            </div>
+                        </div>
+                        <div id="indicadores" class="stats"></div>
+                    </header>
+                    <main class="tabela"><table><thead id="cabecalho"></thead><tbody id="corpo"></tbody></table></main>
+                    <footer id="total"></footer>
+                    <script>
+                        const dados = ${dados};
+                        const filtrosIniciais = ${filtrosIniciais};
+                        const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                        })[caractere]);
+                        const rotulos = {
+                            IGUAL: ['Iguais', 'igual'],
+                            DIFERENTE: ['Divergentes', 'diferente'],
+                            SO_ORIGEM: ['Só na origem', 'so-origem'],
+                            SO_DESTINO: ['Só no destino', 'so-destino'],
+                            AMBIGUA: ['Ambíguas / incompletas', 'ambigua'],
+                            CHAVE_INCOMPLETA: ['Ambíguas / incompletas', 'ambigua']
+                        };
+                        function dadosTipoAtual() {
+                            return dados[document.getElementById('filtroTipoAmpliado').value] || { campos: [], linhas: [] };
+                        }
+                        function preencherFiltro(select, valores, selecionado) {
+                            select.innerHTML = valores.map(valor =>
+                                '<option value="' + escapar(valor) + '"' +
+                                (valor === selecionado ? ' selected' : '') + '>' + escapar(valor) + '</option>'
+                            ).join('');
+                            select.value = valores.includes(selecionado) ? selecionado : (valores[0] || '');
+                        }
+                        function atualizarFiltrosTipo() {
+                            const linhas = dadosTipoAtual().linhas;
+                            const regimes = [...new Set(linhas.map(linha => linha.regime))]
+                                .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+                            const ufsEmpresa = [...new Set(linhas.map(linha => linha.ufEmpresa))].sort();
+                            const regimeSelect = document.getElementById('filtroRegimeAmpliado');
+                            const ufEmpresaSelect = document.getElementById('filtroUfEmpresaAmpliado');
+                            const regimeAnterior = regimeSelect.value || filtrosIniciais.regime;
+                            const ufEmpresaAnterior = ufEmpresaSelect.value || filtrosIniciais.ufEmpresa;
+                            const combinacaoExiste = linhas.some(linha =>
+                                linha.regime === regimeAnterior && linha.ufEmpresa === ufEmpresaAnterior
+                            );
+                            const primeiraLinha = linhas[0] || {};
+                            preencherFiltro(regimeSelect, regimes, combinacaoExiste ? regimeAnterior : primeiraLinha.regime || '');
+                            preencherFiltro(ufEmpresaSelect, ufsEmpresa, combinacaoExiste ? ufEmpresaAnterior : primeiraLinha.ufEmpresa || '');
+                        }
+                        function atualizarVisualizacao() {
+                            const regime = document.getElementById('filtroRegimeAmpliado').value;
+                            const ufEmpresa = document.getElementById('filtroUfEmpresaAmpliado').value;
+                            const dadosAtuais = dadosTipoAtual();
+                            const filtradas = dadosAtuais.linhas.filter(linha =>
+                                linha.regime === regime && linha.ufEmpresa === ufEmpresa
+                            );
+                            document.getElementById('cabecalho').innerHTML =
+                                '<tr><th rowspan="2">UF Dest.</th><th rowspan="2">Situação</th>' +
+                                dadosAtuais.campos.map(campo => '<th colspan="2">' + escapar(campo) + '</th>').join('') +
+                                '</tr><tr>' + dadosAtuais.campos.map(() =>
+                                    '<th class="text-sky-300">ORIGEM</th><th class="text-amber-300">DESTINO</th>'
+                                ).join('') + '</tr>';
+                            document.getElementById('corpo').innerHTML = filtradas.length
+                                ? filtradas.map(linha => '<tr><td>' + escapar(linha.ufDestino) +
+                                    '</td><td class="' + escapar((rotulos[linha.situacao] || ['', ''])[1]) + '">' +
+                                    escapar((rotulos[linha.situacao] || [linha.situacao])[0]) + '</td>' +
+                                    linha.valores.map(valor =>
+                                        '<td class="bg-sky-950/20"' + (valor.diferente ? ' style="color:#ef4444!important;font-weight:700"' : '') + '>' +
+                                        escapar(valor.origem) + '</td><td class="bg-amber-950/20"' +
+                                        (valor.diferente ? ' style="color:#ef4444!important;font-weight:700"' : '') + '>' +
+                                        escapar(valor.destino) + '</td>'
+                                    ).join('') + '</tr>').join('')
+                                : '<tr><td colspan="' + (2 + dadosAtuais.campos.length * 2) +
+                                    '" style="text-align:center;padding:24px">Nenhum registro encontrado para este Regime e UF empresa.</td></tr>';
+                            const contagens = { IGUAL: 0, DIFERENTE: 0, SO_ORIGEM: 0, SO_DESTINO: 0, AMBIGUA: 0, CHAVE_INCOMPLETA: 0 };
+                            filtradas.forEach(linha => { if (linha.situacao in contagens) contagens[linha.situacao]++; });
+                            const indicadores = [
+                                ['Iguais', contagens.IGUAL],
+                                ['Divergentes', contagens.DIFERENTE],
+                                ['Só na origem', contagens.SO_ORIGEM],
+                                ['Só no destino', contagens.SO_DESTINO],
+                                ['Ambíguas / incompletas', contagens.AMBIGUA + contagens.CHAVE_INCOMPLETA]
+                            ];
+                            document.getElementById('indicadores').innerHTML = indicadores.map(item =>
+                                '<div><p>' + item[0] + '</p><p>' + item[1] + '</p></div>'
+                            ).join('');
+                            document.getElementById('total').textContent =
+                                'Exibindo ' + filtradas.length + ' de ' + dadosAtuais.linhas.length +
+                                ' regra(s) do tipo ' + document.getElementById('filtroTipoAmpliado').value +
+                                ', regime ' + regime + ' e UF empresa ' + ufEmpresa + '.';
+                        }
+                        document.getElementById('filtroTipoAmpliado').addEventListener('change', () => {
+                            atualizarFiltrosTipo();
+                            atualizarVisualizacao();
+                        });
+                        document.getElementById('filtroRegimeAmpliado').addEventListener('change', atualizarVisualizacao);
+                        document.getElementById('filtroUfEmpresaAmpliado').addEventListener('change', atualizarVisualizacao);
+                        atualizarFiltrosTipo();
+                        atualizarVisualizacao();
+                    <\/script>
+                </body>
+                </html>`;
+            janela.document.open();
+            janela.document.write(conteudo);
+            janela.document.close();
+            if (typeof janela.focus === 'function') janela.focus();
+        }
+
+        async function executarAnaliseReplicacaoTributacao() {
+            const status = document.getElementById('statusAnaliseRep');
+            const btnComparar = document.getElementById('btnCompararAnaliseRep');
+            const btnExportar = document.getElementById('btnExportarAnaliseRep');
+            const btnVisualizarAmpliado = document.getElementById('btnVisualizarAmpliadoAnaliseRep');
+            const controles = [
+                'selectClienteAnaliseRepOrigem', 'selectFiltroAnaliseRepOrigem', 'inputTermosAnaliseRepOrigem',
+                'selectClienteAnaliseRepDestino', 'selectFiltroAnaliseRepDestino', 'inputTermosAnaliseRepDestino',
+                'inputFiltroRegimeAnaliseRep', 'inputFiltroTipoAnaliseRep',
+                'inputFiltroUfEmpresaAnaliseRep', 'inputFiltroUfClienteAnaliseRep'
+            ].map(id => document.getElementById(id));
+            if (btnComparar.disabled) return;
+            analiseReplicacaoResultado = null;
+            document.getElementById('resultadoAnaliseRep').classList.add('hidden');
+            btnExportar.disabled = true;
+            btnVisualizarAmpliado.disabled = true;
+            btnComparar.disabled = true;
+            controles.forEach(controle => { controle.disabled = true; });
+            try {
+                status.textContent = 'Consultando regras da origem...';
+                const origem = await consultarLadoAnaliseReplicacao('origem');
+                status.textContent = 'Consultando regras do destino...';
+                const destino = await consultarLadoAnaliseReplicacao('destino');
+                const filtros = obterFiltrosAnaliseReplicacao();
+                const regrasOrigem = filtrarRegrasAnaliseReplicacao(origem.regras, filtros);
+                const regrasDestino = filtrarRegrasAnaliseReplicacao(destino.regras, filtros);
+                if (!regrasOrigem.length && !regrasDestino.length) {
+                    throw new Error('Nenhuma regra dos dois lados corresponde aos filtros informados.');
+                }
+                const comparacao = compararRegrasAnaliseReplicacao(regrasOrigem, regrasDestino);
+                const linhasOrigem = regrasOrigem.flatMap(regra =>
+                    prepararLinhasTributacaoUf(regra.idTributacao ?? origem.ids[0], [regra]).map(linha => ({
+                        LADO: 'ORIGEM',
+                        CLIENTE: bdClientes[origem.clienteId].nome,
+                        ...linha
+                    })));
+                const linhasDestino = regrasDestino.flatMap(regra =>
+                    prepararLinhasTributacaoUf(regra.idTributacao ?? destino.ids[0], [regra]).map(linha => ({
+                        LADO: 'DESTINO',
+                        CLIENTE: bdClientes[destino.clienteId].nome,
+                        ...linha
+                    })));
+                analiseReplicacaoResultado = {
+                    origem, destino, regrasOrigem, regrasDestino, linhasOrigem, linhasDestino,
+                    consultas: [...origem.consultas, ...destino.consultas],
+                    linhas: comparacao.linhas,
+                    pares: comparacao.pares,
+                    resumo: comparacao.resumo
+                };
+                analiseReplicacaoPagina = 1;
+                prepararMatrizAnaliseReplicacao();
+                document.getElementById('resumoAnaliseRep').innerHTML = [
+                    ['Iguais', comparacao.resumo.iguais, 'text-emerald-300'],
+                    ['Divergentes', comparacao.resumo.diferentes, 'text-amber-300'],
+                    ['Só na origem', comparacao.resumo.soOrigem, 'text-cyan-300'],
+                    ['Só no destino', comparacao.resumo.soDestino, 'text-violet-300'],
+                    ['Ambíguas / incompletas', comparacao.resumo.ambiguas, 'text-rose-300']
+                ].map(([rotulo, total, classe]) =>
+                    `<div class="rounded-lg border border-slate-700 bg-slate-900 p-3"><p class="text-xs text-slate-400">${rotulo}</p><p class="text-xl font-semibold ${classe}">${total}</p></div>`
+                ).join('');
+                document.getElementById('inputBuscaAnaliseRep').value = '';
+                document.getElementById('selectSituacaoAnaliseRep').value = '';
+                renderizarAnaliseReplicacaoTributacao();
+                document.getElementById('resultadoAnaliseRep').classList.remove('hidden');
+                btnExportar.disabled = false;
+                btnVisualizarAmpliado.disabled = false;
+                status.textContent = `Comparação concluída: ${regrasOrigem.length} regra(s) de origem e ${regrasDestino.length} do destino. Nenhuma alteração foi enviada ao ERP.`;
+            } catch (erro) {
+                status.textContent = `Não foi possível comparar as tributações: ${erro.message}`;
+            } finally {
+                controles.forEach(controle => { controle.disabled = false; });
+                btnComparar.disabled = false;
+            }
+        }
+
+        function exportarAnaliseReplicacaoTributacao() {
+            if (!analiseReplicacaoResultado) return;
+            const status = document.getElementById('statusAnaliseRep');
+            try {
+                if (typeof XLSX === 'undefined') throw new Error('Biblioteca XLSX indisponível. Recarregue a página e tente novamente.');
+                const resultado = analiseReplicacaoResultado;
+                const workbook = XLSX.utils.book_new();
+                const linhasComparacao = resultado.linhas.map(linha => ({
+                    ...linha,
+                    valorOrigem: valorVisivelAnaliseReplicacao(linha.valorOrigem),
+                    valorDestino: valorVisivelAnaliseReplicacao(linha.valorDestino)
+                }));
+                adicionarAbasTributacaoUf(workbook, 'Comparacao', linhasComparacao);
+                adicionarAbasTributacaoUf(workbook, 'Origem', resultado.linhasOrigem);
+                adicionarAbasTributacaoUf(workbook, 'Destino', resultado.linhasDestino);
+                adicionarAbasTributacaoUf(workbook, 'Consultas', resultado.consultas);
+                XLSX.writeFile(workbook, `C5_Analise_Replicacao_${new Date().toISOString().slice(0, 10)}.xlsx`);
+                status.textContent = 'Arquivo XLSX exportado com a comparação e todas as linhas completas da origem e do destino. Nenhuma alteração foi enviada ao ERP.';
+            } catch (erro) {
+                status.textContent = `Falha ao exportar análise: ${erro.message}`;
+                alert(status.textContent);
             }
         }
 
