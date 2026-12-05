@@ -2067,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.2";
+        const VERSAO_FRONT = "v5.54.3";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4780,7 +4780,12 @@
                             `&ufEmpresa=${encodeURIComponent(grupo.ufEmpresa)}` +
                             `&ufClienteFornecedor=${encodeURIComponent(grupo.ufClienteFornecedor)}`
                         )}<br><span class="text-slate-500">${escapeHtml(grupo.descricao)}</span></td>
-                        <td class="p-2 border-b border-slate-800 font-mono">${escapeHtml(operacao.path)}</td>
+                        <td class="p-2 border-b border-slate-800 font-mono">
+                            ${escapeHtml(operacao.path)}
+                            ${grupo.tagsDependentes?.some(tag => tag.toLowerCase() === operacao.path.toLowerCase())
+                                ? '<br><span class="text-amber-300">Incluída para atender à validação do ERP</span>'
+                                : ''}
+                        </td>
                         <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(grupo.destinoAtual[operacao.path]))}</td>
                         <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(operacao.value))}</td>
                         <td class="p-2 border-b border-slate-800 break-all font-mono">${escapeHtml(JSON.stringify([operacao]))}</td>
@@ -5022,6 +5027,39 @@
             return '';
         }
 
+        function incluirDependenciaPartilhaDifalReplicacao(origem, destino, tipo, operacoes, descricao) {
+            const grupo = { tipo, destinoAtual: destino, operacoes, descricao };
+            if (!validarRegraPatchReplicacao(grupo)) return [];
+
+            const chaveOrigem = Object.keys(origem)
+                .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms');
+            const valorOrigem = chaveOrigem ? String(origem[chaveOrigem] ?? '').trim().toUpperCase() : '';
+            if (!['S', 'P'].includes(valorOrigem)) {
+                throw new Error(`A regra ${descricao} exige TipoCalculoPartilhaIcms="S" ou "P", mas a origem não possui um valor válido. Corrija a origem antes de replicar.`);
+            }
+
+            const chaveDestino = Object.keys(destino)
+                .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms');
+            if (!chaveDestino) {
+                throw new Error(`A regra ${descricao} não possui TipoCalculoPartilhaIcms no destino. O PATCH não cria tags; corrija o cadastro no ERP antes de replicar.`);
+            }
+
+            const operacaoExistente = operacoes.find(operacao =>
+                operacao.path.toLowerCase() === 'tipocalculopartilhaicms');
+            if (operacaoExistente) operacaoExistente.value = origem[chaveOrigem];
+            else operacoes.push({
+                operationType: 0,
+                path: chaveDestino,
+                op: 'replace',
+                from: '',
+                value: origem[chaveOrigem]
+            });
+            grupo.tagsDependentes = [chaveDestino];
+            const erroRestante = validarRegraPatchReplicacao(grupo);
+            if (erroRestante) throw new Error(erroRestante);
+            return grupo.tagsDependentes;
+        }
+
         function prepararRegraCriacaoReplicacao(regra, idDestino) {
             const copiar = (valor, profundidade = 0) => {
                 if (profundidade > 20) throw new Error('A regra da origem excede a profundidade máxima permitida.');
@@ -5199,6 +5237,7 @@
                         continue;
                     }
                     const operacoes = [];
+                    const descricao = `Regime ${origem.idRegTributacao} · ${origem.tipo} · ${origem.ufEmpresa} → ${origem.ufClienteFornecedor}`;
                     for (const tag of tags) {
                         if (!Object.prototype.hasOwnProperty.call(destino, tag)) {
                             throw new Error(`A tag "${tag}" não existe na regra correspondente do destino.`);
@@ -5219,18 +5258,23 @@
                         }
                     }
                     if (operacoes.length) {
+                        const tagsDependentes = incluirDependenciaPartilhaDifalReplicacao(
+                            origem, destino, origem.tipo, operacoes, descricao
+                        );
                         grupos.set(chave, {
                             idRegTributacao: String(origem.idRegTributacao),
                             tipo: String(origem.tipo),
                             ufEmpresa: String(origem.ufEmpresa),
                             ufClienteFornecedor: String(origem.ufClienteFornecedor),
                             operacoes,
-                            descricao: `Regime ${origem.idRegTributacao} · ${origem.tipo} · ${origem.ufEmpresa} → ${origem.ufClienteFornecedor}`,
+                            descricao,
+                            tagsDependentes,
                             destinoAtual: destino
                         });
                     }
                 }
                 const totalOperacoes = [...grupos.values()].reduce((total, grupo) => total + grupo.operacoes.length, 0);
+                const totalTagsDependentes = [...grupos.values()].reduce((total, grupo) => total + grupo.tagsDependentes.length, 0);
                 if (!totalOperacoes && !criacoes.length) throw new Error('Não há diferenças para aplicar com os filtros selecionados.');
                 const gruposPrevia = [...grupos.values()];
                 replicacaoTributacaoPrevia = {
@@ -5254,6 +5298,7 @@
                 renderizarPreviaReplicarTributacao();
                 document.getElementById('resumoReplicarTributacao').textContent =
                     `${replicacaoTributacaoPrevia.grupos.length} PATCH(es) · ${totalOperacoes} tag(s) diferente(s) · ${tagsSemAlteracao} tag(s) já iguais · ${criacoes.length} regra(s) a criar. ` +
+                    `${totalTagsDependentes ? `${totalTagsDependentes} tag(s) dependente(s) incluída(s) para validação do ERP. ` : ''}` +
                     `Origem ${bdClientes[replicacaoTributacaoPrevia.clienteOrigem].nome} / ${replicacaoTributacaoPrevia.idOrigem} → ` +
                     `Destino ${bdClientes[clienteDestino].nome} / ${idDestino}.`;
                 document.getElementById('revisaoReplicarTributacao').classList.remove('hidden');
