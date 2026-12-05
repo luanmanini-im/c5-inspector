@@ -2067,7 +2067,7 @@
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzzFR8yYb04OZM9Kk4Pz4aLD6e-ygp0i86gTXyL_gfy_BEVxAUs9CRV91VCIB6y2a-luA/exec";
         
         // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-        const VERSAO_FRONT = "v5.54.3";
+        const VERSAO_FRONT = "v5.54.6";
         // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
         const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
         const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4769,7 +4769,9 @@
                 return `
                     <tr class="text-slate-300">
                         <td class="p-2 border-b border-slate-800">
-                            <input type="checkbox" aria-label="Selecionar divergência ${escapeHtml(grupo.descricao)} ${escapeHtml(operacao.path)}"
+                            <input type="checkbox" aria-label="${item.exigeAutorizacao
+                                ? `Autorizar ${escapeHtml(operacao.path)} com valor S para ${escapeHtml(grupo.descricao)}`
+                                : `Selecionar divergência ${escapeHtml(grupo.descricao)} ${escapeHtml(operacao.path)}`}"
                                 ${item.selecionada ? 'checked' : ''}
                                 onchange="selecionarDivergenciaReplicarTributacao(${inicioDivergencias + divergenciasVisiveis.indexOf(item)}, this.checked)">
                         </td>
@@ -4783,7 +4785,7 @@
                         <td class="p-2 border-b border-slate-800 font-mono">
                             ${escapeHtml(operacao.path)}
                             ${grupo.tagsDependentes?.some(tag => tag.toLowerCase() === operacao.path.toLowerCase())
-                                ? '<br><span class="text-amber-300">Incluída para atender à validação do ERP</span>'
+                                ? '<br><span class="text-amber-300">Origem: CalculaSTDifal=S e TipoCalculoPartilhaIcms nulo; destino=S — requer autorização</span>'
                                 : ''}
                         </td>
                         <td class="p-2 border-b border-slate-800 break-all">${escapeHtml(valorReplicacaoTributacao(grupo.destinoAtual[operacao.path]))}</td>
@@ -5008,56 +5010,64 @@
         }
 
         function validarRegraPatchReplicacao(grupo) {
-            if (String(grupo.tipo ?? '').trim().toUpperCase() !== 'SC') return '';
-            const obterValorFinal = campo => {
-                const chave = Object.keys(grupo.destinoAtual || {})
+            const camposSemAutorizacao = (grupo.tagsDependentes || []).filter(campo => {
+                const operacao = grupo.operacoes.find(item =>
+                    item.path.toLowerCase() === campo.toLowerCase());
+                const chaveDestino = Object.keys(grupo.destinoAtual || {})
                     .find(item => item.toLowerCase() === campo.toLowerCase());
-                let valor = chave ? grupo.destinoAtual[chave] : undefined;
-                for (const operacao of grupo.operacoes) {
-                    if (operacao.path.toLowerCase() === campo.toLowerCase()) valor = operacao.value;
-                }
-                return String(valor ?? '').trim().toUpperCase();
-            };
-            if (obterValorFinal('CalculaSTDifal') === 'S' &&
-                !['S', 'P'].includes(obterValorFinal('TipoCalculoPartilhaIcms'))) {
-                return `Grupo ${grupo.descricao}: com Tipo "SC" e CalculaSTDifal="S", ` +
-                    `TipoCalculoPartilhaIcms deve ser "S" ou "P". Se o valor correto estiver na origem, ` +
-                    `selecione essa tag na prévia e gere uma nova; caso contrário, corrija o cadastro fiscal antes de replicar.`;
-            }
-            return '';
+                const valorFinal = operacao ? operacao.value : chaveDestino ? grupo.destinoAtual[chaveDestino] : undefined;
+                return String(valorFinal ?? '').trim().toUpperCase() !== 'S';
+            });
+            return camposSemAutorizacao.length
+                ? `Grupo ${grupo.descricao}: autorize na prévia o ajuste de ${camposSemAutorizacao.join(' e ')} para "S" no destino.`
+                : '';
         }
 
-        function incluirDependenciaPartilhaDifalReplicacao(origem, destino, tipo, operacoes, descricao) {
-            const grupo = { tipo, destinoAtual: destino, operacoes, descricao };
-            if (!validarRegraPatchReplicacao(grupo)) return [];
-
-            const chaveOrigem = Object.keys(origem)
+        function incluirDependenciaPartilhaDifalReplicacao(origem, destino, operacoes, descricao) {
+            const chaveOrigemCalcula = Object.keys(origem)
+                .find(chave => chave.toLowerCase() === 'calculastdifal');
+            const chaveOrigemPartilha = Object.keys(origem)
                 .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms');
-            const valorOrigem = chaveOrigem ? String(origem[chaveOrigem] ?? '').trim().toUpperCase() : '';
-            if (!['S', 'P'].includes(valorOrigem)) {
-                throw new Error(`A regra ${descricao} exige TipoCalculoPartilhaIcms="S" ou "P", mas a origem não possui um valor válido. Corrija a origem antes de replicar.`);
-            }
+            const partilhaOrigem = chaveOrigemPartilha ? origem[chaveOrigemPartilha] : undefined;
+            const partilhaNula = !chaveOrigemPartilha || partilhaOrigem === null ||
+                partilhaOrigem === undefined || String(partilhaOrigem).trim() === '';
+            if (!chaveOrigemCalcula ||
+                String(origem[chaveOrigemCalcula] ?? '').trim().toUpperCase() !== 'S' ||
+                !partilhaNula) return [];
 
-            const chaveDestino = Object.keys(destino)
-                .find(chave => chave.toLowerCase() === 'tipocalculopartilhaicms');
-            if (!chaveDestino) {
-                throw new Error(`A regra ${descricao} não possui TipoCalculoPartilhaIcms no destino. O PATCH não cria tags; corrija o cadastro no ERP antes de replicar.`);
+            const tagsDependentes = [];
+            for (const campo of ['CalculaSTDifal', 'TipoCalculoPartilhaIcms']) {
+                const chaveDestino = Object.keys(destino)
+                    .find(chave => chave.toLowerCase() === campo.toLowerCase());
+                if (!chaveDestino) {
+                    throw new Error(`A regra ${descricao} não possui ${campo} no destino. O PATCH não cria tags; corrija o cadastro no ERP antes de replicar.`);
+                }
+                const operacaoExistente = operacoes.find(operacao =>
+                    operacao.path.toLowerCase() === campo.toLowerCase());
+                if (String(destino[chaveDestino] ?? '').trim().toUpperCase() === 'S') {
+                    if (operacaoExistente) {
+                        operacoes.splice(operacoes.indexOf(operacaoExistente), 1);
+                    }
+                    continue;
+                }
+                if (operacaoExistente) {
+                    operacaoExistente.path = chaveDestino;
+                    operacaoExistente.value = 'S';
+                } else {
+                    operacoes.push({
+                        operationType: 0,
+                        path: chaveDestino,
+                        op: 'replace',
+                        from: '',
+                        value: 'S'
+                    });
+                }
+                tagsDependentes.push(chaveDestino);
             }
-
-            const operacaoExistente = operacoes.find(operacao =>
-                operacao.path.toLowerCase() === 'tipocalculopartilhaicms');
-            if (operacaoExistente) operacaoExistente.value = origem[chaveOrigem];
-            else operacoes.push({
-                operationType: 0,
-                path: chaveDestino,
-                op: 'replace',
-                from: '',
-                value: origem[chaveOrigem]
-            });
-            grupo.tagsDependentes = [chaveDestino];
+            const grupo = { destinoAtual: destino, operacoes, descricao, tagsDependentes };
             const erroRestante = validarRegraPatchReplicacao(grupo);
             if (erroRestante) throw new Error(erroRestante);
-            return grupo.tagsDependentes;
+            return tagsDependentes;
         }
 
         function prepararRegraCriacaoReplicacao(regra, idDestino) {
@@ -5257,10 +5267,10 @@
                             tagsSemAlteracao++;
                         }
                     }
+                    const tagsDependentes = incluirDependenciaPartilhaDifalReplicacao(
+                        origem, destino, operacoes, descricao
+                    );
                     if (operacoes.length) {
-                        const tagsDependentes = incluirDependenciaPartilhaDifalReplicacao(
-                            origem, destino, origem.tipo, operacoes, descricao
-                        );
                         grupos.set(chave, {
                             idRegTributacao: String(origem.idRegTributacao),
                             tipo: String(origem.tipo),
@@ -5287,7 +5297,10 @@
                         grupo.operacoes.map((operacao, operacaoIndice) => ({
                             grupoIndice,
                             operacaoIndice,
-                            selecionada: true
+                            exigeAutorizacao: grupo.tagsDependentes.some(tag =>
+                                tag.toLowerCase() === operacao.path.toLowerCase()),
+                            selecionada: !grupo.tagsDependentes.some(tag =>
+                                tag.toLowerCase() === operacao.path.toLowerCase())
                         }))),
                     criacoes,
                     totalOperacoes
@@ -5298,7 +5311,7 @@
                 renderizarPreviaReplicarTributacao();
                 document.getElementById('resumoReplicarTributacao').textContent =
                     `${replicacaoTributacaoPrevia.grupos.length} PATCH(es) · ${totalOperacoes} tag(s) diferente(s) · ${tagsSemAlteracao} tag(s) já iguais · ${criacoes.length} regra(s) a criar. ` +
-                    `${totalTagsDependentes ? `${totalTagsDependentes} tag(s) dependente(s) incluída(s) para validação do ERP. ` : ''}` +
+                    `${totalTagsDependentes ? `${totalTagsDependentes} ajuste(s): como a origem tem CalculaSTDifal=S e TipoCalculoPartilhaIcms nulo, os campos afetados serão definidos como S no destino. Selecione-os para autorizar. ` : ''}` +
                     `Origem ${bdClientes[replicacaoTributacaoPrevia.clienteOrigem].nome} / ${replicacaoTributacaoPrevia.idOrigem} → ` +
                     `Destino ${bdClientes[clienteDestino].nome} / ${idDestino}.`;
                 document.getElementById('revisaoReplicarTributacao').classList.remove('hidden');
@@ -5417,10 +5430,15 @@
             }
             const divergenciasSelecionadas = gruposSelecionados.reduce((total, grupo) => total + grupo.operacoes.length, 0);
             const criacoesAutorizadas = previa.criacoes.filter(criacao => criacao.autorizada);
+            const camposSAutorizados = [...new Set(gruposSelecionados.flatMap(grupo =>
+                grupo.operacoes
+                    .filter(operacao => grupo.tagsDependentes.some(tag => tag.toLowerCase() === operacao.path.toLowerCase()))
+                    .map(operacao => operacao.path)))];
             if (!divergenciasSelecionadas && !criacoesAutorizadas.length) return;
             const confirmacao = `Implantar ${divergenciasSelecionadas} alteração(ões) em ${gruposSelecionados.length} PATCH(es) e criar ${criacoesAutorizadas.length} regra(s)?\n\n` +
                 `Origem: ${bdClientes[previa.clienteOrigem].nome} / ${previa.idOrigem}\n` +
                 `Destino: ${bdClientes[previa.clienteDestino].nome} / ${previa.idDestino}\n\n` +
+                `${camposSAutorizados.length ? `Você autorizou o ajuste de ${camposSAutorizados.join(' e ')} para "S" no destino.\n\n` : ''}` +
                 'Serão implantados somente os itens selecionados nas abas. Esta ação altera o ERP e não será repetida automaticamente.';
             if (!confirm(confirmacao)) return;
             replicacaoTributacaoOcupada = true;
