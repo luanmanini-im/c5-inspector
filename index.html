@@ -4,7 +4,10 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Inspector - Análise Integração C5</title>
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e5e7eb'/><circle cx='50' cy='35' r='18' fill='%239ca3af'/><path d='M 20 25 L 30 15 L 70 15 L 80 25 Z' fill='%236b7280'/><path d='M 25 28 L 75 28 L 72 32 L 28 32 Z' fill='%234b5563'/><rect x='35' y='38' width='6' height='8' fill='%236b7280'/><rect x='59' y='38' width='6' height='8' fill='%236b7280'/><ellipse cx='38' cy='42' rx='2' ry='3' fill='%231f2937'/><ellipse cx='62' cy='42' rx='2' ry='3' fill='%231f2937'/><path d='M 50 50 L 48 55 L 52 55 Z' fill='%239ca3af'/><path d='M 35 60 L 65 60 L 63 75 L 37 75 Z' fill='%236b7280'/><rect x='32' y='65' width='5' height='12' fill='%234b5563'/><rect x='63' y='65' width='5' height='12' fill='%234b5563'/></svg>" />
+        <link rel="icon" type="image/svg+xml" href="IMendes__favicon.svg">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/bootstrap@4.1.3/dist/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
         <!-- Tailwind compile: npx tailwindcss@3.4.17 --content Front/Q.A.html --minify; styles embedded for offline layout. -->
         <style id="inspector-utilities">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.left-0{left:0}.right-0{right:0}.top-0{top:0}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.mr-2{margin-right:.5rem}.mr-3{margin-right:.75rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-32{height:8rem}.h-4{height:1rem}.h-48{height:12rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.max-h-\[320px\]{max-height:320px}.max-h-\[400px\]{max-height:400px}.max-h-\[420px\]{max-height:420px}.max-h-\[50vh\]{max-height:50vh}.max-h-\[62vh\]{max-height:62vh}.max-h-\[65vh\]{max-height:65vh}.max-h-\[85vh\]{max-height:85vh}.max-h-\[94vh\]{max-height:94vh}.min-h-0{min-height:0}.min-h-\[220px\]{min-height:220px}.min-h-\[250px\]{min-height:250px}.min-h-\[500px\]{min-height:500px}.min-h-screen{min-height:100vh}.w-1\/4{width:25%}.w-10{width:2.5rem}.w-12{width:3rem}.w-16{width:4rem}.w-24{width:6rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.min-w-0{min-width:0}.min-w-\[140px\]{min-width:140px}.min-w-\[180px\]{min-width:180px}.min-w-\[80px\]{min-width:80px}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-\[1500px\]{max-width:1500px}.max-w-\[220px\]{max-width:220px}.max-w-\[420px\]{max-width:420px}.max-w-\[98vw\]{max-width:98vw}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;-moz-user-select:all;user-select:all}.resize{resize:both}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-\[1\.25rem_3\.5rem_minmax\(0\2c 1fr\)\]{grid-template-columns:1.25rem 3.5rem minmax(0,1fr)}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-x-6{-moz-column-gap:1.5rem;column-gap:1.5rem}.gap-y-4{row-gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-800>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(30 41 59/var(--tw-divide-opacity,1))}.self-end{align-self:flex-end}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded{border-radius:.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-0{border-width:0}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-none{border-style:none}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-800\/50{border-color:rgba(146,64,14,.5)}.border-amber-900\/50{border-color:rgba(120,53,15,.5)}.border-blue-900\/50{border-color:rgba(30,58,138,.5)}.border-cyan-900\/50{border-color:rgba(22,78,99,.5)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-emerald-900\/50{border-color:rgba(6,78,59,.5)}.border-indigo-500\/30{border-color:rgba(99,102,241,.3)}.border-indigo-800{--tw-border-opacity:1;border-color:rgb(55 48 163/var(--tw-border-opacity,1))}.border-indigo-900\/50{border-color:rgba(49,46,129,.5)}.border-red-800{--tw-border-opacity:1;border-color:rgb(153 27 27/var(--tw-border-opacity,1))}.border-red-900{--tw-border-opacity:1;border-color:rgb(127 29 29/var(--tw-border-opacity,1))}.border-sky-900{--tw-border-opacity:1;border-color:rgb(12 74 110/var(--tw-border-opacity,1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42/var(--tw-border-opacity,1))}.border-slate-950{--tw-border-opacity:1;border-color:rgb(2 6 23/var(--tw-border-opacity,1))}.border-teal-500\/30{border-color:rgba(20,184,166,.3)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-t-transparent{border-top-color:transparent}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-amber-950\/30{background-color:rgba(69,26,3,.3)}.bg-amber-950\/40{background-color:rgba(69,26,3,.4)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-blue-950\/30{background-color:rgba(23,37,84,.3)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-cyan-950\/30{background-color:rgba(8,51,68,.3)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-950\/30{background-color:rgba(2,44,34,.3)}.bg-emerald-950\/40{background-color:rgba(2,44,34,.4)}.bg-emerald-950\/60{background-color:rgba(2,44,34,.6)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-950\/30{background-color:rgba(30,27,75,.3)}.bg-indigo-950\/60{background-color:rgba(30,27,75,.6)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-red-950\/40{background-color:rgba(69,10,10,.4)}.bg-red-950\/50{background-color:rgba(69,10,10,.5)}.bg-red-950\/60{background-color:rgba(69,10,10,.6)}.bg-sky-950\/40{background-color:rgba(8,47,73,.4)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/60{background-color:rgba(15,23,42,.6)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-transparent{background-color:transparent}.bg-opacity-80{--tw-bg-opacity:0.8}.bg-opacity-85{--tw-bg-opacity:0.85}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:.25rem}.pb-2{padding-bottom:.5rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-top{vertical-align:top}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.font-sans{font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.normal-case{text-transform:none}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248/var(--tw-text-opacity,1))}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212/var(--tw-text-opacity,1))}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-400{accent-color:#fbbf24}.opacity-40{opacity:.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgba(0,0,0,.07)) drop-shadow(0 2px 2px rgba(0,0,0,.06))}.drop-shadow-md,.drop-shadow-sm{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgba(0,0,0,.05))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.file\:mr-2::file-selector-button{margin-right:.5rem}.file\:rounded::file-selector-button{border-radius:.25rem}.file\:border-0::file-selector-button{border-width:0}.file\:bg-amber-400::file-selector-button{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.file\:bg-cyan-400::file-selector-button{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.file\:bg-emerald-400::file-selector-button{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.file\:px-3::file-selector-button{padding-left:.75rem;padding-right:.75rem}.file\:py-1::file-selector-button{padding-top:.25rem;padding-bottom:.25rem}.file\:text-xs::file-selector-button{font-size:.75rem;line-height:1rem}.file\:font-bold::file-selector-button{font-weight:700}.file\:text-slate-900::file-selector-button{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.focus-within\:bg-slate-800:focus-within{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.hover\:bg-emerald-900:hover{--tw-bg-opacity:1;background-color:rgb(6 78 59/var(--tw-bg-opacity,1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.hover\:bg-indigo-900:hover{--tw-bg-opacity:1;background-color:rgb(49 46 129/var(--tw-bg-opacity,1))}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68/var(--tw-bg-opacity,1))}.hover\:bg-red-900:hover{--tw-bg-opacity:1;background-color:rgb(127 29 29/var(--tw-bg-opacity,1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.hover\:text-amber-300:hover{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.hover\:text-amber-400:hover{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.hover\:text-red-300:hover{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:file\:bg-amber-500::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:file\:bg-cyan-500::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.hover\:file\:bg-emerald-500::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-amber-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36/var(--tw-ring-opacity,1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}.disabled\:opacity-60:disabled{opacity:.6}@media (min-width:640px){.sm\:mt-0{margin-top:0}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:p-6{padding:1.5rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.md\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.md\:p-8{padding:2rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}}@media (min-width:1024px){.lg\:w-10{width:2.5rem}.lg\:w-64{width:16rem}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-8{grid-template-columns:repeat(8,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}}@media (min-width:1280px){.xl\:grid-cols-\[minmax\(0\2c 1fr\)_12rem_minmax\(0\2c 1fr\)_auto\]{grid-template-columns:minmax(0,1fr) 12rem minmax(0,1fr) auto}}</style>
@@ -13,37 +16,38 @@
         <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
         <style>
             .hidden { display: none !important; }
-            #avisoBibliotecas { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 9999; padding: 12px; border: 1px solid #fbbf24; border-radius: 8px; background: #1b1f2e; color: #fde68a; font-size: 13px; }
-            #avisoAuditoria { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10000; padding: 12px; border: 1px solid #fbbf24; border-radius: 8px; background: #1b1f2e; color: #fde68a; font-size: 13px; }
+            #avisoBibliotecas { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 9999; padding: 12px; border: 1px solid #eabd32; border-radius: 8px; background: #1b2038; color: #f7e6ac; font-size: 13px; }
+            #avisoAuditoria { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10000; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #eabd32; border-radius: 8px; background: #1b2038; color: #f7e6ac; font-size: 13px; }
+            #avisoAuditoria button { flex: 0 0 auto; border: 0; background: transparent; color: inherit; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; }
             body { 
-                background-color: #13161f; 
+                background-color: #13162c; 
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
                 color: #e2e8f0;
             }
             .imendes-card {
-                background: #1b1f2e;
-                border: 1px solid #2d3748;
+                background: #1b2038;
+                border: 1px solid #353c58;
                 border-radius: 0.75rem;
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
             }
             .imendes-input {
-                background-color: #13161f !important;
-                border-color: #2d3748 !important;
+                background-color: #13162c !important;
+                border-color: #353c58 !important;
                 color: #ffffff !important;
             }
             .imendes-input::placeholder {
                 color: #64748b;
             }
             .imendes-btn {
-                background-color: #ffc107;
-                border-color: #ffc107;
-                color: #13161f;
+                background-color: #eabd32;
+                border-color: #eabd32;
+                color: #13162c;
                 font-weight: 700;
             }
             .imendes-btn:hover:not(:disabled) {
-                background-color: #e0a800;
-                border-color: #d39e00;
-                color: #13161f;
+                background-color: #f2ca59;
+                border-color: #f2ca59;
+                color: #13162c;
             }
             .imendes-btn:disabled {
                 opacity: 0.7;
@@ -70,8 +74,8 @@
                 white-space: nowrap;
             }
             .tab-btn.active {
-                border-color: #fbbf24;
-                color: #fbbf24;
+                border-color: #eabd32;
+                color: #eabd32;
             }
             .tab-btn.inactive {
                 color: #94a3b8;
@@ -96,12 +100,12 @@
                 text-align: left;
             }
             .sidebar-link:hover {
-                background: #1e293b;
+                background: #252b44;
                 color: #f8fafc;
             }
             .sidebar-link.active {
-                background: #ffc107;
-                color: #13161f;
+                background: #eabd32;
+                color: #13162c;
             }
             .sidebar-group-label {
                 font-size: 0.7rem;
@@ -124,31 +128,31 @@
                 text-align: left;
             }
             .sidebar-sublink:hover {
-                background: #1e293b;
+                background: #252b44;
                 color: #f8fafc;
             }
             .sidebar-sublink.active {
-                background: #334155;
-                color: #fbbf24;
+                background: #252b44;
+                color: #eabd32;
             }
 
             #ferramentaTributacaoUf .uf-heading, #ferramentaAnaliseReplicacao .uf-heading { color: #f1f5f9; font-size: 18px; font-weight: 650; margin: 0 0 8px; }
             #ferramentaTributacaoUf .uf-help, #ferramentaAnaliseReplicacao .uf-help { color: #a3adbf; font-size: 13px; line-height: 1.6; margin: 0; }
-            #ferramentaTributacaoUf .uf-guide, #ferramentaAnaliseReplicacao .uf-guide { border: 1px solid #2d3748; border-radius: 8px; padding: 12px 16px; }
+            #ferramentaTributacaoUf .uf-guide, #ferramentaAnaliseReplicacao .uf-guide { border: 1px solid #353c58; border-radius: 8px; padding: 12px 16px; }
             #ferramentaTributacaoUf .uf-guide summary, #ferramentaAnaliseReplicacao .uf-guide summary { color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer; }
             #ferramentaTributacaoUf .uf-guide[open] summary, #ferramentaAnaliseReplicacao .uf-guide[open] summary { margin-bottom: 10px; }
             #ferramentaTributacaoUf label, #ferramentaAnaliseReplicacao label { color: #cbd5e1; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
             #ferramentaTributacaoUf select, #ferramentaTributacaoUf textarea, #ferramentaAnaliseReplicacao select, #ferramentaAnaliseReplicacao textarea { font-size: 13px; border-radius: 8px; }
             #ferramentaTributacaoUf textarea, #ferramentaAnaliseReplicacao textarea { min-height: 112px; resize: vertical; }
-            #ferramentaTributacaoUf .uf-footer { border-top: 1px solid #2d3748; padding-top: 20px; }
+            #ferramentaTributacaoUf .uf-footer { border-top: 1px solid #353c58; padding-top: 20px; }
             #ferramentaTributacaoUf .uf-status, #ferramentaAnaliseReplicacao .uf-status { color: #a3adbf; font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
             #ferramentaTributacaoUf button:focus-visible, #ferramentaTributacaoUf select:focus-visible,
             #ferramentaTributacaoUf textarea:focus-visible, #ferramentaTributacaoUf summary:focus-visible,
             #ferramentaAnaliseReplicacao button:focus-visible, #ferramentaAnaliseReplicacao select:focus-visible,
-            #ferramentaAnaliseReplicacao textarea:focus-visible, #ferramentaAnaliseReplicacao summary:focus-visible { outline: 2px solid #ffc107; outline-offset: 3px; }
+            #ferramentaAnaliseReplicacao textarea:focus-visible, #ferramentaAnaliseReplicacao summary:focus-visible { outline: 2px solid #eabd32; outline-offset: 3px; }
 
-            #ferramentaRtc { --rtc-accent: #ffc107; --rtc-border: #343b4d; }
-            #ferramentaRtc .rtc-card { background: #1b1f2e; border: 1px solid var(--rtc-border); border-radius: 12px; padding: 20px; }
+            #ferramentaRtc { --rtc-accent: #eabd32; --rtc-border: #353c58; }
+            #ferramentaRtc .rtc-card { background: #1b2038; border: 1px solid var(--rtc-border); border-radius: 12px; padding: 20px; }
             #ferramentaRtc .rtc-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
             #ferramentaRtc .rtc-title { color: #f1f5f9; font-size: 16px; font-weight: 650; margin: 0; }
             #ferramentaRtc .rtc-help { color: #a3adbf; font-size: 12px; line-height: 1.6; margin: 6px 0 0; }
@@ -156,32 +160,32 @@
             #ferramentaRtc .rtc-button {
                 display: inline-flex; align-items: center; justify-content: center; gap: 8px;
                 padding: 10px 16px; border: 1px solid var(--rtc-border); border-radius: 8px;
-                background: #252b3a; color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer;
+                background: #252b44; color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer;
             }
-            #ferramentaRtc .rtc-button:hover:not(:disabled) { background: #30384a; border-color: #64748b; }
-            #ferramentaRtc .rtc-button-primary { background: var(--rtc-accent); border-color: var(--rtc-accent); color: #13161f; }
-            #ferramentaRtc .rtc-button-primary:hover:not(:disabled) { background: #e0a800; border-color: #e0a800; }
+            #ferramentaRtc .rtc-button:hover:not(:disabled) { background: #303853; border-color: #353c58; }
+            #ferramentaRtc .rtc-button-primary { background: var(--rtc-accent); border-color: var(--rtc-accent); color: #13162c; }
+            #ferramentaRtc .rtc-button-primary:hover:not(:disabled) { background: #f2ca59; border-color: #f2ca59; }
             #ferramentaRtc .rtc-button:disabled { opacity: .45; cursor: not-allowed; }
             #ferramentaRtc .rtc-link { color: #cbd5e1; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
             #ferramentaRtc .rtc-link:hover { color: var(--rtc-accent); }
             #ferramentaRtc .rtc-link:disabled { opacity: .45; cursor: not-allowed; }
             #ferramentaRtc button:focus-visible, #ferramentaRtc input:focus-visible,
             #ferramentaRtc select:focus-visible, #ferramentaRtc summary:focus-visible { outline: 2px solid var(--rtc-accent); outline-offset: 3px; }
-            #ferramentaRtc .rtc-file { display: block; width: 100%; padding: 12px; border: 1px dashed #596174; border-radius: 8px; background: #13161f; color: #cbd5e1; font-size: 13px; }
-            #ferramentaRtc .rtc-file::file-selector-button { background: #30384a; color: #e2e8f0; border: 1px solid #596174; border-radius: 5px; padding: 6px 12px; margin-right: 12px; cursor: pointer; }
+            #ferramentaRtc .rtc-file { display: block; width: 100%; padding: 12px; border: 1px dashed #596174; border-radius: 8px; background: #13162c; color: #cbd5e1; font-size: 13px; }
+            #ferramentaRtc .rtc-file::file-selector-button { background: #303853; color: #e2e8f0; border: 1px solid #353c58; border-radius: 5px; padding: 6px 12px; margin-right: 12px; cursor: pointer; }
             #ferramentaRtc .rtc-table-wrap { max-height: 480px; overflow: auto; border: 1px solid var(--rtc-border); border-radius: 8px; }
             #ferramentaRtc .rtc-table { width: 100%; min-width: 760px; font-size: 12px; text-align: left; border-collapse: separate; border-spacing: 0; }
-            #ferramentaRtc .rtc-table th { position: sticky; top: 0; z-index: 1; background: #252b3a; color: #cbd5e1; padding: 12px; font-weight: 600; }
+            #ferramentaRtc .rtc-table th { position: sticky; top: 0; z-index: 1; background: #252b44; color: #cbd5e1; padding: 12px; font-weight: 600; }
             #ferramentaRtc .rtc-table td { padding: 14px 12px; border-top: 1px solid var(--rtc-border); vertical-align: middle; }
-            #ferramentaRtc .rtc-table tr:hover td { background: #222838; }
-            #ferramentaRtc .rtc-code { width: 96px; padding: 9px; background: #13161f; color: #f1f5f9; border: 1px solid #596174; border-radius: 6px; font-family: monospace; }
+            #ferramentaRtc .rtc-table tr:hover td { background: #252b44; }
+            #ferramentaRtc .rtc-code { width: 96px; padding: 9px; background: #13162c; color: #f1f5f9; border: 1px solid #353c58; border-radius: 6px; font-family: monospace; }
             #ferramentaRtc input[type=checkbox] { accent-color: var(--rtc-accent); width: 18px; height: 18px; cursor: pointer; }
             #ferramentaRtc .rtc-status { display: inline-block; padding: 4px 8px; border: 1px solid #465064; border-radius: 5px; color: #cbd5e1; white-space: nowrap; }
-            #ferramentaRtc .rtc-status-review { color: #fcd34d; border-color: #806820; }
+            #ferramentaRtc .rtc-status-review { color: #eabd32; border-color: #806820; }
             #ferramentaRtc .rtc-empty { padding: 28px 16px; border: 1px dashed var(--rtc-border); border-radius: 8px; text-align: center; }
             #ferramentaRtc .rtc-count { font-size: 13px; color: #cbd5e1; margin-top: 6px; }
 
-            #ferramentaCenarioCgo .cgo-aviso { border: 1px solid rgba(245, 158, 11, .4); background: rgba(69, 26, 3, .3); color: #fef3c7; border-radius: 8px; padding: 12px; font-size: 14px; }
+            #ferramentaCenarioCgo .cgo-aviso { border: 1px solid rgba(234, 189, 50, .4); background: rgba(234, 189, 50, .08); color: #f7e6ac; border-radius: 8px; padding: 12px; font-size: 14px; }
             #ferramentaCenarioCgo .cgo-texto-alerta { color: #fef3c7; }
             #ferramentaCenarioCgo .cgo-legenda { color: #cbd5e1; font-size: 12px; margin: 0; }
             #ferramentaCenarioCgo .cgo-campo { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
@@ -192,7 +196,7 @@
                 width: 16px; height: 16px; border: 1px solid #94a3b8; border-radius: 999px;
                 background: transparent; color: #cbd5e1; font: 700 10px/1 Georgia, serif; cursor: help; padding: 0;
             }
-            #ferramentaCenarioCgo .cgo-info:hover, #ferramentaCenarioCgo .cgo-info:focus-visible { border-color: #ffc107; color: #ffc107; }
+            #ferramentaCenarioCgo .cgo-info:hover, #ferramentaCenarioCgo .cgo-info:focus-visible { border-color: #eabd32; color: #eabd32; }
             #ferramentaCenarioCgo .cgo-tooltip {
                 display: none; position: absolute; left: 0; right: 0; top: 24px; z-index: 40;
                 padding: 8px 10px; border: 1px solid #475569; border-radius: 6px; background: #0f172a;
@@ -202,19 +206,19 @@
             }
             #ferramentaCenarioCgo .cgo-info:hover .cgo-tooltip, #ferramentaCenarioCgo .cgo-info:focus .cgo-tooltip { display: block; }
             #ferramentaCenarioCgo [aria-invalid="true"] { border-color: #f87171 !important; box-shadow: 0 0 0 1px #f87171; }
-            #ferramentaCenarioCgo .cgo-btn-confirmar { background: #fbbf24; color: #020617; }
-            #ferramentaCenarioCgo .cgo-btn-confirmar:hover:not(:disabled) { background: #fcd34d; }
+            #ferramentaCenarioCgo .cgo-btn-confirmar { background: #eabd32; color: #13162c; }
+            #ferramentaCenarioCgo .cgo-btn-confirmar:hover:not(:disabled) { background: #f2ca59; }
             #ferramentaCenarioCgo button:focus-visible, #ferramentaCenarioCgo input:focus-visible,
-            #ferramentaCenarioCgo select:focus-visible, #ferramentaCenarioCgo textarea:focus-visible { outline: 2px solid #ffc107; outline-offset: 2px; }
+            #ferramentaCenarioCgo select:focus-visible, #ferramentaCenarioCgo textarea:focus-visible { outline: 2px solid #eabd32; outline-offset: 2px; }
             #ferramentaRtc #rtcOrigem {
-                color: #e2e8f0; background: #13161f; border: 1px solid var(--rtc-border);
+                color: #e2e8f0; background: #13162c; border: 1px solid var(--rtc-border);
                 border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.6;
                 max-height: 50vh; overflow: auto; overflow-wrap: anywhere; margin: 16px 0 0;
             }
             #ferramentaRtc #rtcOrigem:empty { display: none; }
             #ferramentaRtc #rtcHistoricoModal {
                 width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
-                margin: auto; padding: 24px; background: #1b1f2e; color: #e2e8f0;
+                margin: auto; padding: 24px; background: #1b2038; color: #e2e8f0;
                 border: 1px solid var(--rtc-border); border-radius: 12px;
                 box-shadow: 0 24px 64px rgba(0, 0, 0, .5);
             }
@@ -230,21 +234,218 @@
                 #ferramentaRtc { padding: 16px; }
                 #ferramentaRtc .rtc-card { padding: 16px; }
             }
+            :root {
+                color-scheme: dark;
+                --imendes-navy: #13162c;
+                --imendes-yellow: #eabd32;
+                --imendes-charcoal: #232221;
+                --imendes-surface: #1b2038;
+                --imendes-surface-raised: #252b44;
+                --imendes-border: #353c58;
+                --imendes-text: #f1f3f8;
+                --imendes-muted: #a4acc0;
+                --imendes-yellow-hover: #f2ca59;
+            }
+            body {
+                background-color: var(--imendes-navy);
+                color: var(--imendes-text);
+                font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", sans-serif;
+                line-height: 1.5;
+            }
+            button, input, select, textarea { font-family: inherit; }
+            h1, h2, h3, h4, h5, h6,
+            .sidebar-link, .sidebar-sublink, .sidebar-group-label,
+            .tab-btn, .imendes-btn { font-family: Poppins, Inter, system-ui, sans-serif; }
+            button:not(:disabled), a { transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
+            .imendes-card {
+                background: var(--imendes-surface);
+                border-color: var(--imendes-border);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+            }
+            .header-meta {
+                column-gap: 12px;
+                row-gap: 8px;
+                font-size: 12px;
+            }
+            .header-meta-group {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                white-space: nowrap;
+            }
+            .header-meta-user { white-space: nowrap; }
+            [class~="bg-slate-950"]:not(#modalTributacao):not(#modalJsonLinha) { background-color: var(--imendes-navy) !important; }
+            [class~="bg-slate-900"] { background-color: var(--imendes-surface) !important; }
+            [class~="bg-slate-800"] { background-color: var(--imendes-surface-raised) !important; }
+            [class~="bg-slate-700"] { background-color: #303853 !important; }
+            [class~="border-slate-950"],
+            [class~="border-slate-900"],
+            [class~="border-slate-800"],
+            [class~="border-slate-700"],
+            [class~="border-slate-600"] { border-color: var(--imendes-border) !important; }
+            [class~="text-slate-100"] { color: #f1f3f8 !important; }
+            [class~="text-slate-200"] { color: #e2e8f0 !important; }
+            [class~="text-slate-300"] { color: #cbd5e1 !important; }
+            [class~="text-slate-400"] { color: var(--imendes-muted) !important; }
+            [class~="text-slate-500"] { color: #8993a9 !important; }
+            [class~="text-slate-600"] { color: #75809a !important; }
+            [class~="text-slate-950"] { color: var(--imendes-navy) !important; }
+            [class~="bg-amber-400"] { background-color: var(--imendes-yellow) !important; }
+            [class~="hover:bg-amber-500"]:hover { background-color: var(--imendes-yellow-hover) !important; }
+            [class~="accent-amber-400"] { accent-color: var(--imendes-yellow) !important; }
+            [class~="hover:text-amber-300"]:hover,
+            [class~="hover:text-amber-400"]:hover { color: var(--imendes-yellow-hover) !important; }
+            .imendes-input {
+                background-color: var(--imendes-navy) !important;
+                border-color: var(--imendes-border) !important;
+                color: var(--imendes-text) !important;
+            }
+            .imendes-input::placeholder { color: var(--imendes-muted); }
+            .imendes-input:focus-visible {
+                border-color: var(--imendes-yellow) !important;
+                outline: 2px solid var(--imendes-yellow);
+                outline-offset: 2px;
+            }
+            #formBuscaPrincipal select option {
+                font-size: 0.875rem;
+            }
+            .imendes-btn,
+            #ferramentaCenarioCgo .cgo-btn-confirmar {
+                background-color: var(--imendes-yellow);
+                border-color: var(--imendes-yellow);
+                color: var(--imendes-navy);
+            }
+            .imendes-btn:hover:not(:disabled),
+            #ferramentaCenarioCgo .cgo-btn-confirmar:hover:not(:disabled) {
+                background-color: var(--imendes-yellow-hover);
+                border-color: var(--imendes-yellow-hover);
+                color: var(--imendes-navy);
+            }
+            #ferramentaRtc .rtc-button-primary { color: var(--imendes-navy); }
+            #ferramentaRtc .rtc-button-primary:hover:not(:disabled) {
+                background: var(--imendes-yellow-hover);
+                border-color: var(--imendes-yellow-hover);
+            }
+            .sidebar-link.active {
+                background: var(--imendes-yellow);
+                color: var(--imendes-navy);
+            }
+            .sidebar-sublink.active {
+                background: var(--imendes-surface-raised);
+                color: var(--imendes-yellow);
+            }
+            #avisoBibliotecas {
+                border-color: var(--imendes-yellow);
+                background: var(--imendes-surface);
+                color: #f7e6ac;
+            }
+            #ferramentaRtc { --rtc-accent: var(--imendes-yellow); }
+            #ferramentaRtc .rtc-card,
+            #ferramentaRtc #rtcHistoricoModal {
+                background: var(--imendes-surface);
+                border-color: var(--imendes-border);
+            }
+            #ferramentaTributacaoUf button:focus-visible,
+            #ferramentaTributacaoUf select:focus-visible,
+            #ferramentaTributacaoUf textarea:focus-visible,
+            #ferramentaTributacaoUf summary:focus-visible,
+            #ferramentaAnaliseReplicacao button:focus-visible,
+            #ferramentaAnaliseReplicacao select:focus-visible,
+            #ferramentaAnaliseReplicacao textarea:focus-visible,
+            #ferramentaAnaliseReplicacao summary:focus-visible,
+            #ferramentaCenarioCgo button:focus-visible,
+            #ferramentaCenarioCgo input:focus-visible,
+            #ferramentaCenarioCgo select:focus-visible,
+            #ferramentaCenarioCgo textarea:focus-visible {
+                outline-color: var(--imendes-yellow);
+            }
+            #ferramentaCenarioCgo .cgo-info:hover,
+            #ferramentaCenarioCgo .cgo-info:focus-visible {
+                border-color: var(--imendes-yellow);
+                color: var(--imendes-yellow);
+            }
+            #ferramentaCenarioCgo .cgo-tooltip {
+                background: var(--imendes-surface-raised);
+                border-color: var(--imendes-border);
+                font-family: inherit;
+            }
+            .tab-btn.active,
+            [class~="text-amber-400"],
+            [class~="text-amber-300"],
+            [class~="text-amber-500"] { color: var(--imendes-yellow) !important; }
+            [class~="border-amber-400"] { border-color: var(--imendes-yellow) !important; }
+            [class~="focus:ring-amber-400"]:focus {
+                --tw-ring-color: var(--imendes-yellow);
+            }
+            #avisoAuditoria {
+                border-color: var(--imendes-yellow);
+                background: var(--imendes-surface);
+                color: #f7e6ac;
+            }
+            #avisoAuditoria button:focus-visible,
+            button:focus-visible,
+            a:focus-visible {
+                outline: 2px solid var(--imendes-yellow);
+                outline-offset: 3px;
+            }
+            .imendes-logo {
+                display: block;
+                width: min(164px, 72%);
+                height: auto;
+                margin: 0 auto;
+            }
+            .brand-lockup {
+                padding: 12px 8px 18px;
+                margin-bottom: 4px;
+                border-bottom: 1px solid var(--imendes-border);
+            }
+            .brand-lockup .imendes-logo { width: 148px; }
+            #sidebarNav.sidebar-collapsed {
+                align-items: center;
+                padding: 8px;
+            }
+            #sidebarNav.sidebar-collapsed .brand-lockup { display: none; }
+            #sidebarNav.sidebar-collapsed #btnToggleSidebar { align-self: center; }
+            input:focus-visible,
+            select:focus-visible,
+            textarea:focus-visible,
+            summary:focus-visible {
+                outline: 2px solid var(--imendes-yellow);
+                outline-offset: 2px;
+            }
+            input[type="checkbox"], input[type="radio"] { accent-color: var(--imendes-yellow); }
+            select option { background: var(--imendes-surface); color: var(--imendes-text); }
+            #painelPrincipal table,
+            #modalFerramentas table,
+            #modalAdmin table,
+            #modalConversorPdf table { color: var(--imendes-text); }
+            @media (max-width: 640px) {
+                body { padding: 16px !important; }
+                #painelPrincipal { padding: 20px; }
+                .imendes-card { border-radius: 14px; }
+                .header-meta {
+                    column-gap: 12px;
+                    row-gap: 8px;
+                    font-size: 10px;
+                }
+                .header-meta-user {
+                    max-width: 100%;
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+            }
         </style>
     </head>
     <body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
-        <p id="avisoAuditoria" class="hidden" role="alert"></p>
+        <div id="avisoAuditoria" class="hidden" role="alert" aria-live="assertive">
+            <span id="avisoAuditoriaTexto"></span>
+            <button type="button" aria-label="Fechar aviso" title="Fechar aviso" onclick="fecharAvisoAuditoria()">X</button>
+        </div>
         <p id="avisoBibliotecas" class="hidden" role="status" aria-live="polite"></p>
 
         <!-- TELA DE LOGIN -->
         <div id="telaLogin" class="w-full max-w-md imendes-card p-8">
             <div class="text-center mb-6">
-                <div class="flex justify-center mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-amber-400 drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </div>
                 <h2 class="text-2xl font-extrabold text-white tracking-tight">Inspector</h2>
                 <p class="text-xs text-slate-400 mt-1">Validador de integração CONSINCO & IMENDES</p>
             </div>
@@ -271,6 +472,7 @@
             <div id="versaoLoginContainer" class="mt-6 text-center text-[10px] text-slate-500 font-mono">
                 Carregando versões...
             </div>
+            <img class="imendes-logo mt-6" src="IMendes__invertida.svg" alt="IMendes">
         </div>
 
         <!-- LAYOUT LOGADO: sidebar à esquerda + página ativa à direita (flex real, sem position:fixed) -->
@@ -278,6 +480,9 @@
 
             <!-- SIDEBAR DE NAVEGAÇÃO (Ferramentas / Minha Conta / Administração) -->
             <nav id="sidebarNav" class="w-full lg:w-64 shrink-0 flex flex-col imendes-card p-3 gap-1">
+                <div class="brand-lockup">
+                    <img class="imendes-logo" src="IMendes__invertida.svg" alt="IMendes">
+                </div>
                 <button onclick="alternarSidebar()" id="btnToggleSidebar" title="Minimizar menu" class="self-end text-slate-400 hover:text-amber-400 text-sm font-bold px-2 py-1 rounded cursor-pointer">«</button>
 
                 <div id="sidebarConteudo" class="flex flex-col gap-1">
@@ -338,13 +543,11 @@
                     </h1>
                     <p class="text-xs text-slate-400 mt-0.5 font-medium">Validação e auditoria de malha fiscal multi-empresa</p>
                 </div>
-                <div class="mt-3 sm:mt-0 flex flex-wrap items-center gap-3">
-                    <div class="text-xs font-mono bg-slate-900 px-3.5 py-1.5 rounded-lg border border-slate-800 text-slate-300 shadow-xs flex items-center gap-2">
-                        <span id="labelUsuarioLogado" class="text-amber-400 font-bold">Usuário</span>
-                        <span class="text-slate-600">|</span>
-                        <span id="versaoFrontHeader" class="text-emerald-400">FRONT: vX.X.X</span>
-                        <span class="text-slate-600">•</span>
-                        <span id="versaoBackHeader" class="text-cyan-400">BACK: Carregando...</span>
+                <div class="mt-3 sm:mt-0 flex flex-wrap items-center gap-3 min-w-0 max-w-full">
+                    <div class="header-meta font-mono bg-slate-900 px-3.5 py-1.5 rounded-lg border border-slate-800 text-slate-300 shadow-xs flex flex-wrap items-center min-w-0 max-w-full">
+                        <span id="labelUsuarioLogado" class="header-meta-user text-amber-400 font-bold">Usuário</span>
+                        <span class="header-meta-group"><span class="text-slate-600">|</span><span id="versaoFrontHeader" class="text-slate-400">FRONT: vX.X.X</span></span>
+                        <span class="header-meta-group"><span class="text-slate-600">•</span><span id="versaoBackHeader" class="text-slate-400">BACK: Carregando...</span></span>
                     </div>
                 </div>
             </div>
@@ -543,7 +746,7 @@
                     <!-- BLOCO 7: Reforma Tributária (CBS) -->
                     <div class="imendes-card p-5 border border-indigo-500/30">
                         <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4 border-b border-slate-800 pb-1 flex items-center gap-2">
-                            <span>🏛️</span> 7. Reforma Tributária (CBS)
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5"></path><path d="m3 16 9 5 9-5"></path></svg> 7. Reforma Tributária (CBS)
                         </h3>
                         <div class="space-y-3" id="blocoCbs">
                             <div class="flex justify-between items-start">
@@ -551,13 +754,21 @@
                                     <p class="text-[10px] text-slate-400 uppercase">Cenário</p>
                                     <div class="flex items-center gap-1.5 mt-0.5">
                                         <p class="font-bold text-white text-sm" id="cbsIdCenario">-</p>
-                                        <button id="btnEditarCbs" onclick="iniciarEdicaoCbs()" class="text-amber-400 hover:text-amber-300 text-xs p-0.5 cursor-pointer" title="Editar Cenário">✏️</button>
-                                        <button id="btnExcluirCbs" onclick="excluirCondicaoCbs()" class="text-red-400 hover:text-red-300 text-xs p-0.5 cursor-pointer" title="Excluir Vínculo">🗑️</button>
+                                        <button id="btnEditarCbs" onclick="iniciarEdicaoCbs()" class="inline-flex items-center justify-center text-amber-400 hover:text-amber-300 p-1 cursor-pointer" aria-label="Editar cenário CBS" title="Editar Cenário">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 4 4"></path><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"></path></svg>
+                                        </button>
+                                        <button id="btnExcluirCbs" onclick="excluirCondicaoCbs()" class="inline-flex items-center justify-center text-red-400 hover:text-red-300 p-1 cursor-pointer" aria-label="Excluir vínculo CBS" title="Excluir Vínculo">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+                                        </button>
                                     </div>
                                     <div id="containerEditCbs" class="hidden mt-2 flex gap-1 items-end">
                                         <input type="number" id="inputEditCbs" placeholder="ID novo" class="flex-1 p-2 border rounded text-xs imendes-input">
-                                        <button onclick="salvarEdicaoCbs()" id="btnSalvarCbs" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-2 rounded text-xs font-bold cursor-pointer">✓</button>
-                                        <button onclick="cancelarEdicaoCbs()" id="btnCancelarCbs" class="bg-red-600 hover:bg-red-500 text-white px-2 py-2 rounded text-xs font-bold cursor-pointer">✕</button>
+                                        <button onclick="salvarEdicaoCbs()" id="btnSalvarCbs" aria-label="Salvar edição CBS" title="Salvar edição CBS" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded cursor-pointer">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg>
+                                        </button>
+                                        <button onclick="cancelarEdicaoCbs()" id="btnCancelarCbs" aria-label="Cancelar edição CBS" title="Cancelar edição CBS" class="bg-red-600 hover:bg-red-500 text-white p-2 rounded cursor-pointer">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12"></path><path d="m6 6 12 12"></path></svg>
+                                        </button>
                                         <div id="spinnerCbs" class="hidden animate-spin rounded-full h-6 w-6 border-4 border-amber-400 border-t-transparent"></div>
                                     </div>
                                 </div>
@@ -588,7 +799,7 @@
                     <!-- BLOCO 8: Reforma Tributária (IBS) -->
                     <div class="imendes-card p-5 border border-teal-500/30">
                         <h3 class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-4 border-b border-slate-800 pb-1 flex items-center gap-2">
-                            <span>🏛️</span> 8. Reforma Tributária (IBS)
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5"></path><path d="m3 16 9 5 9-5"></path></svg> 8. Reforma Tributária (IBS)
                         </h3>
                         <div class="space-y-3" id="blocoIbs">
                             <div class="flex justify-between items-start">
@@ -596,13 +807,21 @@
                                     <p class="text-[10px] text-slate-400 uppercase">Cenário</p>
                                     <div class="flex items-center gap-1.5 mt-0.5">
                                         <p class="font-bold text-white text-sm" id="ibsIdCenario">-</p>
-                                        <button id="btnEditarIbs" onclick="iniciarEdicaoIbs()" class="text-amber-400 hover:text-amber-300 text-xs p-0.5 cursor-pointer" title="Editar Cenário">✏️</button>
-                                        <button id="btnExcluirIbs" onclick="excluirCondicaoIbs()" class="text-red-400 hover:text-red-300 text-xs p-0.5 cursor-pointer" title="Excluir Vínculo">🗑️</button>
+                                        <button id="btnEditarIbs" onclick="iniciarEdicaoIbs()" class="inline-flex items-center justify-center text-amber-400 hover:text-amber-300 p-1 cursor-pointer" aria-label="Editar cenário IBS" title="Editar Cenário">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 4 4"></path><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"></path></svg>
+                                        </button>
+                                        <button id="btnExcluirIbs" onclick="excluirCondicaoIbs()" class="inline-flex items-center justify-center text-red-400 hover:text-red-300 p-1 cursor-pointer" aria-label="Excluir vínculo IBS" title="Excluir Vínculo">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+                                        </button>
                                     </div>
                                     <div id="containerEditIbs" class="hidden mt-2 flex gap-1 items-end">
                                         <input type="number" id="inputEditIbs" placeholder="ID novo" class="flex-1 p-2 border rounded text-xs imendes-input">
-                                        <button onclick="salvarEdicaoIbs()" id="btnSalvarIbs" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-2 rounded text-xs font-bold cursor-pointer">✓</button>
-                                        <button onclick="cancelarEdicaoIbs()" id="btnCancelarIbs" class="bg-red-600 hover:bg-red-500 text-white px-2 py-2 rounded text-xs font-bold cursor-pointer">✕</button>
+                                        <button onclick="salvarEdicaoIbs()" id="btnSalvarIbs" aria-label="Salvar edição IBS" title="Salvar edição IBS" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded cursor-pointer">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg>
+                                        </button>
+                                        <button onclick="cancelarEdicaoIbs()" id="btnCancelarIbs" aria-label="Cancelar edição IBS" title="Cancelar edição IBS" class="bg-red-600 hover:bg-red-500 text-white p-2 rounded cursor-pointer">
+                                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12"></path><path d="m6 6 12 12"></path></svg>
+                                        </button>
                                         <div id="spinnerIbs" class="hidden animate-spin rounded-full h-6 w-6 border-4 border-amber-400 border-t-transparent"></div>
                                     </div>
                                 </div>
@@ -1036,8 +1255,8 @@
 
                 <!-- ABA 1: ATUALIZAÇÃO DE IPI -->
                 <div id="ferramentaIpi" class="p-6 flex-1 overflow-auto flex flex-col gap-6 min-h-0">
-                    <div class="bg-indigo-950/30 border border-indigo-900/50 p-4 rounded-lg">
-                        <h4 class="text-indigo-400 font-bold text-sm mb-2">Instruções da Planilha (IPI):</h4>
+                    <div class="bg-amber-950/30 border border-amber-900/50 p-4 rounded-lg">
+                        <h4 class="text-amber-400 font-bold text-sm mb-2">Instruções da Planilha (IPI):</h4>
                         <ul class="text-xs text-slate-300 list-disc list-inside space-y-1 ml-2">
                             <li>Você pode subir arquivos Excel (<strong class="text-white">.xlsx, .xls</strong>) ou <strong class="text-white">.csv</strong>.</li>
                             <li><strong>Coluna A:</strong> ID da Família.</li>
@@ -1068,7 +1287,7 @@
                     </div>
 
                     <button id="btnProcessarLote" onclick="processarLoteIPI()" class="w-full imendes-btn py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                        <span>▶ Iniciar Processamento IPI</span>
+                    <span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"></path></svg>Iniciar Processamento IPI</span>
                     </button>
 
                     <div class="flex-1 flex flex-col min-h-[250px]">
@@ -1082,8 +1301,8 @@
 
                 <!-- ABA 2: ANÁLISE DE TRIBUTAÇÃO -->
                 <div id="ferramentaAnalise" class="p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
-                    <div class="bg-emerald-950/30 border border-emerald-900/50 p-4 rounded-lg">
-                        <h4 class="text-emerald-400 font-bold text-sm mb-2">Instruções da Planilha (Consulta Otimizada):</h4>
+                    <div class="bg-amber-950/30 border border-amber-900/50 p-4 rounded-lg">
+                        <h4 class="text-amber-400 font-bold text-sm mb-2">Instruções da Planilha (Consulta Otimizada):</h4>
                         <ul class="text-xs text-slate-300 list-disc list-inside space-y-1 ml-2">
                             <li>Suba um arquivo Excel (<strong class="text-white">.xlsx, .xls</strong>) ou <strong class="text-white">.csv</strong>.</li>
                             <li id="instrucaoTipoAnalise"><strong>Apenas na Coluna A:</strong> Insira o SKU do Produto (um por linha).</li>
@@ -1117,7 +1336,7 @@
                         </div>
                         <div>
                             <label id="labelArquivoAnalise" class="block text-xs font-bold text-slate-400 uppercase mb-1">4. Planilha SKUs</label>
-                            <input type="file" id="inputArquivoAnalise" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="w-full p-2 border border-slate-700 bg-slate-950 rounded-lg text-sm text-slate-300 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-900 hover:file:bg-emerald-500 cursor-pointer">
+                            <input type="file" id="inputArquivoAnalise" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="w-full p-2 border border-slate-700 bg-slate-950 rounded-lg text-sm text-slate-300 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-900 hover:file:bg-amber-500 cursor-pointer">
                         </div>
                         <div>
                             <label id="labelLoteAnalise" class="block text-xs font-bold text-slate-400 uppercase mb-1" title="SKUs por lote">5. Qtd/Lote</label>
@@ -1130,14 +1349,17 @@
                     </div>
 
                     <div class="flex gap-3">
-                        <button id="btnStartAnalise" onclick="processarAnaliseTributacao()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span>▶ Iniciar Consulta em Lotes</span>
+                        <button id="btnStartAnalise" onclick="processarAnaliseTributacao()" class="flex-1 imendes-btn py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
+                            <span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"></path></svg>Iniciar Consulta em Lotes</span>
                         </button>
                         <button id="btnStopAnalise" onclick="pararAnaliseTributacao()" class="hidden flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span>⏹ Parar e Baixar Parcial</span>
+                            <span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"></rect></svg>Parar e Baixar Parcial</span>
                         </button>
-                        <button id="btnDownloadAnalise" onclick="baixarExcelAnalise()" class="hidden flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span>⬇️ Baixar Planilha Final</span>
+                        <button id="btnDownloadAnalise" onclick="baixarExcelAnalise()" class="hidden flex-1 imendes-btn py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
+                            <span class="flex items-center justify-center gap-2">
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+                                Baixar Planilha Final
+                            </span>
                         </button>
                     </div>
 
@@ -1360,8 +1582,8 @@
 
                 <!-- ABA 4: ADEQUAÇÃO TRIBUTÁRIA -->
                 <div id="ferramentaClientes" class="p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
-                    <div class="bg-blue-950/30 border border-blue-900/50 p-4 rounded-lg">
-                        <h4 class="text-blue-400 font-bold text-sm mb-2">Adequação Tributária - CONSINCO TAX FIX:</h4>
+                    <div class="bg-amber-950/30 border border-amber-900/50 p-4 rounded-lg">
+                        <h4 class="text-amber-400 font-bold text-sm mb-2">Adequação Tributária - CONSINCO TAX FIX:</h4>
                         <ul class="text-xs text-slate-300 list-disc list-inside space-y-1 ml-2">
                             <li>Acesse a ferramenta integrada de adequação tributária da CONSINCO TAX FIX.</li>
                             <li>Gerencie, adicione ou atualize informações de clientes conforme necessário.</li>
@@ -1392,7 +1614,7 @@
                             </select>
                         </div>
                         <button id="btnConsultarRegimes" onclick="consultarRegimesDivisoes()" class="w-full imendes-btn py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span id="txtBtnConsultarRegimes">▶ Consultar Regimes e Divisões</span>
+                            <span id="txtBtnConsultarRegimes" class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Consultar Regimes e Divisões</span>
                             <div id="spinnerConsultarRegimes" class="hidden animate-spin rounded-full h-4 w-4 border-b-2 border-slate-950"></div>
                         </button>
                     </div>
@@ -1443,8 +1665,8 @@
                             </div>
                         </div>
 
-                        <button id="btnSalvarRegimes" onclick="salvarAlteracoesRegimesDivisoes()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span id="txtBtnSalvarRegimes">💾 Salvar Alterações</span>
+                        <button id="btnSalvarRegimes" onclick="salvarAlteracoesRegimesDivisoes()" class="w-full imendes-btn py-3 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
+                            <span id="txtBtnSalvarRegimes" class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>Salvar Alterações</span>
                             <div id="spinnerSalvarRegimes" class="hidden animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
                         </button>
 
@@ -1801,8 +2023,8 @@
 
                 <!-- CONSULTA DE AGENDAMENTOS -->
                 <div id="ferramentaAgendamentos" class="p-6 flex-1 overflow-auto flex flex-col gap-6 hidden min-h-0">
-                    <div class="bg-cyan-950/30 border border-cyan-900/50 p-4 rounded-lg">
-                        <h4 class="text-cyan-400 font-bold text-sm mb-2">Consulta de Agendamentos:</h4>
+                    <div class="bg-amber-950/30 border border-amber-900/50 p-4 rounded-lg">
+                        <h4 class="text-amber-400 font-bold text-sm mb-2">Consulta de Agendamentos:</h4>
                         <p class="text-xs text-slate-300">Consulte os agendamentos de atualização de dados fiscais por cliente. Os filtros de data de início da vigência e status são opcionais.</p>
                     </div>
 
@@ -1827,8 +2049,8 @@
                                 <option value="4">4 - Pendente</option>
                             </select>
                         </div>
-                        <button id="btnConsultarAgendamentos" onclick="consultarAgendamentos()" class="w-full imendes-btn py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span id="txtBtnConsultarAgendamentos">▶ Consultar Agendamentos</span>
+                        <button id="btnConsultarAgendamentos" onclick="consultarAgendamentos()" aria-label="Consultar agendamentos" title="Consultar agendamentos" class="w-full imendes-btn py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2 text-xs whitespace-nowrap">
+                            <span id="txtBtnConsultarAgendamentos" class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Consultar</span>
                             <div id="spinnerConsultarAgendamentos" class="hidden animate-spin rounded-full h-4 w-4 border-b-2 border-slate-950"></div>
                         </button>
                     </div>
@@ -1871,7 +2093,7 @@
                             <div class="flex flex-wrap gap-3">
                                 <button onclick="aplicarFiltrosLocaisAgendamentos()" class="imendes-btn px-4 py-2 rounded text-xs cursor-pointer">Aplicar filtros locais</button>
                                 <button onclick="limparFiltrosLocaisAgendamentos()" class="px-4 py-2 rounded text-xs border border-slate-700 hover:border-amber-400 cursor-pointer">Limpar filtros locais</button>
-                                <button id="btnExportarAgendamentos" onclick="baixarExcelAgendamentos()" disabled class="px-4 py-2 rounded text-xs bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">Baixar Excel — todas as páginas filtradas</button>
+                                <button id="btnExportarAgendamentos" onclick="baixarExcelAgendamentos()" disabled class="imendes-btn px-4 py-2 rounded text-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">Baixar Excel — todas as páginas filtradas</button>
                             </div>
                             <p class="text-xs text-slate-400">O Excel contém todas as linhas do filtro aplicado, independentemente da página exibida, com as mesmas colunas da tabela.</p>
                         </div>
@@ -1920,12 +2142,11 @@
                                     <th class="p-3 border-r border-b border-slate-800">E-mail</th>
                                     <th class="p-3 border-r border-b border-slate-800">Perfil</th>
                                     <th class="p-3 border-r border-b border-slate-800">Status</th>
-                                    <th class="p-3 border-r border-b border-slate-800">Token Session</th>
                                     <th class="p-3 border-b border-slate-800 text-center">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyUsuariosAdmin" class="divide-y divide-slate-800 text-slate-300">
-                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Carregando...</td></tr>
+                                <tr><td colspan="4" class="p-4 text-center text-slate-500">Carregando...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1957,10 +2178,6 @@
                                     <option value="ativo">Ativo</option>
                                     <option value="inativo">Inativo</option>
                                 </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Token Session</label>
-                                <input type="text" id="inputTokenSessaoUsuario" placeholder="Token de sessão TOTVS (opcional)" class="w-full p-2.5 border rounded-lg text-sm imendes-input">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
@@ -2038,7 +2255,7 @@
                 <div id="adminSessoes" class="p-6 flex flex-col gap-4 hidden">
                     <div class="flex items-center justify-between">
                         <h4 class="text-sm font-bold text-white">Usuários logados agora</h4>
-                        <button onclick="carregarSessoesAtivas()" class="bg-indigo-950/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-800 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">↻ Atualizar</button>
+                        <button onclick="carregarSessoesAtivas()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Atualizar</button>
                     </div>
                     <div class="overflow-x-auto border border-slate-800 rounded bg-slate-950">
                         <table class="w-full text-left border-collapse text-sm">
@@ -2061,9 +2278,13 @@
                     <div class="flex items-center justify-between">
                         <h4 class="text-sm font-bold text-white">Histórico de ações (últimas 24 horas)</h4>
                         <div class="flex gap-2">
-                            <button onclick="exportarLogsTxt()" class="bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">⬇ Exportar (.txt)</button>
-                            <button id="btnExportar30Dias" onclick="exportarLogs30DiasTxt()" class="bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">⬇ Exportar 30 dias (.txt)</button>
-                            <button onclick="carregarLogsAdmin()" class="bg-indigo-950/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-800 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">↻ Atualizar</button>
+                            <button onclick="exportarLogsTxt()" class="imendes-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                                <span class="flex items-center gap-1.5"><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Exportar (.txt)</span>
+                            </button>
+                            <button id="btnExportar30Dias" onclick="exportarLogs30DiasTxt()" class="imendes-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                                <span class="flex items-center gap-1.5"><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Exportar 30 dias (.txt)</span>
+                            </button>
+                            <button onclick="carregarLogsAdmin()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Atualizar</button>
                         </div>
                     </div>
                     <div class="overflow-x-auto border border-slate-800 rounded bg-slate-950">
@@ -2111,7 +2332,7 @@
             </div>
         </div>
 
-        <!-- MODAL MINHA CONTA (trocar a própria senha / token session) - Qualquer usuário logado -->
+        <!-- MODAL MINHA CONTA (trocar a própria senha) - Qualquer usuário logado -->
         <div id="modalMeuPerfil" class="hidden w-full max-w-md mx-auto">
             <div class="bg-slate-900 rounded-xl shadow-2xl w-full flex flex-col border border-slate-700 overflow-hidden text-slate-200">
                 <div class="bg-slate-950 p-4 border-b border-slate-800 flex items-center justify-between">
@@ -2121,7 +2342,7 @@
                     <button onclick="fecharModalMeuPerfil()" class="text-slate-400 hover:text-amber-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 hover:border-amber-400 cursor-pointer transition-colors">← Voltar</button>
                 </div>
                 <div class="p-6 flex flex-col gap-4">
-                    <p class="text-xs text-slate-400">Confirme sua senha atual para alterar a senha e/ou o token session. Deixe os demais campos em branco para não alterá-los.</p>
+                    <p class="text-xs text-slate-400">Confirme sua senha atual para alterar sua senha. Deixe a nova senha em branco para não alterá-la.</p>
                     <div id="msgErroMeuPerfil" class="hidden bg-red-950/50 border border-red-800 text-red-300 text-xs rounded p-2.5"></div>
                     <div>
                         <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Senha Atual</label>
@@ -2134,10 +2355,6 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Confirmar Nova Senha</label>
                         <input type="password" id="inputConfirmarSenhaMeuPerfil" placeholder="Repita a nova senha" class="w-full p-2.5 border rounded-lg text-sm imendes-input">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Token Session</label>
-                        <input type="text" id="inputTokenSessaoMeuPerfil" placeholder="Deixe em branco para não alterar" class="w-full p-2.5 border rounded-lg text-sm imendes-input">
                     </div>
                     <div class="grid grid-cols-2 gap-4 mt-2">
                         <button onclick="fecharModalMeuPerfil()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-lg cursor-pointer font-bold text-sm">Cancelar</button>
@@ -2157,8 +2374,8 @@
                     <button onclick="fecharConversorPdf()" class="text-slate-400 hover:text-amber-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 hover:border-amber-400 cursor-pointer transition-colors">← Voltar ao Início</button>
                 </div>
                 <div class="p-6 flex flex-col gap-6">
-                    <div class="bg-cyan-950/30 border border-cyan-900/50 p-4 rounded-lg">
-                        <h4 class="text-cyan-400 font-bold text-sm mb-2">Como funciona:</h4>
+                    <div class="bg-amber-950/30 border border-amber-900/50 p-4 rounded-lg">
+                        <h4 class="text-amber-400 font-bold text-sm mb-2">Como funciona:</h4>
                         <ul class="text-xs text-slate-300 list-disc list-inside space-y-1 ml-2">
                             <li>Anexe o relatório em <strong class="text-white">PDF</strong> exportado do sistema do cliente.</li>
                             <li>O sistema identifica automaticamente <strong class="text-white">Erros</strong>, <strong class="text-white">Notas Fiscais</strong> e <strong class="text-white">Produtos</strong> e vincula tudo em uma única planilha.</li>
@@ -2170,17 +2387,17 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                         <div>
                             <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Anexe o PDF</label>
-                            <input type="file" id="inputArquivoPdfExcel" accept=".pdf,application/pdf" class="w-full p-2 border border-slate-700 bg-slate-950 rounded-lg text-sm text-slate-300 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-cyan-400 file:text-slate-900 hover:file:bg-cyan-500 cursor-pointer">
+                            <input type="file" id="inputArquivoPdfExcel" accept=".pdf,application/pdf" class="w-full p-2 border border-slate-700 bg-slate-950 rounded-lg text-sm text-slate-300 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-900 hover:file:bg-amber-500 cursor-pointer">
                         </div>
-                        <button id="btnConverterPdfExcel" onclick="converterPdfParaExcel()" class="w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-60 text-white py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span>▶ Converter para Excel</span>
+                        <button id="btnConverterPdfExcel" onclick="converterPdfParaExcel()" class="w-full imendes-btn disabled:opacity-60 py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
+                            <span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path><path d="M5 5v14h14"></path></svg>Converter para Excel</span>
                         </button>
                     </div>
 
                     <div id="blocoFallbackOcr" class="hidden bg-amber-950/30 border border-amber-800/50 p-4 rounded-lg flex flex-col gap-3">
                         <p class="text-xs text-amber-300">Este PDF não tem camada de texto (provavelmente foi gerado com o texto convertido em curvas/vetores). É possível tentar reconhecer o conteúdo via <strong>OCR</strong>, mas o processo é bem mais lento (pode levar vários minutos) e <strong>menos preciso</strong> — revise os códigos e valores antes de usar a planilha.</p>
-                        <button id="btnTentarOcr" onclick="converterPdfViaOcr()" class="w-full bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-white py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
-                            <span>🔎 Tentar via OCR (mais lento, revisar resultado)</span>
+                        <button id="btnTentarOcr" onclick="converterPdfViaOcr()" class="w-full imendes-btn disabled:opacity-60 py-2.5 rounded-lg transition-all shadow-md cursor-pointer font-bold flex items-center justify-center gap-2">
+                            <span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Tentar via OCR (mais lento, revisar resultado)</span>
                         </button>
                     </div>
 
@@ -2206,10 +2423,10 @@
         </dialog>
 
         <script>
-            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxLQZ8wrjV0D5hfh71U0QjV1fw4p0Acs08hZKhuGz4AdCbD_ufnoB-gR7KJ_d_RQLzv3g/exec";
+            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwoknBur7xaRamQ00FO_utaC5lhrUaB3Bk8Mu8GFfrz3EE6M10pUkporuH_TszoXxIwJg/exec";
             
             // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-            const VERSAO_FRONT = "v5.54.24";
+            const VERSAO_FRONT = "v5.54.28";
             // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
             const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
             const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -2221,8 +2438,12 @@
             function avisarAuditoria(mensagem) {
                 console.error('[AUDITORIA]', mensagem);
                 const aviso = document.getElementById('avisoAuditoria');
-                aviso.textContent = mensagem;
+                document.getElementById('avisoAuditoriaTexto').textContent = mensagem;
                 aviso.classList.remove('hidden');
+            }
+
+            function fecharAvisoAuditoria() {
+                document.getElementById('avisoAuditoria').classList.add('hidden');
             }
 
             function auditoriaChave(email = localStorage.getItem('imendes_usuario')) {
@@ -2854,12 +3075,14 @@
                 if (sidebarColapsada) {
                     nav.classList.remove('lg:w-64');
                     nav.classList.add('lg:w-10');
+                    nav.classList.add('sidebar-collapsed');
                     conteudo.classList.add('hidden');
                     btn.innerText = '»';
                     btn.title = 'Expandir menu';
                 } else {
                     nav.classList.remove('lg:w-10');
                     nav.classList.add('lg:w-64');
+                    nav.classList.remove('sidebar-collapsed');
                     conteudo.classList.remove('hidden');
                     btn.innerText = '«';
                     btn.title = 'Minimizar menu';
@@ -5280,33 +5503,34 @@
                         <meta charset="utf-8">
                         <meta name="viewport" content="width=device-width, initial-scale=1">
                         <title>Análise de Replicação — Visualização Ampliada</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
                         <style>
                             * { box-sizing: border-box; }
                             html, body { width: 100%; height: 100%; margin: 0; }
-                            body { display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #0f172a; color: #cbd5e1; font: 12px system-ui, sans-serif; }
+                            body { display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #13162c; color: #cbd5e1; font: 12px Inter, Poppins, system-ui, sans-serif; }
                             header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-                            h1 { margin: 0; font-size: 12px; color: #f8fafc; white-space: nowrap; }
+                            h1 { margin: 0; font: 700 12px Poppins, Inter, system-ui, sans-serif; color: #f8fafc; white-space: nowrap; }
                             .identificacoes, .filtros { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-                            .identificacao, .filtro { padding: 3px 6px; border: 1px solid #334155; border-radius: 4px; background: #020617; font-size: 10px; font-weight: 700; }
+                            .identificacao, .filtro { padding: 3px 6px; border: 1px solid #353c58; border-radius: 4px; background: #1b2038; font-size: 10px; font-weight: 700; }
                             .filtro { display: flex; align-items: center; gap: 5px; }
-                            .filtro label { color: #94a3b8; font-size: 9px; text-transform: uppercase; }
-                            .filtro select { color: #fbbf24; border: 0; outline: 0; background: #020617; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+                            .filtro label { color: #a4acc0; font-size: 9px; text-transform: uppercase; }
+                            .filtro select { color: #eabd32; border: 0; outline: 0; background: #1b2038; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
                             .filtro input[type="checkbox"] { width: 12px; height: 12px; margin: 0; accent-color: #ef4444; cursor: pointer; }
                             .origem { color: #7dd3fc; border-color: #0369a1; }
-                            .destino { color: #fcd34d; border-color: #b45309; }
+                            .destino { color: #eabd32; border-color: #806820; }
                             .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
                             .stats > div { display: flex; align-items: baseline; gap: 3px; padding: 0; border: 0; border-radius: 0; background: transparent; }
-                            .stats p { margin: 0; color: #94a3b8; font-size: 9px; }
+                            .stats p { margin: 0; color: #a4acc0; font-size: 9px; }
                             .stats p + p { margin: 0; color: #f8fafc; font-size: 10px; font-weight: 700; }
-                            .tabela { flex: 1; min-height: 0; overflow: auto; border: 1px solid #334155; border-radius: 6px; background: #020617; }
+                            .tabela { flex: 1; min-height: 0; overflow: auto; border: 1px solid #353c58; border-radius: 6px; background: #13162c; }
                             table { width: max-content; min-width: 100%; border-collapse: collapse; white-space: nowrap; font: 11px ui-monospace, monospace; }
-                            th, td { padding: 5px 7px; border: 1px solid #1e293b; }
-                            thead { position: sticky; top: 0; z-index: 3; background: #0f172a; color: #cbd5e1; }
+                            th, td { padding: 5px 7px; border: 1px solid #353c58; }
+                            thead { position: sticky; top: 0; z-index: 3; background: #1b2038; color: #cbd5e1; }
                             th { font-size: 11px; font-weight: 700; }
-                            tbody tr:nth-child(even) { background: #0b1220; }
-                            thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+                            tbody tr:nth-child(even) { background: #1b2038; }
+                            thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 2; background: #1b2038; }
                             [class~="text-sky-300"] { color: #7dd3fc; }
-                            [class~="text-amber-300"] { color: #fcd34d; }
+                            [class~="text-amber-300"] { color: #eabd32; }
                             [class~="text-sky-100"] { color: #e0f2fe; }
                             [class~="text-amber-100"] { color: #fef3c7; }
                             [class~="text-red-500"] { color: #ef4444 !important; }
@@ -5316,7 +5540,7 @@
                             .diferente { color: #fda4af; }
                             .so-origem { color: #7dd3fc; }
                             .so-destino, .ambigua { color: #fdba74; }
-                            footer { color: #94a3b8; font-size: 10px; }
+                            footer { color: #a4acc0; font-size: 10px; }
                             @media print { body { height: auto; background: white; color: black; } .tabela { overflow: visible; } }
                         </style>
                     </head>
@@ -6653,7 +6877,7 @@
                     statusTexto.className = 'text-sm text-red-400';
                 } finally {
                     btn.disabled = false;
-                    textoBtn.innerText = '▶ Consultar Agendamentos';
+                    textoBtn.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Consultar';
                     spinner.classList.add('hidden');
                 }
             }
@@ -6732,7 +6956,7 @@
                     log.innerHTML += `<span class="text-red-400">Falha na consulta: ${escapeHtml(e.message)}</span>\n`;
                 } finally {
                     btn.disabled = false;
-                    txt.innerText = '▶ Consultar Regimes e Divisões';
+                    txt.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Consultar Regimes e Divisões';
                     spinner.classList.add('hidden');
                     log.scrollTop = log.scrollHeight;
                 }
@@ -6760,7 +6984,7 @@
                             <div class="flex flex-col gap-1 min-w-[180px]">
                                 <div class="flex gap-1">
                                     <input type="text" id="obsRegime_${idx}" value="${escapeHtml(r.observacao)}" placeholder="Observação..." class="flex-1 p-1.5 rounded imendes-input text-[11px]">
-                                    <button onclick="salvarObservacaoLinha('regime', ${idx})" id="btnObsRegime_${idx}" title="Salvar observação" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 rounded text-[11px] font-bold cursor-pointer">💾</button>
+                                    <button onclick="salvarObservacaoLinha('regime', ${idx})" id="btnObsRegime_${idx}" title="Salvar observação" aria-label="Salvar observação do regime" class="imendes-btn px-2 rounded text-[11px] font-bold cursor-pointer"><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg></button>
                                 </div>
                                 <span id="obsLogRegime_${idx}" class="text-[9px] text-slate-500 truncate block" title="${escapeHtml(r.observacaoLog)}">${escapeHtml(r.observacaoLog)}</span>
                             </div>
@@ -6789,7 +7013,7 @@
                             <div class="flex flex-col gap-1 min-w-[180px]">
                                 <div class="flex gap-1">
                                     <input type="text" id="obsDivisao_${idx}" value="${escapeHtml(d.observacao)}" placeholder="Observação..." class="flex-1 p-1.5 rounded imendes-input text-[11px]">
-                                    <button onclick="salvarObservacaoLinha('divisao', ${idx})" id="btnObsDivisao_${idx}" title="Salvar observação" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 rounded text-[11px] font-bold cursor-pointer">💾</button>
+                                    <button onclick="salvarObservacaoLinha('divisao', ${idx})" id="btnObsDivisao_${idx}" title="Salvar observação" aria-label="Salvar observação da divisão" class="imendes-btn px-2 rounded text-[11px] font-bold cursor-pointer"><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg></button>
                                 </div>
                                 <span id="obsLogDivisao_${idx}" class="text-[9px] text-slate-500 truncate block" title="${escapeHtml(d.observacaoLog)}">${escapeHtml(d.observacaoLog)}</span>
                             </div>
@@ -6882,7 +7106,7 @@
                     alert('Falha de conexão ao salvar: ' + e.message);
                 } finally {
                     btn.disabled = false;
-                    txt.innerText = '💾 Salvar Alterações';
+                    txt.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>Salvar Alterações';
                     spinner.classList.add('hidden');
                     log.scrollTop = log.scrollHeight;
                 }
@@ -6949,16 +7173,16 @@
             // ---- USUÁRIOS ----
             async function carregarUsuariosAdmin() {
                 const tbody = document.getElementById('tbodyUsuariosAdmin');
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">Carregando...</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Carregando...</td></tr>`;
                 try {
                     const data = await chamarBackendAdmin('listar_usuarios');
                     if (data.erro) {
-                        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-400">${escapeHtml(data.erro)}</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-400">${escapeHtml(data.erro)}</td></tr>`;
                         return;
                     }
                     usuariosAdminCache = data.usuarios || [];
                     if (usuariosAdminCache.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">Nenhum usuário cadastrado.</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Nenhum usuário cadastrado.</td></tr>`;
                         return;
                     }
                     tbody.innerHTML = usuariosAdminCache.map(u => `
@@ -6966,15 +7190,14 @@
                             <td class="p-3 border-r border-slate-800">${escapeHtml(u.email)}</td>
                             <td class="p-3 border-r border-slate-800">${escapeHtml(u.perfil)}</td>
                             <td class="p-3 border-r border-slate-800">${escapeHtml(u.status)}</td>
-                            <td class="p-3 border-r border-slate-800 font-mono text-xs max-w-[220px] truncate" title="${escapeHtml(u.tokenSessao)}">${escapeHtml(u.tokenSessao) || '—'}</td>
                             <td class="p-3 text-center flex gap-2 justify-center">
-                                <button onclick="abrirFormUsuario('${escapeHtml(u.email)}')" class="bg-indigo-950/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-800 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Editar</button>
+                                <button onclick="abrirFormUsuario('${escapeHtml(u.email)}')" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Editar</button>
                                 <button onclick="excluirUsuarioAdmin('${escapeHtml(u.email)}')" class="bg-red-950/60 hover:bg-red-900 text-red-300 border border-red-800 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Excluir</button>
                             </td>
                         </tr>
                     `).join('');
                 } catch (e) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-400">Erro ao carregar usuários: ${escapeHtml(e.message)}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-400">Erro ao carregar usuários: ${escapeHtml(e.message)}</td></tr>`;
                 }
             }
 
@@ -6986,7 +7209,6 @@
                 document.getElementById('inputSenhaUsuario').value = '';
                 document.getElementById('inputPerfilUsuario').value = usuario ? usuario.perfil : 'user';
                 document.getElementById('inputStatusUsuario').value = usuario ? usuario.status : 'ativo';
-                document.getElementById('inputTokenSessaoUsuario').value = usuario ? usuario.tokenSessao : '';
                 document.getElementById('formUsuarioAdmin').classList.remove('hidden');
             }
 
@@ -7000,13 +7222,11 @@
                 const senha = document.getElementById('inputSenhaUsuario').value;
                 const perfil = document.getElementById('inputPerfilUsuario').value;
                 const status = document.getElementById('inputStatusUsuario').value;
-                const tokenSessao = document.getElementById('inputTokenSessaoUsuario').value.trim();
-
                 if (!email) { alert('Informe o e-mail do usuário.'); return; }
                 if (!emailOriginal && !senha) { alert('Informe uma senha para o novo usuário.'); return; }
 
                 try {
-                    const data = await chamarBackendAdmin('salvar_usuario', { emailOriginal, email, senha, perfil, status, tokenSessao });
+                    const data = await chamarBackendAdmin('salvar_usuario', { emailOriginal, email, senha, perfil, status });
                     if (data.erro) { alert('Erro: ' + data.erro); return; }
                     fecharFormUsuario();
                     carregarUsuariosAdmin();
@@ -7046,9 +7266,9 @@
                             <td class="p-3 border-r border-slate-800">${escapeHtml(c.id)}</td>
                             <td class="p-3 border-r border-slate-800">${escapeHtml(c.nome)}</td>
                             <td class="p-3 border-r border-slate-800">${escapeHtml(c.urlBase)}</td>
-                            <td class="p-3 border-r border-slate-800 text-center">${c.modoVpn ? '✅' : '—'}</td>
+                            <td class="p-3 border-r border-slate-800 text-center">${c.modoVpn ? '<svg role="img" aria-label="VPN local habilitada" class="inline-block h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg>' : '—'}</td>
                             <td class="p-3 text-center flex gap-2 justify-center">
-                                <button onclick="abrirFormCliente('${escapeHtml(c.id)}')" class="bg-indigo-950/60 hover:bg-indigo-900 text-indigo-300 border border-indigo-800 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Editar</button>
+                                <button onclick="abrirFormCliente('${escapeHtml(c.id)}')" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Editar</button>
                                 <button onclick="excluirClienteAdmin('${escapeHtml(c.id)}')" class="bg-red-950/60 hover:bg-red-900 text-red-300 border border-red-800 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Excluir</button>
                             </td>
                         </tr>
@@ -7295,7 +7515,7 @@
                     alert('Erro de conexão ao exportar logs: ' + e.message);
                 } finally {
                     btn.disabled = false;
-                    btn.innerText = '⬇ Exportar 30 dias (.txt)';
+                    btn.innerHTML = '<span class="flex items-center gap-1.5"><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>Exportar 30 dias (.txt)</span>';
                 }
             }
 
@@ -7320,13 +7540,12 @@
             }
 
             // ==========================================
-            // MINHA CONTA - qualquer usuário logado pode trocar a própria senha/token session
+            // MINHA CONTA - qualquer usuário logado pode trocar a própria senha
             // ==========================================
             function abrirModalMeuPerfil() {
                 document.getElementById('inputSenhaAtualMeuPerfil').value = '';
                 document.getElementById('inputNovaSenhaMeuPerfil').value = '';
                 document.getElementById('inputConfirmarSenhaMeuPerfil').value = '';
-                document.getElementById('inputTokenSessaoMeuPerfil').value = '';
                 document.getElementById('msgErroMeuPerfil').classList.add('hidden');
                 mostrarView('minhaconta');
             }
@@ -7743,7 +7962,6 @@
                 const senhaAtual = document.getElementById('inputSenhaAtualMeuPerfil').value;
                 const novaSenha = document.getElementById('inputNovaSenhaMeuPerfil').value;
                 const confirmarSenha = document.getElementById('inputConfirmarSenhaMeuPerfil').value;
-                const tokenSessao = document.getElementById('inputTokenSessaoMeuPerfil').value.trim();
                 const divErro = document.getElementById('msgErroMeuPerfil');
                 divErro.classList.add('hidden');
 
@@ -7759,7 +7977,7 @@
                 }
 
                 try {
-                    const url = `${WEB_APP_URL}?action=atualizar_meu_perfil&email=${encodeURIComponent(email)}&senhaAtual=${encodeURIComponent(senhaAtual)}&novaSenha=${encodeURIComponent(novaSenha)}&tokenSessao=${encodeURIComponent(tokenSessao)}`;
+                    const url = `${WEB_APP_URL}?action=atualizar_meu_perfil&email=${encodeURIComponent(email)}&senhaAtual=${encodeURIComponent(senhaAtual)}&novaSenha=${encodeURIComponent(novaSenha)}`;
                     const response = await fetch(url);
                     const data = await response.json();
                     if (tratarSessaoExpirada(data, 'atualizar_meu_perfil')) return;
@@ -7884,7 +8102,7 @@
                         logArea.innerHTML = `<span class="text-red-400">Erro: ${ex.message}</span>`;
                     } finally {
                         btnProcessar.disabled = false;
-                        btnProcessar.innerHTML = `<span>▶ Iniciar Processamento IPI</span>`;
+                        btnProcessar.innerHTML = `<span class="flex items-center justify-center gap-2"><svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 12 7-12 7z"></path></svg>Iniciar Processamento IPI</span>`;
                     }
                 };
                 reader.readAsArrayBuffer(file);
@@ -9390,7 +9608,7 @@
                     alert(`❌ Erro ao excluir vínculo CBS.\n\nDetalhes: ${error.message}`);
                 } finally {
                     btn.disabled = false;
-                    btn.innerText = "🗑️";
+                    btn.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
                 }
             }
 
@@ -9625,7 +9843,7 @@
                     alert(`❌ Erro ao excluir vínculo IBS.\n\nDetalhes: ${error.message}`);
                 } finally {
                     btn.disabled = false;
-                    btn.innerText = "🗑️";
+                    btn.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
                 }
             }
 
