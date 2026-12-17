@@ -1095,6 +1095,13 @@
                                     <option value="">Selecione o Cliente...</option>
                                 </select>
                             </div>
+                            <div class="cgo-campo">
+                                <div class="cgo-rotulo"><label for="cenarioCgoVersaoPayload">Versão do payload <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
+                                <select id="cenarioCgoVersaoPayload" required onchange="atualizarCamposVersaoCenarioCgo(); invalidarRevisaoCenarioCgo()" class="imendes-input border rounded p-2 w-full">
+                                    <option value="25" selected>Atual - 25</option>
+                                    <option value="26">Nova - 26</option>
+                                </select>
+                            </div>
                             <section class="border border-slate-700 rounded-lg p-4 flex flex-col gap-3">
                                 <h5 class="font-bold text-amber-300">Dados do cenário</h5>
                                 <div class="cgo-campo">
@@ -1202,6 +1209,22 @@
                                     <div class="cgo-campo">
                                         <div class="cgo-rotulo"><label for="cenarioCgoPerDiferimento">perDiferimento</label></div>
                                         <input id="cenarioCgoPerDiferimento" type="number" min="0" step="any" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                    </div>
+                                </div>
+                                <div id="camposExtrasCenarioCgoV26" class="grid grid-cols-1 md:grid-cols-2 gap-3 hidden">
+                                    <div class="cgo-campo">
+                                        <div class="cgo-rotulo"><label for="cenarioCgoIndGenerico">indCenarioGenerico</label></div>
+                                        <select id="cenarioCgoIndGenerico" class="imendes-input border rounded p-2 w-full" onchange="invalidarRevisaoCenarioCgo()">
+                                            <option value="N" selected>N</option>
+                                            <option value="S">S</option>
+                                        </select>
+                                    </div>
+                                    <div class="cgo-campo">
+                                        <div class="cgo-rotulo"><label for="cenarioCgoIndUtilizaPdv">indUtilizaPDV</label></div>
+                                        <select id="cenarioCgoIndUtilizaPdv" class="imendes-input border rounded p-2 w-full" onchange="invalidarRevisaoCenarioCgo()">
+                                            <option value="N" selected>N</option>
+                                            <option value="S">S</option>
+                                        </select>
                                     </div>
                                 </div>
                             </section>
@@ -2476,10 +2499,10 @@
         </dialog>
 
         <script>
-            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwoknBur7xaRamQ00FO_utaC5lhrUaB3Bk8Mu8GFfrz3EE6M10pUkporuH_TszoXxIwJg/exec";
+            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwH9DfNmrvdxyztzoTfHmWNpYkVAIEjmpaWG6o1__o4Xc7zAOyOmPGZ7klAllhADCJ4/exec";
             
             // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-            const VERSAO_FRONT = "v5.54.30";
+            const VERSAO_FRONT = "v5.54.31";
             // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
             const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
             const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4668,6 +4691,11 @@
                     : 'Os dados foram alterados. Revise novamente antes de cadastrar.';
             }
 
+            function atualizarCamposVersaoCenarioCgo() {
+                const versao = document.getElementById('cenarioCgoVersaoPayload').value;
+                document.getElementById('camposExtrasCenarioCgoV26').classList.toggle('hidden', versao !== '26');
+            }
+
             function coletarPayloadCenarioCgo() {
                 const valor = id => document.getElementById(id).value;
                 const texto = id => valor(id).trim();
@@ -4720,6 +4748,10 @@
                 if (dataFinal && dataFinal < dataInicial) {
                     throw falha('A validade final não pode anteceder a validade inicial.', ['cenarioCgoDataFinal']);
                 }
+                const versao = valor('cenarioCgoVersaoPayload') || '25';
+                if (versao !== '25' && versao !== '26') {
+                    throw falha('Selecione uma versão de payload válida.', ['cenarioCgoVersaoPayload']);
+                }
 
                 const cgos = valor('cenarioCgoValores').split(/\r?\n/).map(cgo => cgo.trim()).filter(Boolean);
                 if (!cgos.length) throw falha('Informe pelo menos um CGO, um por linha.', ['cenarioCgoValores']);
@@ -4734,34 +4766,61 @@
                 };
                 const numeroOpcional = id => texto(id) === '' ? null : numero(id);
                 const textoOpcional = id => texto(id) || null;
-                return {
+                const payloadBase = {
                     descCenario: texto('cenarioCgoDesc'),
                     orientacao: texto('cenarioCgoOrientacao'),
-                    dtaInicialValidade: dataInicial,
-                    dtaFinalValidade: dataFinal || null,
                     cenarioCondicaoItem: cgos.map(cgo => ({
                         idCondicao: 5,
                         identificador: 'CGO',
                         valor: cgo,
                         indTipoEntidade: 'N'
-                    })),
-                    cenarioImposto: {
-                        idImposto,
-                        aliquota: numero('cenarioCgoAliquota'),
-                        perAliquotaReducao: numero('cenarioCgoPerAliquotaReducao'),
-                        aliquotaMunicipio: numero('cenarioCgoAliquotaMunicipio'),
-                        idFormula: numero('cenarioCgoIdFormula'),
-                        codigoTribCst: texto('cenarioCgoCodigoCst'),
-                        codigoTribCclassTrib: texto('cenarioCgoCodigoCclass'),
-                        codigoTribCCredPres: textoOpcional('cenarioCgoCodigoCredPres'),
-                        perAliqCCredPres: numero('cenarioCgoPerAliqCredPres'),
-                        perAliqRedCCredPres: numero('cenarioCgoPerAliqRedCredPres'),
-                        indRegular: textoOpcional('cenarioCgoIndRegular'),
-                        indDiferido: textoOpcional('cenarioCgoIndDiferido'),
-                        indMonofasico: textoOpcional('cenarioCgoIndMonofasico'),
-                        perDiferimento: numeroOpcional('cenarioCgoPerDiferimento')
-                    }
+                    }))
                 };
+                const imposto = {
+                    idImposto,
+                    aliquota: numero('cenarioCgoAliquota'),
+                    perAliquotaReducao: numero('cenarioCgoPerAliquotaReducao'),
+                    aliquotaMunicipio: numero('cenarioCgoAliquotaMunicipio'),
+                    idFormula: numero('cenarioCgoIdFormula'),
+                    codigoTribCst: texto('cenarioCgoCodigoCst'),
+                    codigoTribCclassTrib: texto('cenarioCgoCodigoCclass'),
+                    codigoTribCCredPres: textoOpcional('cenarioCgoCodigoCredPres'),
+                    perAliqCCredPres: numero('cenarioCgoPerAliqCredPres'),
+                    perAliqRedCCredPres: numero('cenarioCgoPerAliqRedCredPres'),
+                    indRegular: textoOpcional('cenarioCgoIndRegular'),
+                    indDiferido: textoOpcional('cenarioCgoIndDiferido'),
+                    indMonofasico: textoOpcional('cenarioCgoIndMonofasico'),
+                    perDiferimento: numeroOpcional('cenarioCgoPerDiferimento')
+                };
+                if (versao === '26') {
+                    const dataHora = data => data ? data + 'T00:00:00.000Z' : null;
+                    return Object.assign({}, payloadBase, {
+                        dtaInicialValidade: dataHora(dataInicial),
+                        dtaFinalValidade: dataHora(dataFinal),
+                        status: 'A',
+                        idImposto: Number(imposto.idImposto),
+                        aliquota: imposto.aliquota,
+                        perAliquotaReducao: imposto.perAliquotaReducao,
+                        aliquotaMunicipio: imposto.aliquotaMunicipio,
+                        idFormula: imposto.idFormula,
+                        codigoTribCst: imposto.codigoTribCst,
+                        codigoTribCclassTrib: imposto.codigoTribCclassTrib,
+                        codigoTribCCredPres: imposto.codigoTribCCredPres,
+                        perAliqCCredPres: imposto.perAliqCCredPres,
+                        perAliqRedCCredPres: imposto.perAliqRedCCredPres,
+                        indRegular: imposto.indRegular,
+                        indDiferido: imposto.indDiferido,
+                        indMonofasico: imposto.indMonofasico,
+                        perDiferimento: imposto.perDiferimento,
+                        indCenarioGenerico: valor('cenarioCgoIndGenerico') || 'N',
+                        indUtilizaPDV: valor('cenarioCgoIndUtilizaPdv') || 'N'
+                    });
+                }
+                return Object.assign({}, payloadBase, {
+                    dtaInicialValidade: dataInicial,
+                    dtaFinalValidade: dataFinal || null,
+                    cenarioImposto: imposto
+                });
             }
 
             function marcarCamposInvalidosCenarioCgo(ids) {
@@ -4836,7 +4895,9 @@
                 const authToken = localStorage.getItem('imendes_token') || '';
                 const detalhesAuditoria = {
                     qtdCgos: payload.cenarioCondicaoItem.length,
-                    codigoTribCclassTrib: payload.cenarioImposto.codigoTribCclassTrib,
+                    codigoTribCclassTrib: payload.cenarioImposto
+                        ? payload.cenarioImposto.codigoTribCclassTrib
+                        : payload.codigoTribCclassTrib,
                     modoExecucao: 'nuvem'
                 };
                 if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, 'navegador', 'inicio') === false) return;
