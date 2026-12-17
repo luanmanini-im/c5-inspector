@@ -1187,12 +1187,12 @@
                                         <input id="cenarioCgoCodigoCredPres" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
                                     </div>
                                     <div class="cgo-campo">
-                                        <div class="cgo-rotulo"><label for="cenarioCgoPerAliqCredPres">perAliqCCredPres <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
-                                        <input id="cenarioCgoPerAliqCredPres" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                        <div class="cgo-rotulo"><label for="cenarioCgoPerAliqCredPres">perAliqCCredPres</label></div>
+                                        <input id="cenarioCgoPerAliqCredPres" type="number" min="0" step="any" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
                                     </div>
                                     <div class="cgo-campo">
-                                        <div class="cgo-rotulo"><label for="cenarioCgoPerAliqRedCredPres">perAliqRedCCredPres <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
-                                        <input id="cenarioCgoPerAliqRedCredPres" type="number" min="0" step="any" required class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
+                                        <div class="cgo-rotulo"><label for="cenarioCgoPerAliqRedCredPres">perAliqRedCCredPres</label></div>
+                                        <input id="cenarioCgoPerAliqRedCredPres" type="number" min="0" step="any" class="imendes-input border rounded p-2 w-full" oninput="invalidarRevisaoCenarioCgo()">
                                     </div>
                                     <div class="cgo-campo">
                                         <div class="cgo-rotulo"><label for="cenarioCgoIndRegular">indRegular</label></div>
@@ -2499,10 +2499,10 @@
         </dialog>
 
         <script>
-            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwH9DfNmrvdxyztzoTfHmWNpYkVAIEjmpaWG6o1__o4Xc7zAOyOmPGZ7klAllhADCJ4/exec";
+            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxnyjJVYTCD7VLMHvn08kOhM8rQjT6n7SctFOzTZ9mUyqXXugDMmveBS8_yx8G4_UnKVg/exec";
             
             // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-            const VERSAO_FRONT = "v5.54.31";
+            const VERSAO_FRONT = "v5.54.32";
             // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
             const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
             const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -4730,9 +4730,7 @@
                     ['cenarioCgoAliquotaMunicipio', 'aliquotaMunicipio'],
                     ['cenarioCgoIdFormula', 'idFormula'],
                     ['cenarioCgoCodigoCst', 'codigoTribCst'],
-                    ['cenarioCgoCodigoCclass', 'codigoTribCclassTrib'],
-                    ['cenarioCgoPerAliqCredPres', 'perAliqCCredPres'],
-                    ['cenarioCgoPerAliqRedCredPres', 'perAliqRedCCredPres']
+                    ['cenarioCgoCodigoCclass', 'codigoTribCclassTrib']
                 ];
                 const faltantes = obrigatorios.filter(([id]) => !texto(id));
                 if (faltantes.length) {
@@ -4785,8 +4783,8 @@
                     codigoTribCst: texto('cenarioCgoCodigoCst'),
                     codigoTribCclassTrib: texto('cenarioCgoCodigoCclass'),
                     codigoTribCCredPres: textoOpcional('cenarioCgoCodigoCredPres'),
-                    perAliqCCredPres: numero('cenarioCgoPerAliqCredPres'),
-                    perAliqRedCCredPres: numero('cenarioCgoPerAliqRedCredPres'),
+                    perAliqCCredPres: numeroOpcional('cenarioCgoPerAliqCredPres'),
+                    perAliqRedCCredPres: numeroOpcional('cenarioCgoPerAliqRedCredPres'),
                     indRegular: textoOpcional('cenarioCgoIndRegular'),
                     indDiferido: textoOpcional('cenarioCgoIndDiferido'),
                     indMonofasico: textoOpcional('cenarioCgoIndMonofasico'),
