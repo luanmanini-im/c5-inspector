@@ -185,6 +185,19 @@
             #ferramentaRtc .rtc-empty { padding: 28px 16px; border: 1px dashed var(--rtc-border); border-radius: 8px; text-align: center; }
             #ferramentaRtc .rtc-count { font-size: 13px; color: #cbd5e1; margin-top: 6px; }
 
+            #ferramentaDiagnosticoCgo .diagnostico-status {
+                display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+                border: 1px solid; border-radius: 999px; padding: 4px 9px;
+                font-size: 11px; font-weight: 600; line-height: 1.2;
+            }
+            #ferramentaDiagnosticoCgo .diagnostico-status::before {
+                content: ''; width: 6px; height: 6px; flex: 0 0 6px;
+                border-radius: 50%; background: currentColor;
+            }
+            #ferramentaDiagnosticoCgo .diagnostico-status-ativo { color: #6ee7b7; background: rgba(16, 185, 129, .12); border-color: rgba(52, 211, 153, .35); }
+            #ferramentaDiagnosticoCgo .diagnostico-status-inativo { color: #fca5a5; background: rgba(239, 68, 68, .12); border-color: rgba(248, 113, 113, .4); }
+            #ferramentaDiagnosticoCgo .diagnostico-status-desconhecido { color: #fcd34d; background: rgba(245, 158, 11, .12); border-color: rgba(251, 191, 36, .4); }
+
             #ferramentaCenarioCgo .cgo-aviso { border: 1px solid rgba(234, 189, 50, .4); background: rgba(234, 189, 50, .08); color: #f7e6ac; border-radius: 8px; padding: 12px; font-size: 14px; }
             #ferramentaCenarioCgo .cgo-texto-alerta { color: #fef3c7; }
             #ferramentaCenarioCgo .cgo-legenda { color: #cbd5e1; font-size: 12px; margin: 0; }
@@ -546,6 +559,7 @@
                     <div class="sidebar-group-label mt-2">Ferramentas</div>
                     <button onclick="abrirFerramentaViaSidebar('ipi')" class="sidebar-sublink">Atualização IPI</button>
                     <button onclick="abrirFerramentaViaSidebar('rtc')" class="sidebar-sublink">Implantador de Condições - RTC</button>
+                    <button onclick="abrirFerramentaViaSidebar('diagnosticoCgo')" class="sidebar-sublink">Diagnóstico IBS/CBS por CGO</button>
                     <button id="btnCenarioCgoSidebar" onclick="abrirFerramentaViaSidebar('cenarioCgo')" class="sidebar-sublink hidden">Cenários da Reforma por CGO</button>
                     <button id="btnReplicarTributacaoSidebar" onclick="abrirFerramentaViaSidebar('replicarTributacao')" class="sidebar-sublink hidden">Replicar Tributação</button>
                     <button onclick="abrirFerramentaViaSidebar('clientes')" class="sidebar-sublink">Adequação Tributária</button>
@@ -1080,6 +1094,7 @@
                     <button onclick="fecharModalFerramentas()" class="text-slate-400 hover:text-amber-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 hover:border-amber-400 cursor-pointer transition-colors">← Voltar ao Início</button>
                 </div>
 
+                <div id="origemFormularioCenarioCgo" class="hidden"></div>
                 <div id="ferramentaCenarioCgo" class="p-6 flex flex-col gap-4 hidden">
                     <h4 class="text-white font-bold">Cadastro de cenário da Reforma Tributária por CGO</h4>
                     <p class="text-sm text-slate-300">Cria um cenário para o cliente selecionado, com o cClasTrib informado e todos os CGOs listados. Não altera o cClasTrib do produto.</p>
@@ -1139,6 +1154,7 @@
                             </section>
                             <section class="border border-slate-700 rounded-lg p-4 flex flex-col gap-3">
                                 <h5 class="font-bold text-amber-300">Imposto</h5>
+                                <p id="avisoCamposModeloCgo" class="hidden rounded border border-amber-500 p-2 text-xs text-amber-200">Confira especialmente idFormula e indUtilizaPDV no ERP deste cliente: esses valores podem variar entre ambientes.</p>
                                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                     <div class="cgo-campo">
                                         <div class="cgo-rotulo"><label for="cenarioCgoIdImposto">idImposto <span class="cgo-obrigatorio" aria-hidden="true">*</span></label></div>
@@ -1228,6 +1244,10 @@
                                     </div>
                                 </div>
                             </section>
+                            <label id="salvarModeloCgoContainer" class="hidden text-sm text-slate-200">
+                                <input id="salvarModeloCgo" type="checkbox" checked>
+                                Salvar/atualizar estes dados como sugestão para este cClassTrib + Imposto em futuros clientes
+                            </label>
                             <div class="flex flex-wrap gap-3">
                                 <button type="submit" class="imendes-btn px-4 py-2 rounded-lg text-sm font-bold">Revisar payload</button>
                                 <button id="btnConfirmarCenarioCgo" type="button" onclick="confirmarCadastroCenarioCgo()" class="hidden cgo-btn-confirmar px-4 py-2 rounded-lg text-sm font-bold">Confirmar e cadastrar</button>
@@ -1243,6 +1263,70 @@
                             </details>
                         </fieldset>
                     </form>
+                </div>
+
+                <div id="ferramentaDiagnosticoCgo" class="p-6 flex flex-col gap-4 hidden">
+                    <div>
+                        <h4 class="text-white font-bold">Diagnóstico de cenários tributários IBS/CBS por CGO</h4>
+                        <p class="mt-1 text-sm text-slate-300">O diagnóstico é somente leitura. A criação e a vinculação exigem revisão e confirmação separadas.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <label class="flex flex-col gap-2 text-xs font-semibold text-slate-300" for="selectClienteDiagnosticoCgo">
+                            Cliente selecionado
+                            <select id="selectClienteDiagnosticoCgo" onchange="invalidarDiagnosticoCgo()" class="imendes-input border rounded p-2 w-full">
+                                <option value="">Selecione o Cliente...</option>
+                            </select>
+                        </label>
+                        <p class="self-end text-xs text-slate-400">Informe um par CGO + cClassTrib por linha. Separe as colunas por Tab, ponto e vírgula ou vírgula.</p>
+                    </div>
+                    <label class="flex flex-col gap-2 text-xs font-semibold text-slate-300" for="entradaDiagnosticoCgo">CGO e cClassTrib</label>
+                    <textarea id="entradaDiagnosticoCgo" rows="7" oninput="invalidarDiagnosticoCgo()" class="imendes-input border rounded p-3 w-full font-mono text-sm" placeholder="1949&#9;000001&#10;1916&#9;410999&#10;5915&#9;410999"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnExecutarDiagnosticoCgo" type="button" onclick="executarDiagnosticoCgo()" class="imendes-btn px-4 py-2 rounded-lg text-sm font-bold">Analisar cenários</button>
+                        <button id="btnExportarDiagnosticoCgo" type="button" onclick="exportarDiagnosticoCgo()" disabled class="px-4 py-2 rounded-lg border border-slate-600 text-sm font-bold text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed">Exportar CSV</button>
+                    </div>
+                    <p id="statusDiagnosticoCgo" role="status" aria-live="polite" class="text-sm text-slate-300">A consulta é somente leitura e utiliza o cliente selecionado.</p>
+                    <div id="resumoDiagnosticoCgo" class="hidden grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2"></div>
+                    <div id="resultadoDiagnosticoCgo" class="flex flex-col gap-3"></div>
+                    <section id="painelCriacaoDiagnosticoCgo" class="hidden rounded-xl border border-slate-700 bg-slate-900">
+                        <div class="p-4">
+                            <h5 class="text-white font-bold">Criar cenário para o grupo</h5>
+                            <p class="mt-2 text-sm text-slate-300">O cadastro inclui os CGOs no próprio payload. Após a criação, os vínculos serão conferidos antes de qualquer novo envio.</p>
+                            <p class="mt-2 text-xs text-slate-300">As sugestões são compartilhadas entre clientes por cClassTrib e imposto; revise os dados para o cliente atual. Somente cadastros confirmados são salvos automaticamente.</p>
+                            <p class="mt-2 text-xs text-amber-200">Se faltarem CGOs, o vínculo adicional exige cenário IBS/CBS ativo com validade final a partir de 2033. O acompanhamento fica nesta página; antes de recarregá-la, confira o resultado no ERP.</p>
+                            <p id="statusCriacaoDiagnosticoCgo" role="status" aria-live="polite" class="mt-2 text-sm text-slate-300"></p>
+                            <div id="progressoCriacaoDiagnosticoCgo" class="hidden mt-3 rounded-lg border border-slate-700 p-3">
+                                <p id="textoProgressoCriacaoCgo" role="status" aria-live="polite" class="text-sm font-bold text-white"></p>
+                                <progress id="barraProgressoCriacaoCgo" class="mt-2 w-full accent-amber-400" max="100" value="0" aria-label="Cenários criados com CGOs confirmados"></progress>
+                                <p class="mt-1 text-xs text-slate-400">Um cenário é concluído quando a criação e os vínculos dos CGOs são confirmados no ERP.</p>
+                            </div>
+                            <p id="modelosDisponiveisCgo" role="status" class="mt-2 text-sm text-slate-300"></p>
+                            <button id="aplicarModeloTardioCgo" type="button" class="hidden mt-2 text-sm text-amber-200 underline" onclick="aplicarModeloTardioCgo()">Carregar sugestão para este imposto</button>
+                            <div id="sugestaoCenarioCgo" class="hidden mt-3 rounded-lg border border-amber-500 p-3 text-sm text-amber-100">
+                                <span id="textoSugestaoCenarioCgo"></span>
+                                <button type="button" class="ml-2 underline" onclick="limparSugestaoCenarioCgo()">Limpar sugestão</button>
+                            </div>
+                            <fieldset id="selecaoImpostosCriacaoCgo" class="hidden mt-4 rounded-lg border border-slate-700 p-3">
+                                <legend class="px-1 text-sm font-bold text-white">Impostos para criação</legend>
+                                <p class="mb-3 text-xs text-slate-300">Selecione os impostos ausentes. Cada cenário terá preenchimento e payload independentes.</p>
+                                <div class="flex flex-wrap gap-4 text-sm">
+                                    <label><input id="criarImpostoCbsCgo" type="checkbox" value="1"> CBS</label>
+                                    <label><input id="criarImpostoIbsCgo" type="checkbox" value="2"> IBS</label>
+                                    <label><input id="criarImpostoIsCgo" type="checkbox" value="3"> IS</label>
+                                </div>
+                                <button type="button" class="imendes-btn mt-3 rounded-lg px-4 py-2 text-sm font-bold" onclick="iniciarPreenchimentoCriacaoCgo()">Preencher cenários</button>
+                            </fieldset>
+                            <div id="revisaoCriacaoMultiplaCgo" class="hidden mt-4"></div>
+                            <div id="acoesCriacaoDiagnosticoCgo" class="mt-3 flex flex-wrap gap-2"></div>
+                        </div>
+                        <div id="formularioCriacaoDiagnosticoCgo"></div>
+                        <div class="p-4"><button type="button" class="rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="fecharCriacaoDiagnosticoCgo()">Voltar ao diagnóstico</button></div>
+                    </section>
+                    <section id="painelVinculoCgo" class="hidden rounded-xl border border-slate-700 bg-slate-900 p-4">
+                        <h5 class="text-white font-bold">Vinculação de CGOs em cenários</h5>
+                        <p id="statusVinculoCgo" role="status" aria-live="polite" class="mt-2 text-sm text-slate-300"></p>
+                        <div id="conteudoVinculoCgo" class="mt-3"></div>
+                    </section>
                 </div>
 
                 <div id="ferramentaConsultaApi" class="p-6 flex flex-col gap-4 hidden">
@@ -2499,10 +2583,10 @@
         </dialog>
 
         <script>
-            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxnyjJVYTCD7VLMHvn08kOhM8rQjT6n7SctFOzTZ9mUyqXXugDMmveBS8_yx8G4_UnKVg/exec";
+            const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwqW5AZSYmrzfyhek_71RILVuKZRaZi1f5p5Ft1GvLjxJGFlDnI_LqXgNGMvoStj8otXA/exec";
             
             // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-            const VERSAO_FRONT = "v5.54.32";
+            const VERSAO_FRONT = "v5.58.1";
             // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
             const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
             const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -3124,6 +3208,13 @@
             // Controla qual "página" fica visível: home (painel principal), ferramentas, admin ou minhaconta.
             // Sempre chamada em vez de esconder/mostrar os elementos direto, pra manter a sidebar sincronizada.
             function mostrarView(nome) {
+                if (nome !== 'ferramentas' && diagnosticoCgoCriacaoAtiva) {
+                    if (cenarioCgoEnvioAtivo || diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo) {
+                        alert('Aguarde a conclusão da operação antes de sair.');
+                        return;
+                    }
+                    fecharCriacaoDiagnosticoCgo();
+                }
                 registrarAtividadeLocal('abrir_view', '', { view: nome });
                 document.getElementById('painelPrincipal').classList.add('hidden');
                 document.getElementById('modalFerramentas').classList.add('hidden');
@@ -3166,6 +3257,19 @@
             }
 
             function abrirFerramentaViaSidebar(aba) {
+                if (aba !== 'diagnosticoCgo' && diagnosticoCgoCriacaoAtiva) {
+                    if (cenarioCgoEnvioAtivo || diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo) {
+                        alert('Aguarde a conclusão da operação antes de sair.');
+                        return;
+                    }
+                    fecharCriacaoDiagnosticoCgo();
+                }
+                if (aba === 'diagnosticoCgo') {
+                    if (!diagnosticoCgoCriacaoAtiva) document.getElementById('selectClienteDiagnosticoCgo').value = document.getElementById('selectCliente').value;
+                    mostrarView('ferramentas');
+                    alternarAbaFerramenta(aba);
+                    return;
+                }
                 if (aba === 'cenarioCgo' && !perfilPodeUsarCenarioCgo()) {
                     alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
                     return;
@@ -3489,6 +3593,7 @@
             const ACOES_SOMENTE_ESCRITA = new Set([
                 'atualizar_ipi', 'atualizar_tributacao', 'incluir_condicao_cenario',
                 'alterar_condicao_cenario', 'excluir_condicao_cenario', 'vincular_cenarios_lote',
+                'vincular_cgos_cenario',
                 'salvar_status_regimes_divisoes', 'salvar_observacao_regime_divisao', 'replicar_tributacao',
                 'criar_tributacao_uf'
             ]);
@@ -3570,7 +3675,22 @@
                             } else if (action === 'reforma_lote') {
                                 return await buscarReformaLoteLocal(cliente, token, parametrosAdicionais.familias);
                             } else if (action === 'listar_cenarios') {
-                                urlLocal = `${cliente.urlBase}/ConfiguradorCenariosTributariosAPI/api/v1/Cenarios?pagesize=1000`;
+                                const pageSize = Number(parametrosAdicionais.pageSize) || 1000;
+                                urlLocal = `${cliente.urlBase}/ConfiguradorCenariosTributariosAPI/api/v1/Cenarios?pagesize=${encodeURIComponent(pageSize)}`;
+                            } else if (action === 'consultar_cenario_cgo' || action === 'vincular_cgos_cenario') {
+                                const id = String(parametrosAdicionais.idCenario || '').trim();
+                                if (!/^\d+$/.test(id)) return { erro: 'ID de cenário inválido.' };
+                                urlLocal = `${cliente.urlBase.replace(/\/+$/, '')}/ConfiguradorCenariosTributariosAPI/api/v1/Cenarios/${encodeURIComponent(id)}`;
+                                if (action === 'vincular_cgos_cenario') {
+                                    const cgos = parametrosAdicionais.cgos;
+                                    if (!Array.isArray(cgos) || !cgos.length || cgos.some(cgo => typeof cgo !== 'string' || !cgo.trim() || cgo !== cgo.trim()) || new Set(cgos).size !== cgos.length) {
+                                        return { erro: 'Lista de CGOs inválida.' };
+                                    }
+                                    urlLocal += '/condicoes';
+                                    fetchOptions.method = 'POST';
+                                    fetchOptions.headers['Content-Type'] = 'application/json';
+                                    fetchOptions.body = JSON.stringify(cgos.map(cgo => ({ idCondicao: 5, identificador: 'CGO', valor: cgo, indTipoEntidade: 'N' })));
+                                }
                             } else if (action === 'get_regimes_erp') {
                                 urlLocal = `${cliente.urlBase}/CadastrosEstruturaisAPI/api/v1/RegimeTributacao?PageSize=100000`;
                             } else if (action === 'get_divisoes_erp') {
@@ -3655,6 +3775,7 @@
                                     erro: `Erro HTTP ${response.status} da API`,
                                     statusCode: response.status,
                                     message: response.statusText,
+                                    resultadoIndeterminado: action === 'vincular_cgos_cenario' && response.status >= 500,
                                     detalhes: errorBody.substring(0, limiteDetalhes)
                                 };
                             }
@@ -3664,6 +3785,23 @@
                             if (action === 'replicar_tributacao' && (response.status === 200 || response.status === 204)) return { sucesso: true, mensagem: 'Tags tributárias atualizadas.', statusCode: response.status };
                             if (action === 'criar_tributacao_uf' && [200, 201, 204].includes(response.status)) return { sucesso: true, mensagem: 'Regra tributária criada.', statusCode: response.status };
                             if (action === 'vincular_cenarios_lote' && response.ok) return { sucesso: true, mensagem: "Vinculado (Local)" };
+                            if (action === 'vincular_cgos_cenario') {
+                                if ([200, 201, 202, 204].includes(response.status)) {
+                                    const textoResposta = await response.text();
+                                    if (textoResposta && response.status !== 202) {
+                                        let corpo;
+                                        try { corpo = JSON.parse(textoResposta); } catch (erro) {
+                                            return { erro: 'Resposta inesperada do Consinco. Confira o ERP antes de repetir.', statusCode: response.status, resultadoIndeterminado: true };
+                                        }
+                                        if (!corpo || typeof corpo !== 'object' || corpo.erro || corpo.error || corpo.sucesso === false) {
+                                            return { erro: 'O Consinco retornou erro na vinculação. Confira o ERP antes de repetir.',
+                                                detalhes: String((corpo && (corpo.erro || corpo.error)) || '').slice(0, 1000), statusCode: response.status, resultadoIndeterminado: true };
+                                        }
+                                    }
+                                    return { sucesso: true, statusCode: response.status, processamentoPendente: response.status === 202, vinculados: parametrosAdicionais.cgos, jaVinculados: [] };
+                                }
+                                return { erro: `Resposta HTTP ${response.status} inesperada. Confira o ERP antes de repetir.`, statusCode: response.status, resultadoIndeterminado: true };
+                            }
                             if (action === 'excluir_condicao_cenario' && (response.status === 200 || response.status === 204)) return { sucesso: true, statusCode: response.status };
 
                             let data = await response.json();
@@ -3675,13 +3813,14 @@
                             } else if (action === 'tributacao' && Array.isArray(data)) data = { items: data };
                             else if (action === 'produto_familia' && Array.isArray(data)) data = { items: data };
                             else if (action === 'listar_cenarios') data = { sucesso: true, dados: data };
+                            else if (action === 'consultar_cenario_cgo') data = { sucesso: true, dados: data };
 
                             data.endpointOriginal = urlLocal + " (VIA REDE LOCAL DIRETA)";
                             return data;
 
                         } catch (error) {
                             console.error("Erro na Rota Local", error);
-                            return { erro: "Falha Híbrida Local", statusCode: 500, detalhes: error.message };
+                            return { erro: "Falha Híbrida Local", statusCode: 500, detalhes: error.message, resultadoIndeterminado: action === 'vincular_cgos_cenario' };
                         }
                     };
                     const resultadoLocal = await executarLocal();
@@ -3691,7 +3830,7 @@
                 // ==== FLUXO NUVEM (VIA APPS SCRIPT) ====
                 else {
                     try {
-                        if (action === 'replicar_tributacao' || action === 'criar_tributacao_uf') {
+                        if (action === 'replicar_tributacao' || action === 'criar_tributacao_uf' || action === 'vincular_cgos_cenario') {
                             const response = await fetch(WEB_APP_URL, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3773,7 +3912,7 @@
                         return data;
                     } catch (error) {
                         console.error("Erro na Rota Cloud", error);
-                        return { erro: "Falha na requisição ao servidor", statusCode: 500, detalhes: error.message };
+                        return { erro: "Falha na requisição ao servidor", statusCode: 500, detalhes: error.message, resultadoIndeterminado: action === 'vincular_cgos_cenario' };
                     }
                 }
             }
@@ -3900,6 +4039,7 @@
                     const selectAnaliseRepOrigem = document.getElementById('selectClienteAnaliseRepOrigem');
                     const selectAnaliseRepDestino = document.getElementById('selectClienteAnaliseRepDestino');
                     const selectClienteCenarioCgo = document.getElementById('selectClienteCenarioCgo');
+                    const selectClienteDiagnosticoCgo = document.getElementById('selectClienteDiagnosticoCgo');
                     
                     selectMain.innerHTML = '<option value="">Selecione o Cliente...</option>';
                     selectIpi.innerHTML = '<option value="">Selecione o Cliente...</option>';
@@ -3913,6 +4053,7 @@
                     selectAnaliseRepOrigem.innerHTML = '<option value="">Selecione o Cliente...</option>';
                     selectAnaliseRepDestino.innerHTML = '<option value="">Selecione o Cliente...</option>';
                     selectClienteCenarioCgo.innerHTML = '<option value="">Selecione o Cliente...</option>';
+                    selectClienteDiagnosticoCgo.innerHTML = '<option value="">Selecione o Cliente...</option>';
                     
                     if (data.clientes && Array.isArray(data.clientes)) {
                         data.clientes.forEach(c => {
@@ -3937,6 +4078,7 @@
                             selectAnaliseRepOrigem.appendChild(new Option(c.nome + tagLocal, c.id));
                             selectAnaliseRepDestino.appendChild(new Option(c.nome + tagLocal, c.id));
                             selectClienteCenarioCgo.appendChild(new Option(c.nome + tagLocal, c.id));
+                            selectClienteDiagnosticoCgo.appendChild(new Option(c.nome + tagLocal, c.id));
                         });
                     }
                 } catch (error) {
@@ -4002,6 +4144,11 @@
             }
 
             function fazerLogout() {
+                if (diagnosticoCgoCriacaoAtiva) {
+                    if (cenarioCgoEnvioAtivo || diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo) diagnosticoCgoCriacaoAtiva.cancelada = true;
+                    else fecharCriacaoDiagnosticoCgo();
+                }
+                diagnosticoCgoCriacoes.clear();
                 consultaApiEstado.cancelar = true;
                 consultaApiEstado.itens = [];
                 consultaApiEstado.payload = null;
@@ -4627,6 +4774,13 @@
             }
 
             function alternarAbaFerramenta(aba) {
+                if (aba !== 'diagnosticoCgo' && diagnosticoCgoCriacaoAtiva) {
+                    if (cenarioCgoEnvioAtivo || diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo) {
+                        alert('Aguarde a conclusão da operação antes de sair.');
+                        return;
+                    }
+                    fecharCriacaoDiagnosticoCgo();
+                }
                 if (aba === 'cenarioCgo' && !perfilPodeUsarCenarioCgo()) {
                     alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
                     return;
@@ -4635,11 +4789,15 @@
                     alert('Acesso negado. Esta ferramenta exige perfil user ou admin ativo.');
                     return;
                 }
-                ['ferramentaCenarioCgo', 'ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf', 'ferramentaReplicarTributacao', 'ferramentaAnaliseReplicacao'].forEach(f => {
+                ['ferramentaDiagnosticoCgo', 'ferramentaCenarioCgo', 'ferramentaConsultaApi', 'ferramentaIpi', 'ferramentaAnalise', 'ferramentaRtc', 'ferramentaClientes', 'ferramentaValidador', 'ferramentaAgendamentos', 'ferramentaTributacaoUf', 'ferramentaReplicarTributacao', 'ferramentaAnaliseReplicacao'].forEach(f => {
+                    if (f === 'ferramentaCenarioCgo' && aba === 'diagnosticoCgo' &&
+                        diagnosticoCgoCriacaoAtiva && diagnosticoCgoCriacaoAtiva.formulario) return;
                     document.getElementById(f).classList.add('hidden');
                 });
 
-                if (aba === 'cenarioCgo') {
+                if (aba === 'diagnosticoCgo') {
+                    document.getElementById('ferramentaDiagnosticoCgo').classList.remove('hidden');
+                } else if (aba === 'cenarioCgo') {
                     document.getElementById('ferramentaCenarioCgo').classList.remove('hidden');
                 } else if (aba === 'consultaApi') {
                     document.getElementById('ferramentaConsultaApi').classList.remove('hidden');
@@ -4672,6 +4830,1323 @@
             function perfilPodeUsarCenarioCgo() {
                 const perfil = (localStorage.getItem('imendes_perfil') || '').toLowerCase();
                 return perfil === 'user' || perfil === 'admin';
+            }
+
+            let diagnosticoCgoGrupos = [];
+            let diagnosticoCgoFiltro = 'todos';
+            let diagnosticoCgoClienteId = '';
+            let diagnosticoCgoEntrada = '';
+            let vinculoCgoEstado = null;
+            let vinculoCgoOcupado = false;
+            let diagnosticoCgoCriacaoAtiva = null;
+            let diagnosticoCgoCriacaoOcupada = false;
+            let diagnosticoCgoLoteCriacaoAtivo = false;
+            const diagnosticoCgoCriacoes = new Map();
+            const DIAGNOSTICO_CGO_CAMPOS_DIFF = [
+                ['descCenario', 'descCenario'],
+                ['status', 'status'],
+                ['dtaInicialValidade', 'dtaInicialValidade'],
+                ['dtaFinalValidade', 'dtaFinalValidade'],
+                ['indUtilizaPDV', 'indUtilizaPDV'],
+                ['idFormula', 'idFormula'],
+                ['codigoCST', 'codigoCST'],
+                ['usuInclusao', 'usuInclusao']
+            ];
+            const DIAGNOSTICO_CGO_COLUNAS = [
+                ['idCenario', 'idCenario'],
+                ['descCenario', 'descCenario'],
+                ['idImposto', 'idImposto'],
+                ['status', 'status'],
+                ['dtaInicialValidade', 'dtaInicialValidade'],
+                ['dtaFinalValidade', 'dtaFinalValidade'],
+                ['indUtilizaPDV', 'indUtilizaPDV'],
+                ['idFormula', 'idFormula'],
+                ['codigoCST', 'codigoCST'],
+                ['codigoClassTrib', 'codigoClassTrib'],
+                ['usuInclusao', 'usuInclusao']
+            ];
+
+            function diagnosticoCgoLerCampo(cenario, campo) {
+                if (campo === 'codigoCST') return cenario.codigoCST ?? cenario.codigoTribCst ?? '';
+                return cenario[campo] === undefined || cenario[campo] === null ? '' : cenario[campo];
+            }
+
+            function diagnosticoCgoAgruparEntrada(texto) {
+                const pares = [];
+                const vistos = new Set();
+                const linhas = String(texto || '').split(/\r?\n/);
+                linhas.forEach((linha, indice) => {
+                    if (!linha.trim()) return;
+                    const separador = linha.indexOf('\t') >= 0 ? '\t' : (linha.indexOf(';') >= 0 ? ';' : ',');
+                    const colunas = linha.split(separador);
+                    if (indice === 0 && colunas.length === 2 &&
+                        /^(cgo|codigo cgo)$/i.test(colunas[0].trim()) &&
+                        /^cclasstrib$/i.test(colunas[1].trim())) return;
+                    if (colunas.length !== 2) throw new Error(`Linha ${indice + 1}: informe exatamente CGO e cClassTrib em duas colunas.`);
+                    const cgo = colunas[0].trim();
+                    const cClassTrib = colunas[1].trim();
+                    if (!cgo || !cClassTrib) throw new Error(`Linha ${indice + 1}: CGO e cClassTrib são obrigatórios.`);
+                    const chave = JSON.stringify([cgo, cClassTrib]);
+                    if (vistos.has(chave)) throw new Error(`Linha ${indice + 1}: o par ${cgo} + ${cClassTrib} está duplicado.`);
+                    vistos.add(chave);
+                    pares.push({ cgo, cClassTrib });
+                });
+                if (!pares.length) throw new Error('Informe pelo menos um par de CGO e cClassTrib.');
+                const mapa = new Map();
+                pares.forEach(par => {
+                    if (!mapa.has(par.cClassTrib)) mapa.set(par.cClassTrib, { cClassTrib: par.cClassTrib, cgos: [], cenarios: [] });
+                    mapa.get(par.cClassTrib).cgos.push(par.cgo);
+                });
+                return { pares, grupos: [...mapa.values()] };
+            }
+
+            function diagnosticoCgoExtrairCenarios(resposta) {
+                let atual = resposta;
+                for (let profundidade = 0; profundidade < 6; profundidade++) {
+                    if (Array.isArray(atual)) return atual;
+                    if (!atual || typeof atual !== 'object') break;
+                    const chave = ['items', 'data', 'dados', 'cenarios'].find(nome => Array.isArray(atual[nome]) || (atual[nome] && typeof atual[nome] === 'object'));
+                    if (!chave) break;
+                    atual = atual[chave];
+                }
+                throw new Error('A API respondeu, mas não foi possível localizar a lista de cenários no retorno.');
+            }
+
+            function diagnosticoCgoAno(data) {
+                const correspondencia = String(data || '').trim().match(/^(\d{4})/);
+                return correspondencia ? Number(correspondencia[1]) : null;
+            }
+
+            function diagnosticoCgoCenarioApto(cenario, classe) {
+                return /^\d+$/.test(String(cenario.idCenario || '').trim()) &&
+                    String(cenario.codigoClassTrib || '').trim() === classe &&
+                    ['1', '2'].includes(String(cenario.idImposto).trim()) &&
+                    String(cenario.status || '').trim().toUpperCase() === 'A' &&
+                    diagnosticoCgoAno(cenario.dtaFinalValidade) >= 2033;
+            }
+
+            function diagnosticoCgoAnalisarGrupo(grupo) {
+                const encontrados = grupo.cenarios;
+                const cbs = encontrados.filter(c => String(c.idImposto).trim() === '1');
+                const ibs = encontrados.filter(c => String(c.idImposto).trim() === '2');
+                const flags = [];
+                if (!encontrados.length) {
+                    flags.push('AUSENTE');
+                    grupo.flags = flags;
+                    grupo.cbs = cbs;
+                    grupo.ibs = ibs;
+                    grupo.diferencas = [];
+                    grupo.diferencasGrupo = [];
+                    return grupo;
+                }
+                if (!cbs.length || !ibs.length) {
+                    flags.push(`INCOMPLETO - Falta ${!cbs.length ? 'CBS' : 'IBS'}`);
+                }
+                if (encontrados.some(c => String(c.status || '').trim().toUpperCase() !== 'A')) flags.push('ATENÇÃO - INATIVO');
+                if (encontrados.some(c => {
+                    const ano = diagnosticoCgoAno(c.dtaFinalValidade);
+                    return ano === null || ano < 2033;
+                })) flags.push('ATENÇÃO - VALIDADE');
+                if (encontrados.length >= 3 || cbs.length > 1 || ibs.length > 1) flags.push('MÚLTIPLOS / AMBIGUIDADE');
+
+                const pronto = encontrados.length === 2 && cbs.length === 1 && ibs.length === 1 &&
+                    encontrados.every(c => String(c.status || '').trim().toUpperCase() === 'A') &&
+                    encontrados.every(c => diagnosticoCgoAno(c.dtaFinalValidade) >= 2033);
+                if (pronto) flags.push('APTO');
+
+                const comparacaoGrupo = encontrados.length >= 3;
+                const diferencasPorImposto = [];
+                [1, 2].forEach(idImposto => {
+                    const doImposto = encontrados.filter(c => String(c.idImposto).trim() === String(idImposto));
+                    const candidatos = doImposto.length > 1 ? doImposto : [];
+                    const campos = DIAGNOSTICO_CGO_CAMPOS_DIFF
+                        .filter(([, campo]) => new Set(candidatos.map(c => String(diagnosticoCgoLerCampo(c, campo)).trim())).size > 1)
+                        .map(([rotulo]) => rotulo);
+                    if (campos.length) diferencasPorImposto.push({ imposto: idImposto === 1 ? 'CBS' : 'IBS', campos });
+                });
+
+                grupo.flags = flags;
+                grupo.cbs = cbs;
+                grupo.ibs = ibs;
+                grupo.diferencas = diferencasPorImposto;
+                grupo.diferencasGrupo = comparacaoGrupo
+                    ? DIAGNOSTICO_CGO_CAMPOS_DIFF.filter(([, campo]) =>
+                        new Set(encontrados.map(c => String(diagnosticoCgoLerCampo(c, campo)).trim())).size > 1
+                    ).map(([rotulo]) => rotulo)
+                    : [];
+                return grupo;
+            }
+
+            function diagnosticoCgoFormatarData(valor) {
+                const texto = String(valor || '').trim();
+                const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : (texto || '—');
+            }
+
+            function diagnosticoCgoClasseBadge(flag) {
+                if (flag === 'APTO') return 'border-emerald-700 bg-emerald-950 text-emerald-300';
+                if (flag === 'AUSENTE' || flag.indexOf('INCOMPLETO') === 0) return 'border-red-800 bg-red-950 text-red-300';
+                if (flag.indexOf('INATIVO') >= 0 || flag.indexOf('VALIDADE') >= 0 || flag.indexOf('MÚLTIPLOS') >= 0) return 'border-amber-700 bg-amber-950 text-amber-200';
+                return 'border-slate-600 bg-slate-800 text-slate-300';
+            }
+
+            function diagnosticoCgoGrupoTemAlerta(grupo) {
+                return grupo.flags.some(flag => flag.indexOf('INCOMPLETO') === 0 || flag.indexOf('INATIVO') >= 0 || flag.indexOf('VALIDADE') >= 0);
+            }
+
+            function filtrarDiagnosticoCgo(filtro) {
+                diagnosticoCgoFiltro = diagnosticoCgoFiltro === filtro && filtro !== 'todos' ? 'todos' : filtro;
+                diagnosticoCgoRenderizar();
+            }
+
+            function diagnosticoCgoResumoHtml(label, valor, filtro) {
+                const ativo = filtro && diagnosticoCgoFiltro === filtro;
+                const classes = 'rounded-lg border p-3 text-left ' +
+                    (ativo ? 'border-amber-400 bg-amber-950/50' : 'border-slate-700 bg-slate-900');
+                const conteudo = `<span class="block text-[11px] text-slate-400">${escapeHtml(label)}</span><strong class="mt-1 block text-lg text-white">${escapeHtml(valor)}</strong>`;
+                return filtro
+                    ? `<button type="button" onclick="filtrarDiagnosticoCgo('${filtro}')" class="${classes}">${conteudo}</button>`
+                    : `<div class="${classes}">${conteudo}</div>`;
+            }
+
+            function diagnosticoCgoRenderizar() {
+                const resumo = document.getElementById('resumoDiagnosticoCgo');
+                const resultado = document.getElementById('resultadoDiagnosticoCgo');
+                const pares = diagnosticoCgoGrupos.reduce((total, grupo) => total + grupo.cgos.length, 0);
+                const aptos = diagnosticoCgoGrupos.filter(g => g.flags.includes('APTO')).length;
+                const multiplos = diagnosticoCgoGrupos.filter(g => g.flags.includes('MÚLTIPLOS / AMBIGUIDADE')).length;
+                const alertas = diagnosticoCgoGrupos.filter(diagnosticoCgoGrupoTemAlerta).length;
+                const ausentes = diagnosticoCgoGrupos.filter(g => g.flags.includes('AUSENTE')).length;
+                resumo.innerHTML = [
+                    diagnosticoCgoResumoHtml('CGOs / cClassTrib únicos', `${pares} / ${diagnosticoCgoGrupos.length}`, 'todos'),
+                    diagnosticoCgoResumoHtml('Aptos', aptos, 'apto'),
+                    diagnosticoCgoResumoHtml('Múltiplos cenários', multiplos, 'multiplos'),
+                    diagnosticoCgoResumoHtml('Com alerta', alertas, 'alerta'),
+                    diagnosticoCgoResumoHtml('Sem cenário', ausentes, 'ausente')
+                ].join('');
+                resumo.classList.remove('hidden');
+
+                const grupos = diagnosticoCgoGrupos.filter(grupo => {
+                    if (diagnosticoCgoFiltro === 'apto') return grupo.flags.includes('APTO');
+                    if (diagnosticoCgoFiltro === 'multiplos') return grupo.flags.includes('MÚLTIPLOS / AMBIGUIDADE');
+                    if (diagnosticoCgoFiltro === 'alerta') return diagnosticoCgoGrupoTemAlerta(grupo);
+                    if (diagnosticoCgoFiltro === 'ausente') return grupo.flags.includes('AUSENTE');
+                    return true;
+                });
+                if (!grupos.length) {
+                    resultado.innerHTML = '<p class="rounded-lg border border-slate-700 p-4 text-sm text-slate-400">Nenhum grupo corresponde ao filtro selecionado.</p>';
+                    return;
+                }
+                resultado.innerHTML = grupos.map(grupo => {
+                    const alertasDiff = grupo.diferencas.map(d => `Diferenças detectadas nos cenários de ${d.imposto}: ${d.campos.map(c => `<code>${escapeHtml(c)}</code>`).join(', ')}.`).join(' ');
+                    const diffGrupo = grupo.diferencasGrupo.length
+                        ? `Diferenças no grupo: ${grupo.diferencasGrupo.map(c => `<code>${escapeHtml(c)}</code>`).join(', ')}.`
+                        : '';
+                    const badges = grupo.flags.map(flag =>
+                        `<span class="inline-flex rounded-full border px-2 py-1 text-[11px] font-semibold ${diagnosticoCgoClasseBadge(flag)}">${escapeHtml(flag)}</span>`
+                    ).join('');
+                    const chips = grupo.cgos.map(cgo =>
+                        `<span class="rounded-full bg-slate-800 px-2 py-1 font-mono text-xs text-slate-200">${escapeHtml(cgo)}</span>`
+                    ).join('');
+                    const aptosParaVinculo = grupo.cenarios.filter(c => diagnosticoCgoCenarioApto(c, grupo.cClassTrib));
+                    const podeVincular = perfilPodeUsarCenarioCgo() &&
+                        aptosParaVinculo.some(c => String(c.idImposto).trim() === '1') &&
+                        aptosParaVinculo.some(c => String(c.idImposto).trim() === '2');
+                    const criacao = diagnosticoCgoCriacoes.get(JSON.stringify([diagnosticoCgoClienteId, grupo.cClassTrib]));
+                    const podeCriar = perfilPodeUsarCenarioCgo() && diagnosticoCgoImpostosDisponiveis(grupo, criacao).length > 0;
+                    const podeAcompanhar = perfilPodeUsarCenarioCgo() && criacao &&
+                        Object.values(criacao.registros).some(registro => registro.fase !== 'formulario' || registro.payload);
+                    const linhas = grupo.cenarios.map(cenario => {
+                        const impostoId = String(cenario.idImposto === undefined || cenario.idImposto === null ? '' : cenario.idImposto).trim();
+                        const imposto = impostoId === '1' ? '1 - CBS' : (impostoId === '2' ? '2 - IBS' : (impostoId ? `${impostoId} - Outro` : '—'));
+                        return `<tr>${DIAGNOSTICO_CGO_COLUNAS.map(([rotulo, campo]) => {
+                            let valor = diagnosticoCgoLerCampo(cenario, campo);
+                            let visual = escapeHtml(valor === '' ? '—' : valor);
+                            let classe = '';
+                            if (campo === 'idImposto') visual = escapeHtml(imposto);
+                            if (campo === 'status') {
+                                const codigoStatus = String(valor || '').trim().toUpperCase();
+                                const ativo = codigoStatus === 'A';
+                                const inativo = codigoStatus === 'I';
+                                const rotuloStatus = ativo ? 'Ativo' : (inativo ? 'Inativo' : 'Status desconhecido');
+                                const classeStatus = ativo ? 'ativo' : (inativo ? 'inativo' : 'desconhecido');
+                                visual = `<span class="diagnostico-status diagnostico-status-${classeStatus}">${escapeHtml(codigoStatus || '—')} - ${rotuloStatus}</span>`;
+                            }
+                            if (campo === 'dtaInicialValidade' || campo === 'dtaFinalValidade') {
+                                const ano = diagnosticoCgoAno(valor);
+                                visual = escapeHtml(diagnosticoCgoFormatarData(valor));
+                                if (campo === 'dtaFinalValidade' && (ano === null || ano < 2033)) classe = 'bg-amber-950/70 text-amber-200 ring-1 ring-inset ring-amber-700';
+                            }
+                            if (campo === 'indUtilizaPDV') {
+                                const indicador = String(valor || '').trim().toUpperCase();
+                                visual = escapeHtml(indicador === 'S' ? 'Sim (S)' : (indicador === 'N' ? 'Não (N)' : (indicador || '—')));
+                                classe += ' font-bold text-amber-200';
+                            }
+                            if (grupo.diferencasGrupo.includes(rotulo) ||
+                                grupo.diferencas.some(diff => diff.campos.includes(rotulo) &&
+                                    (diff.imposto === 'CBS' ? impostoId === '1' : impostoId === '2'))) {
+                                classe += ' bg-amber-950/70 text-amber-100 ring-1 ring-inset ring-amber-700';
+                            }
+                            return `<td class="border-t border-slate-800 px-3 py-2 align-top ${classe}">${visual}</td>`;
+                        }).join('')}</tr>`;
+                    }).join('');
+                    return `<details open class="overflow-hidden rounded-xl border border-slate-700 bg-slate-900/70">
+                        <summary class="cursor-pointer p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div><strong class="font-mono text-lg text-white">${escapeHtml(grupo.cClassTrib)}</strong><div class="mt-2 flex flex-wrap gap-1">${chips}</div></div>
+                                <div class="flex flex-wrap gap-2">${badges}</div>
+                                <span class="text-xs text-slate-300">CBS: ${grupo.cbs.length} | IBS: ${grupo.ibs.length}</span>
+                            </div>
+                        </summary>
+                        <div class="border-t border-slate-700 p-4">
+                            ${alertasDiff || diffGrupo ? `<p class="mb-3 rounded-lg border border-amber-800 bg-amber-950/40 p-3 text-xs text-amber-100">${alertasDiff} ${diffGrupo}</p>` : ''}
+                            ${podeVincular ? `<button type="button" class="imendes-btn mb-3 rounded-lg px-4 py-2 text-sm font-bold" onclick="abrirVinculoCgo(${diagnosticoCgoGrupos.indexOf(grupo)})">Vincular em cenário</button>` : ''}
+                            ${podeCriar ? `<button type="button" class="imendes-btn mb-3 mr-2 rounded-lg px-4 py-2 text-sm font-bold" onclick="abrirCriacaoDiagnosticoCgo(${diagnosticoCgoGrupos.indexOf(grupo)})">Criar cenário</button>` : ''}
+                            ${podeAcompanhar ? `<button type="button" class="imendes-btn mb-3 rounded-lg px-4 py-2 text-sm font-bold" onclick="abrirCriacaoDiagnosticoCgo(${diagnosticoCgoGrupos.indexOf(grupo)}, true)">Acompanhar criação</button>` : ''}
+                            <div class="overflow-auto rounded-lg border border-slate-700">
+                                <table class="min-w-[1200px] w-full border-collapse text-left text-xs">
+                                    <thead class="sticky top-0 bg-slate-800 text-slate-200"><tr>${DIAGNOSTICO_CGO_COLUNAS.map(([rotulo]) => `<th class="px-3 py-2 font-semibold">${escapeHtml(rotulo)}</th>`).join('')}</tr></thead>
+                                    <tbody>${linhas || '<tr><td colspan="11" class="px-3 py-6 text-center text-slate-400">Nenhum cenário encontrado para este cClassTrib.</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>`;
+                }).join('');
+            }
+
+            async function executarDiagnosticoCgo() {
+                if (vinculoCgoOcupado) return;
+                const clienteId = document.getElementById('selectClienteDiagnosticoCgo').value;
+                const status = document.getElementById('statusDiagnosticoCgo');
+                const botao = document.getElementById('btnExecutarDiagnosticoCgo');
+                if (!clienteId || !bdClientes[clienteId]) {
+                    status.textContent = 'Selecione um cliente válido antes de analisar.';
+                    return;
+                }
+                let entrada;
+                const textoEntrada = document.getElementById('entradaDiagnosticoCgo').value;
+                try {
+                    entrada = diagnosticoCgoAgruparEntrada(textoEntrada);
+                } catch (erro) {
+                    status.textContent = erro.message;
+                    return;
+                }
+                diagnosticoCgoGrupos = [];
+                diagnosticoCgoFiltro = 'todos';
+                diagnosticoCgoClienteId = '';
+                vinculoCgoEstado = null;
+                document.getElementById('painelVinculoCgo').classList.add('hidden');
+                document.getElementById('resumoDiagnosticoCgo').classList.add('hidden');
+                document.getElementById('resultadoDiagnosticoCgo').innerHTML = '';
+                document.getElementById('btnExportarDiagnosticoCgo').disabled = true;
+                botao.disabled = true;
+                status.textContent = `Consultando uma vez os cenários do cliente para ${entrada.grupos.length} cClassTrib...`;
+                let temporizador;
+                try {
+                    const consulta = fetchHibrido('listar_cenarios', clienteId, { pageSize: 10000 });
+                    const resposta = await Promise.race([
+                        consulta,
+                        new Promise((_, rejeitar) => { temporizador = setTimeout(() => rejeitar(new Error('A consulta excedeu 60 segundos. Verifique a rede, CORS ou disponibilidade da API e tente novamente.')), 60000); })
+                    ]);
+                    if (resposta && resposta.erro) {
+                        const detalhes = [resposta.erro, resposta.detalhes, resposta.message].filter(Boolean).join(' ');
+                        throw new Error(detalhes || 'Falha ao consultar os cenários.');
+                    }
+                    if (clienteId !== document.getElementById('selectClienteDiagnosticoCgo').value ||
+                        textoEntrada !== document.getElementById('entradaDiagnosticoCgo').value) {
+                        throw new Error('Os dados foram alterados durante a consulta. Execute o diagnóstico novamente.');
+                    }
+                    const cenarios = diagnosticoCgoExtrairCenarios(resposta);
+                    const porCodigo = new Map();
+                    cenarios.forEach(cenario => {
+                        const codigo = String(cenario.codigoClassTrib === undefined || cenario.codigoClassTrib === null ? '' : cenario.codigoClassTrib).trim();
+                        if (!codigo) return;
+                        if (!porCodigo.has(codigo)) porCodigo.set(codigo, []);
+                        porCodigo.get(codigo).push(cenario);
+                    });
+                    diagnosticoCgoGrupos = entrada.grupos.map(grupo => {
+                        grupo.cenarios = porCodigo.get(grupo.cClassTrib) || [];
+                        return diagnosticoCgoAnalisarGrupo(grupo);
+                    });
+                    diagnosticoCgoClienteId = clienteId;
+                    diagnosticoCgoEntrada = textoEntrada;
+                    diagnosticoCgoRenderizar();
+                    document.getElementById('btnExportarDiagnosticoCgo').disabled = false;
+                    status.textContent = `Diagnóstico concluído: ${entrada.pares.length} CGOs em ${entrada.grupos.length} grupos. Consulta única realizada; nenhum dado foi alterado.`;
+                } catch (erro) {
+                    status.textContent = `Não foi possível concluir o diagnóstico: ${erro.message || 'erro de rede, CORS ou resposta inválida da API.'}`;
+                } finally {
+                    clearTimeout(temporizador);
+                    botao.disabled = false;
+                }
+            }
+
+            function exportarDiagnosticoCgo() {
+                if (!diagnosticoCgoGrupos.length) return;
+                const cabecalho = ['cClassTrib', 'CGOs', 'Diagnóstico', 'Diferenças', ...DIAGNOSTICO_CGO_COLUNAS.map(([rotulo]) => rotulo)];
+                const linhas = [cabecalho];
+                diagnosticoCgoGrupos.forEach(grupo => {
+                    const registros = grupo.cenarios.length ? grupo.cenarios : [{}];
+                    registros.forEach(cenario => {
+                        linhas.push([
+                            grupo.cClassTrib, grupo.cgos.join(', '), grupo.flags.join(' | '),
+                            grupo.diferencas.map(d => `${d.imposto}: ${d.campos.join(', ')}`).join(' | ') ||
+                                (grupo.diferencasGrupo || []).join(', '),
+                            ...DIAGNOSTICO_CGO_COLUNAS.map(([, campo]) => {
+                                if (campo === 'dtaInicialValidade' || campo === 'dtaFinalValidade') return diagnosticoCgoFormatarData(diagnosticoCgoLerCampo(cenario, campo));
+                                return diagnosticoCgoLerCampo(cenario, campo);
+                            })
+                        ]);
+                    });
+                });
+                const csv = '\uFEFF' + linhas.map(linha => linha.map(valor => `"${String(valor === undefined || valor === null ? '' : valor).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+                const arquivo = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(arquivo);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'diagnostico-ibs-cbs-por-cgo.csv';
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+
+            function invalidarDiagnosticoCgo() {
+                if (vinculoCgoOcupado) return;
+                diagnosticoCgoClienteId = '';
+                diagnosticoCgoGrupos = [];
+                vinculoCgoEstado = null;
+                document.getElementById('painelVinculoCgo').classList.add('hidden');
+                document.getElementById('resumoDiagnosticoCgo').classList.add('hidden');
+                document.getElementById('resultadoDiagnosticoCgo').innerHTML = '';
+                document.getElementById('btnExportarDiagnosticoCgo').disabled = true;
+                document.getElementById('statusDiagnosticoCgo').textContent = 'Os dados foram alterados. Execute novamente o diagnóstico.';
+            }
+
+            function vinculoCgoBloquear(ocupado) {
+                vinculoCgoOcupado = ocupado;
+                ['selectClienteDiagnosticoCgo', 'entradaDiagnosticoCgo', 'btnExecutarDiagnosticoCgo'].forEach(id => {
+                    document.getElementById(id).disabled = ocupado;
+                });
+                document.querySelectorAll('#conteudoVinculoCgo button, #conteudoVinculoCgo select').forEach(elemento => {
+                    elemento.disabled = ocupado;
+                });
+            }
+
+            function vinculoCgoAtual() {
+                return vinculoCgoEstado && perfilPodeUsarCenarioCgo() &&
+                    diagnosticoCgoClienteId === vinculoCgoEstado.clienteId &&
+                    document.getElementById('selectClienteDiagnosticoCgo').value === vinculoCgoEstado.clienteId &&
+                    document.getElementById('entradaDiagnosticoCgo').value === diagnosticoCgoEntrada;
+            }
+
+            function vinculoCgoNome(cenario) {
+                const imposto = String(cenario.idImposto).trim() === '1' ? 'CBS' : 'IBS';
+                return `${imposto} #${cenario.idCenario} — ${cenario.descCenario || 'Sem descrição'}`;
+            }
+
+            function vinculoCgoTabela(cabecalhos, linhas) {
+                return `<div class="overflow-auto rounded-lg border border-slate-700"><table class="w-full text-left text-xs">
+                    <thead class="bg-slate-800"><tr>${cabecalhos.map(c => `<th class="p-3">${escapeHtml(c)}</th>`).join('')}</tr></thead>
+                    <tbody>${linhas.map(linha => `<tr>${linha.map(c => `<td class="border-t border-slate-700 p-3 align-top">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+                </table></div>`;
+            }
+
+            function abrirVinculoCgo(indice) {
+                if (vinculoCgoOcupado || !perfilPodeUsarCenarioCgo()) return;
+                const grupo = diagnosticoCgoGrupos[indice];
+                const clienteId = document.getElementById('selectClienteDiagnosticoCgo').value;
+                if (!grupo || !diagnosticoCgoClienteId || clienteId !== diagnosticoCgoClienteId ||
+                    document.getElementById('entradaDiagnosticoCgo').value !== diagnosticoCgoEntrada) {
+                    document.getElementById('statusDiagnosticoCgo').textContent = 'Os dados foram alterados. Execute o diagnóstico novamente.';
+                    return;
+                }
+                const cenarios = grupo.cenarios.filter(c => diagnosticoCgoCenarioApto(c, grupo.cClassTrib));
+                const ids = cenarios.map(c => String(c.idCenario).trim());
+                if (!cenarios.some(c => String(c.idImposto).trim() === '1') ||
+                    !cenarios.some(c => String(c.idImposto).trim() === '2') || new Set(ids).size !== ids.length) {
+                    document.getElementById('statusDiagnosticoCgo').textContent = 'Cenários aptos ausentes ou IDs duplicados. Execute o diagnóstico novamente.';
+                    return;
+                }
+                vinculoCgoEstado = { clienteId, classe: grupo.cClassTrib, cgos: grupo.cgos.slice(), cenarios, detalhes: new Map(), selecoes: [] };
+                const painel = document.getElementById('painelVinculoCgo');
+                painel.classList.remove('hidden');
+                document.getElementById('statusVinculoCgo').textContent = `Cliente: ${bdClientes[clienteId].nome || clienteId}. Confira o grupo antes de consultar os vínculos.`;
+                const linhas = cenarios.map(c => [
+                    escapeHtml(grupo.cClassTrib), escapeHtml(grupo.cgos.join(', ')), escapeHtml(vinculoCgoNome(c))
+                ]);
+                document.getElementById('conteudoVinculoCgo').innerHTML =
+                    vinculoCgoTabela(['cClassTrib', 'CGOs', 'Cenário apto'], linhas) +
+                    '<div class="mt-4 flex flex-wrap gap-2"><button type="button" class="imendes-btn rounded-lg px-4 py-2 text-sm font-bold" onclick="consultarVinculosCgo()">Confirmar e consultar vínculos</button><button type="button" class="rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="cancelarVinculoCgo()">Cancelar</button></div>';
+                painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function cancelarVinculoCgo() {
+                if (vinculoCgoOcupado) return;
+                vinculoCgoEstado = null;
+                document.getElementById('painelVinculoCgo').classList.add('hidden');
+            }
+
+            async function vinculoCgoComTimeout(promessa) {
+                let timer;
+                try {
+                    return await Promise.race([promessa, new Promise((_, rejeitar) => {
+                        timer = setTimeout(() => rejeitar(new Error('Tempo limite de 60 segundos excedido.')), 60000);
+                    })]);
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            async function vinculoCgoConsultarDetalhe(cenario) {
+                const resposta = await vinculoCgoComTimeout(fetchHibrido('consultar_cenario_cgo', vinculoCgoEstado.clienteId, { idCenario: String(cenario.idCenario).trim() }));
+                if (!resposta || resposta.erro) {
+                    const mensagem = [resposta && resposta.erro, resposta && resposta.detalhes].filter(Boolean).join(' ') || 'Resposta inválida.';
+                    throw new Error(`Cenário ${cenario.idCenario}: ${mensagem}`);
+                }
+                const detalhe = resposta.dados;
+                if (!detalhe || typeof detalhe !== 'object' || !Array.isArray(detalhe.cenarioCondicaoItem) ||
+                    detalhe.cenarioCondicaoItem.some(item => !item || typeof item !== 'object' || typeof item.identificador !== 'string' ||
+                        !item.identificador.trim() || !['string', 'number'].includes(typeof item.valor) || !String(item.valor).trim()) ||
+                    String(detalhe.idCenario).trim() !== String(cenario.idCenario).trim() ||
+                    !diagnosticoCgoCenarioApto(detalhe, vinculoCgoEstado.classe) ||
+                    String(detalhe.idImposto).trim() !== String(cenario.idImposto).trim()) {
+                    throw new Error(`O cenário ${cenario.idCenario} está incompleto ou não está mais apto. Execute um novo diagnóstico.`);
+                }
+                return detalhe;
+            }
+
+            function vinculoCgoExistente(detalhe, cgo) {
+                return detalhe.cenarioCondicaoItem.find(item => item && item.identificador === 'CGO' &&
+                    String(item.valor === undefined || item.valor === null ? '' : item.valor).trim() === cgo);
+            }
+
+            function vinculoCgoFormatarInclusao(valor) {
+                const texto = String(valor || '').trim();
+                const data = texto.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+                return data ? `${data[3]}/${data[2]}/${data[1]} ${data[4]}:${data[5]}` : (texto || 'Não informada');
+            }
+
+            async function consultarVinculosCgo() {
+                if (vinculoCgoOcupado || !vinculoCgoAtual()) return;
+                vinculoCgoBloquear(true);
+                const status = document.getElementById('statusVinculoCgo');
+                status.textContent = 'Consultando todos os cenários aptos. Nenhum vínculo será alterado nesta etapa.';
+                try {
+                    const detalhes = new Map();
+                    for (const cenario of vinculoCgoEstado.cenarios) {
+                        detalhes.set(String(cenario.idCenario).trim(), await vinculoCgoConsultarDetalhe(cenario));
+                    }
+                    vinculoCgoEstado.detalhes = detalhes;
+                    vinculoCgoMostrarSelecao();
+                } catch (erro) {
+                    status.textContent = `Consulta interrompida: ${erro.message}. Nenhuma vinculação foi enviada.`;
+                } finally {
+                    vinculoCgoBloquear(false);
+                }
+            }
+
+            function vinculoCgoMostrarSelecao() {
+                const estado = vinculoCgoEstado;
+                const existentes = [];
+                estado.cgos.forEach(cgo => estado.cenarios.forEach(cenario => {
+                    const item = vinculoCgoExistente(estado.detalhes.get(String(cenario.idCenario).trim()), cgo);
+                    if (item) existentes.push([
+                        escapeHtml(cgo), escapeHtml(vinculoCgoNome(cenario)),
+                        escapeHtml(vinculoCgoFormatarInclusao(item.dtaHoraInclusao)), escapeHtml(item.usuInclusao || 'Não informado')
+                    ]);
+                }));
+                const linhas = estado.cgos.map((cgo, indice) => {
+                    const opcoes = imposto => {
+                        const lista = estado.cenarios.filter(c => String(c.idImposto).trim() === imposto);
+                        const rotulo = imposto === '2' ? 'IBS' : 'CBS';
+                        return `<select data-cgo="${indice}" data-imposto="${imposto}" aria-label="Cenário ${rotulo} para CGO ${escapeHtml(cgo)}" class="imendes-input w-full rounded border p-2"><option value="">Selecione...</option>${lista.map(c => {
+                            const id = String(c.idCenario).trim();
+                            const existe = vinculoCgoExistente(estado.detalhes.get(id), cgo);
+                            return `<option value="${escapeHtml(id)}">${escapeHtml(vinculoCgoNome(c))}${existe ? ' — já vinculado' : ''}</option>`;
+                        }).join('')}</select>`;
+                    };
+                    return [escapeHtml(cgo), opcoes('2'), opcoes('1')];
+                });
+                document.getElementById('statusVinculoCgo').textContent = 'Consultas concluídas. Escolha um cenário IBS e um CBS para cada CGO; vínculos existentes não serão reenviados.';
+                document.getElementById('conteudoVinculoCgo').innerHTML =
+                    (existentes.length ? '<h6 class="mb-2 mt-3 font-bold text-emerald-300">Vínculos encontrados</h6>' +
+                        vinculoCgoTabela(['CGO', 'Cenário', 'Data de inclusão', 'Usuário'], existentes) : '<p class="mb-3 text-sm text-slate-400">Nenhum vínculo existente encontrado para os CGOs deste grupo.</p>') +
+                    '<h6 class="mb-2 mt-4 font-bold text-white">Selecione os cenários</h6>' +
+                    vinculoCgoTabela(['CGO', 'Cenário IBS', 'Cenário CBS'], linhas) +
+                    '<div class="mt-4 flex flex-wrap gap-2"><button type="button" class="imendes-btn rounded-lg px-4 py-2 text-sm font-bold" onclick="revisarVinculosCgo()">Revisar vinculação</button><button type="button" class="rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="cancelarVinculoCgo()">Cancelar</button></div>';
+            }
+
+            function revisarVinculosCgo() {
+                if (vinculoCgoOcupado || !vinculoCgoAtual()) return;
+                const estado = vinculoCgoEstado;
+                const seletores = document.querySelectorAll('#conteudoVinculoCgo select[data-cgo][data-imposto]');
+                const selecoes = [];
+                for (const select of seletores) {
+                    const indice = Number(select.dataset.cgo);
+                    const imposto = select.dataset.imposto;
+                    const cenario = estado.cenarios.find(c => String(c.idCenario).trim() === select.value && String(c.idImposto).trim() === imposto);
+                    if (!cenario || !Number.isInteger(indice) || !estado.cgos[indice]) {
+                        document.getElementById('statusVinculoCgo').textContent = 'Selecione um cenário válido de IBS e CBS para cada CGO.';
+                        select.focus();
+                        return;
+                    }
+                    const cgo = estado.cgos[indice];
+                    selecoes.push({ cgo, cenario, existente: !!vinculoCgoExistente(estado.detalhes.get(String(cenario.idCenario).trim()), cgo) });
+                }
+                if (selecoes.length !== estado.cgos.length * 2 ||
+                    estado.cgos.some(cgo => ['1', '2'].some(imposto => selecoes.filter(s => s.cgo === cgo && String(s.cenario.idImposto).trim() === imposto).length !== 1))) {
+                    document.getElementById('statusVinculoCgo').textContent = 'A seleção está incompleta. Selecione IBS e CBS para todos os CGOs.';
+                    return;
+                }
+                estado.selecoes = selecoes;
+                document.getElementById('statusVinculoCgo').textContent = 'Revise os vínculos abaixo. A confirmação fará novas consultas e enviará os vínculos ainda ausentes.';
+                document.getElementById('conteudoVinculoCgo').innerHTML =
+                    vinculoCgoTabela(['CGO', 'Cenário escolhido', 'Situação'], selecoes.map(s => [
+                        escapeHtml(s.cgo), escapeHtml(vinculoCgoNome(s.cenario)), s.existente ? 'Já vinculado — não será reenviado' : 'Será vinculado'
+                    ])) +
+                    '<p class="mt-3 text-xs text-amber-200">A reconsulta reduz duplicidades, mas alterações externas simultâneas também dependem da validação do ERP.</p>' +
+                    '<div class="mt-4 flex flex-wrap gap-2"><button type="button" class="imendes-btn rounded-lg px-4 py-2 text-sm font-bold" onclick="confirmarVinculosCgo()">Confirmar vinculação</button><button type="button" class="rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="vinculoCgoMostrarSelecao()">Voltar à seleção</button><button type="button" class="rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="cancelarVinculoCgo()">Cancelar</button></div>';
+            }
+
+            async function confirmarVinculosCgo() {
+                if (vinculoCgoOcupado || !vinculoCgoAtual() || !vinculoCgoEstado.selecoes.length) return;
+                const estado = vinculoCgoEstado;
+                vinculoCgoBloquear(true);
+                const status = document.getElementById('statusVinculoCgo');
+                const conteudo = document.getElementById('conteudoVinculoCgo');
+                const lotes = new Map();
+                estado.selecoes.forEach(selecao => {
+                    const id = String(selecao.cenario.idCenario).trim();
+                    if (!lotes.has(id)) lotes.set(id, { cenario: selecao.cenario, cgos: [] });
+                    lotes.get(id).cgos.push(selecao.cgo);
+                });
+                const resultados = [];
+                let iniciouEnvios = false;
+                try {
+                    status.textContent = 'Revalidando todos os cenários escolhidos antes de enviar.';
+                    const detalhes = new Map();
+                    for (const [id, lote] of lotes) detalhes.set(id, await vinculoCgoConsultarDetalhe(lote.cenario));
+                    iniciouEnvios = true;
+                    let interrompido = false;
+                    for (const [id, lote] of lotes) {
+                        if (interrompido) {
+                            lote.cgos.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Não enviado após resultado incerto']));
+                            continue;
+                        }
+                        status.textContent = `Revalidando cenário ${id} antes do envio.`;
+                        let detalhe;
+                        try {
+                            detalhe = await vinculoCgoConsultarDetalhe(lote.cenario);
+                        } catch (erro) {
+                            lote.cgos.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), `Não enviado: ${erro.message}`]));
+                            continue;
+                        }
+                        const ja = lote.cgos.filter(cgo => vinculoCgoExistente(detalhe, cgo));
+                        const pendentes = lote.cgos.filter(cgo => !vinculoCgoExistente(detalhe, cgo));
+                        ja.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Já vinculado — não enviado']));
+                        if (!pendentes.length) continue;
+                        status.textContent = `Enviando ${pendentes.length} CGO(s) ao cenário ${id}.`;
+                        let resposta;
+                        try {
+                            resposta = await vinculoCgoComTimeout(fetchHibrido('vincular_cgos_cenario', estado.clienteId, {
+                                idCenario: id, codigoClassTrib: estado.classe,
+                                idImposto: String(lote.cenario.idImposto).trim(), cgos: pendentes,
+                                qtdCgos: pendentes.length, codigoTribCclassTrib: estado.classe,
+                                tipoImposto: String(lote.cenario.idImposto).trim()
+                            }, 'POST'));
+                        } catch (erro) {
+                            resposta = { erro: erro.message, resultadoIndeterminado: true };
+                        }
+                        const anteriores = resposta && Array.isArray(resposta.jaVinculados) ? resposta.jaVinculados : [];
+                        anteriores.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Já vinculado — não enviado']));
+                        const restantes = pendentes.filter(cgo => !anteriores.includes(cgo));
+                        if (!resposta || resposta.sucesso !== true) {
+                            const incerto = !resposta || resposta.resultadoIndeterminado === true || Number(resposta.statusCode) >= 500;
+                            const mensagem = resposta ? [resposta.erro, resposta.detalhes].filter(Boolean).join(' ') : 'Resposta ausente.';
+                            restantes.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), `${incerto ? 'Resultado indeterminado — confira no ERP' : 'Falha'}: ${mensagem}`]));
+                            if (incerto) interrompido = true;
+                        } else if (resposta.processamentoPendente) {
+                            restantes.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Aceito (HTTP 202); processamento pendente — confira no ERP']));
+                            interrompido = true;
+                        } else if (!Array.isArray(resposta.vinculados) ||
+                            resposta.vinculados.length !== restantes.length || restantes.some(cgo => !resposta.vinculados.includes(cgo))) {
+                            restantes.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Resposta incompleta — confira no ERP']));
+                            interrompido = true;
+                        } else {
+                            restantes.forEach(cgo => resultados.push([cgo, vinculoCgoNome(lote.cenario), 'Vinculado com sucesso']));
+                        }
+                    }
+                    status.textContent = 'Processamento encerrado. Confira o resultado de cada CGO e cenário abaixo.';
+                    conteudo.innerHTML = vinculoCgoTabela(['CGO', 'Cenário', 'Resultado'], resultados.map(linha => linha.map(escapeHtml))) +
+                        '<p class="mt-3 text-xs text-amber-200">Em caso de resultado indeterminado ou pendente, confira o ERP antes de repetir.</p><button type="button" class="mt-4 rounded-lg border border-slate-600 px-4 py-2 text-sm" onclick="cancelarVinculoCgo()">Fechar</button>';
+                    estado.selecoes = [];
+                } catch (erro) {
+                    status.textContent = `${iniciouEnvios ? 'Processamento interrompido. Confira o ERP antes de repetir' : 'Revalidação interrompida; nenhum POST foi enviado'}: ${erro.message}`;
+                    if (iniciouEnvios) {
+                        conteudo.innerHTML = vinculoCgoTabela(['CGO', 'Cenário', 'Resultado'], resultados.map(linha => linha.map(escapeHtml))) +
+                            '<p class="mt-3 text-xs text-amber-200">Confira também os vínculos ainda não apresentados no ERP antes de repetir.</p>';
+                        estado.selecoes = [];
+                    }
+                } finally {
+                    vinculoCgoBloquear(false);
+                }
+            }
+
+            function diagnosticoCgoChaveCriacao(clienteId, classe) {
+                return JSON.stringify([clienteId, classe]);
+            }
+
+            function diagnosticoCgoNomeImposto(imposto) {
+                return { '1': 'CBS', '2': 'IBS', '3': 'IS' }[imposto] || imposto;
+            }
+
+            function diagnosticoCgoImpostosDisponiveis(grupo, pacote) {
+                const existentes = new Set(grupo.cenarios.map(c => String(c.idImposto).trim()));
+                const disponiveis = ['1', '2'].filter(id => !existentes.has(id) &&
+                    !(pacote && pacote.registros[id]));
+                if (grupo.cenarios.length === 0 && !(pacote && pacote.registros['3'])) disponiveis.push('3');
+                return disponiveis;
+            }
+
+            const MODELO_CGO_CAMPOS = {
+                descCenario: 'cenarioCgoDesc', orientacao: 'cenarioCgoOrientacao',
+                dtaInicialValidade: 'cenarioCgoDataInicial', dtaFinalValidade: 'cenarioCgoDataFinal',
+                aliquota: 'cenarioCgoAliquota', perAliquotaReducao: 'cenarioCgoPerAliquotaReducao',
+                aliquotaMunicipio: 'cenarioCgoAliquotaMunicipio', idFormula: 'cenarioCgoIdFormula',
+                codigoTribCst: 'cenarioCgoCodigoCst', codigoTribCCredPres: 'cenarioCgoCodigoCredPres',
+                perAliqCCredPres: 'cenarioCgoPerAliqCredPres', perAliqRedCCredPres: 'cenarioCgoPerAliqRedCredPres',
+                indRegular: 'cenarioCgoIndRegular', indDiferido: 'cenarioCgoIndDiferido',
+                indMonofasico: 'cenarioCgoIndMonofasico', perDiferimento: 'cenarioCgoPerDiferimento',
+                indCenarioGenerico: 'cenarioCgoIndGenerico', indUtilizaPDV: 'cenarioCgoIndUtilizaPdv'
+            };
+
+            async function requisicaoModeloCgo(action, dados) {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 12000);
+                try {
+                    const resposta = await fetch(WEB_APP_URL, {
+                        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        signal: controller.signal,
+                        body: JSON.stringify({ action, authToken: localStorage.getItem('imendes_token') || '', ...dados })
+                    });
+                    if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+                    const resultado = await resposta.json();
+                    if (tratarSessaoExpirada(resultado, action)) throw new Error('Sessão expirada.');
+                    if (!resultado || resultado.erro || resultado.sucesso !== true) {
+                        throw new Error((resultado && (resultado.erro || resultado.detalhes)) || 'Resposta inválida.');
+                    }
+                    return resultado;
+                } finally {
+                    clearTimeout(timeout);
+                }
+            }
+
+            function modeloCgoNormalizarPayload(payload) {
+                const imposto = payload.cenarioImposto || payload;
+                const modelo = {};
+                Object.keys(MODELO_CGO_CAMPOS).forEach(campo => {
+                    const fonte = ['descCenario', 'orientacao', 'dtaInicialValidade', 'dtaFinalValidade',
+                        'indCenarioGenerico', 'indUtilizaPDV'].includes(campo) ? payload : imposto;
+                    if (fonte[campo] !== undefined) {
+                        const valor = fonte[campo];
+                        modelo[campo] = valor === null ? '' : String(valor);
+                        if (campo === 'dtaInicialValidade' || campo === 'dtaFinalValidade') modelo[campo] = modelo[campo].slice(0, 10);
+                    }
+                });
+                if (!payload.cenarioImposto) modelo.status = payload.status;
+                return modelo;
+            }
+
+            function modeloCgoEstadoCampos() {
+                return JSON.stringify(Object.values(MODELO_CGO_CAMPOS).map(id => document.getElementById(id).value));
+            }
+
+            function destacarCamposModeloCgo(ativo) {
+                ['cenarioCgoIdFormula', 'cenarioCgoIndUtilizaPdv'].forEach(id => {
+                    document.getElementById(id).classList.toggle('ring-2', ativo);
+                    document.getElementById(id).classList.toggle('ring-amber-400', ativo);
+                });
+            }
+
+            function aplicarSugestaoCenarioCgo(contexto, registro, forcar = false) {
+                const sugestao = contexto.modelos && contexto.modelos[registro.imposto];
+                if (!sugestao || (!forcar && (registro.valores || registro.sugestaoCarregada))) return;
+                for (const [campo, id] of Object.entries(MODELO_CGO_CAMPOS)) {
+                    const padrao = campo === 'indCenarioGenerico' || campo === 'indUtilizaPDV' ? 'N' : '';
+                    document.getElementById(id).value = Object.prototype.hasOwnProperty.call(sugestao.modelo, campo)
+                        ? sugestao.modelo[campo] : padrao;
+                }
+                registro.sugestaoCarregada = true;
+                const data = new Date(sugestao.atualizadoEm);
+                const dataTexto = Number.isNaN(data.getTime()) ? 'data desconhecida' : data.toLocaleDateString('pt-BR');
+                document.getElementById('textoSugestaoCenarioCgo').textContent =
+                    `Sugestão carregada da base do Inspector (atualizada em ${dataTexto} por ${sugestao.atualizadoPor || 'usuário desconhecido'}). Revise todos os campos antes de enviar.`;
+                document.getElementById('sugestaoCenarioCgo').classList.remove('hidden');
+                document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                document.getElementById('avisoCamposModeloCgo').classList.remove('hidden');
+                destacarCamposModeloCgo(true);
+                invalidarRevisaoCenarioCgo();
+            }
+
+            function aplicarModeloTardioCgo() {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                const registro = contexto && contexto.registro;
+                if (!registro || registro.fase !== 'formulario' || diagnosticoCgoLoteCriacaoAtivo) return;
+                if (confirm('Carregar a sugestão substituirá os campos editáveis deste imposto. Continuar?')) {
+                    aplicarSugestaoCenarioCgo(contexto, registro, true);
+                }
+            }
+
+            function limparSugestaoCenarioCgo() {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || !contexto.registro) return;
+                Object.entries(MODELO_CGO_CAMPOS).forEach(([campo, id]) => {
+                    document.getElementById(id).value = ['indCenarioGenerico', 'indUtilizaPDV'].includes(campo) ? 'N' : '';
+                });
+                contexto.registro.sugestaoCarregada = false;
+                document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                document.getElementById('avisoCamposModeloCgo').classList.add('hidden');
+                destacarCamposModeloCgo(false);
+                document.getElementById('aplicarModeloTardioCgo').classList.remove('hidden');
+                invalidarRevisaoCenarioCgo();
+            }
+
+            async function carregarModelosCgo(contexto) {
+                const status = document.getElementById('modelosDisponiveisCgo');
+                status.textContent = 'Consultando sugestões...';
+                try {
+                    const resposta = await requisicaoModeloCgo('consultar_modelos_cenario', { cClassTrib: contexto.pacote.classe });
+                    if (!Array.isArray(resposta.modelos)) throw new Error('Lista de modelos inválida.');
+                    if (diagnosticoCgoCriacaoAtiva !== contexto) return;
+                    const modelos = {};
+                    resposta.modelos.forEach(item => {
+                        const id = { CBS: '1', IBS: '2', IS: '3' }[item.imposto];
+                        if (!id || modelos[id] || !item.modelo || typeof item.modelo !== 'object' || Array.isArray(item.modelo)) throw new Error('Modelo inválido.');
+                        modelos[id] = item;
+                    });
+                    contexto.modelos = modelos;
+                    const nomes = Object.keys(contexto.modelos).map(diagnosticoCgoNomeImposto);
+                    status.textContent = nomes.length ? 'Sugestões disponíveis: ' + nomes.join(', ') + '.' : 'Nenhuma sugestão disponível.';
+                    const registro = contexto.registro;
+                    if (registro && registro.fase === 'formulario' && !registro.valores && contexto.modelos[registro.imposto]) {
+                        if (registro.estadoAntesModelo === modeloCgoEstadoCampos()) aplicarSugestaoCenarioCgo(contexto, registro);
+                        else document.getElementById('aplicarModeloTardioCgo').classList.remove('hidden');
+                    }
+                } catch (erro) {
+                    console.error('[MODELOS CENARIO] Consulta indisponível:', erro);
+                    if (diagnosticoCgoCriacaoAtiva === contexto) status.textContent = 'Não foi possível consultar sugestões. O preenchimento manual continua disponível.';
+                }
+            }
+
+            async function salvarModeloCriacaoCgo(contexto, registro, manual = false) {
+                if (!registro.modelo || registro.salvandoModelo) return;
+                if (manual && !confirm('Você confirmou no ERP que este cenário foi cadastrado e deseja salvar os dados revisados como modelo?')) return;
+                registro.salvandoModelo = true;
+                try {
+                    await requisicaoModeloCgo('salvar_modelo_cenario', {
+                        cClassTrib: registro.classe, imposto: diagnosticoCgoNomeImposto(registro.imposto),
+                        modelo: registro.modelo, versaoPayloadOrigem: registro.versaoModelo,
+                        clienteOrigem: registro.clienteId, sugestaoUtilizada: !!registro.sugestaoUtilizada,
+                        confirmacaoManual: manual
+                    });
+                    registro.avisoModelo = 'Sugestão salva na base do Inspector.';
+                } catch (erro) {
+                    console.error('[MODELOS CENARIO] Gravação indisponível:', erro);
+                    registro.avisoModelo = 'O cenário não foi afetado, mas não foi possível salvar a sugestão.';
+                } finally {
+                    registro.salvandoModelo = false;
+                    if (diagnosticoCgoCriacaoAtiva && diagnosticoCgoCriacaoAtiva.pacote === contexto.pacote) atualizarPainelCriacaoDiagnosticoCgo();
+                }
+            }
+
+            function salvarModeloManualCgo(imposto) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                const registro = contexto && contexto.pacote.registros[imposto];
+                if (!registro || !['pendente', 'indeterminado'].includes(registro.fase)) return;
+                salvarModeloCriacaoCgo(contexto, registro, true);
+            }
+
+            function abrirCriacaoDiagnosticoCgo(indice, acompanhar = false) {
+                if (!perfilPodeUsarCenarioCgo() || diagnosticoCgoCriacaoAtiva || cenarioCgoEnvioAtivo || vinculoCgoOcupado) return;
+                if (cenarioCgoResultadoIndeterminado) {
+                    alert('Confira primeiro o resultado indeterminado na ferramenta de cadastro de cenários.');
+                    return;
+                }
+                if (vinculoCgoEstado) {
+                    alert('Conclua ou feche a vinculação antes de criar um cenário.');
+                    return;
+                }
+                const grupo = diagnosticoCgoGrupos[indice];
+                const clienteId = document.getElementById('selectClienteDiagnosticoCgo').value;
+                if (!grupo || !diagnosticoCgoClienteId || clienteId !== diagnosticoCgoClienteId ||
+                    document.getElementById('entradaDiagnosticoCgo').value !== diagnosticoCgoEntrada) {
+                    document.getElementById('statusDiagnosticoCgo').textContent = 'Os dados foram alterados. Execute novamente o diagnóstico.';
+                    return;
+                }
+                const chave = diagnosticoCgoChaveCriacao(clienteId, grupo.cClassTrib);
+                let pacote = diagnosticoCgoCriacoes.get(chave);
+                const disponiveis = diagnosticoCgoImpostosDisponiveis(grupo, pacote);
+                if ((acompanhar && !pacote) || (!acompanhar && !disponiveis.length)) return;
+                if (!pacote) {
+                    pacote = { clienteId, classe: grupo.cClassTrib, cgos: grupo.cgos.slice(), registros: {} };
+                    diagnosticoCgoCriacoes.set(chave, pacote);
+                }
+                if (!acompanhar) pacote.cgos = grupo.cgos.slice();
+                const painel = document.getElementById('painelCriacaoDiagnosticoCgo');
+                painel.classList.remove('hidden');
+                document.getElementById('resultadoDiagnosticoCgo').classList.add('hidden');
+                ['selectClienteDiagnosticoCgo', 'entradaDiagnosticoCgo', 'btnExecutarDiagnosticoCgo'].forEach(id => {
+                    document.getElementById(id).disabled = true;
+                });
+                if (acompanhar) {
+                    diagnosticoCgoCriacaoAtiva = { chave, pacote, registro: null, formulario: null };
+                    document.getElementById('modelosDisponiveisCgo').textContent = '';
+                    document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                    document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                    document.getElementById('selecaoImpostosCriacaoCgo').classList.add('hidden');
+                    document.getElementById('revisaoCriacaoMultiplaCgo').classList.add('hidden');
+                    atualizarPainelCriacaoDiagnosticoCgo();
+                    painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+                const ferramenta = document.getElementById('ferramentaCenarioCgo');
+                const form = document.getElementById('formCenarioCgo');
+                const controles = [...form.querySelectorAll('input, select, textarea')].map(elemento => ({
+                    elemento, value: elemento.value, checked: elemento.checked, disabled: elemento.disabled,
+                    readOnly: elemento.readOnly, invalido: elemento.getAttribute('aria-invalid')
+                }));
+                const visuais = ['btnConfirmarCenarioCgo', 'cenarioCgoConferidoContainer', 'revisaoCenarioCgo', 'camposExtrasCenarioCgoV26']
+                    .map(id => ({ elemento: document.getElementById(id), className: document.getElementById(id).className }));
+                const formulario = {
+                    ferramenta, className: ferramenta.className, controles, visuais,
+                    status: document.getElementById('statusCenarioCgo').textContent,
+                    preview: document.getElementById('previewCenarioCgo').textContent,
+                    textoBotao: document.getElementById('btnConfirmarCenarioCgo').textContent,
+                    revisaoAberta: document.getElementById('revisaoCenarioCgo').open,
+                    camposDesativados: document.getElementById('camposCenarioCgo').disabled,
+                    revisao: cenarioCgoRevisao, indeterminado: cenarioCgoResultadoIndeterminado, concluido: cenarioCgoCadastroConcluido
+                };
+                diagnosticoCgoCriacaoAtiva = { chave, pacote, registro: null, formulario, selecionados: [] };
+                document.getElementById('salvarModeloCgoContainer').classList.remove('hidden');
+                document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                carregarModelosCgo(diagnosticoCgoCriacaoAtiva);
+                document.getElementById('formularioCriacaoDiagnosticoCgo').appendChild(ferramenta);
+                ferramenta.classList.add('hidden');
+                for (const [id, imposto] of [['criarImpostoCbsCgo', '1'], ['criarImpostoIbsCgo', '2'], ['criarImpostoIsCgo', '3']]) {
+                    const caixa = document.getElementById(id);
+                    caixa.disabled = !disponiveis.includes(imposto);
+                    caixa.checked = disponiveis.length === 1 && !caixa.disabled;
+                }
+                document.getElementById('selecaoImpostosCriacaoCgo').classList.remove('hidden');
+                document.getElementById('revisaoCriacaoMultiplaCgo').classList.add('hidden');
+                atualizarPainelCriacaoDiagnosticoCgo();
+                painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function fecharCriacaoDiagnosticoCgo() {
+                if (!diagnosticoCgoCriacaoAtiva || cenarioCgoEnvioAtivo || diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo) return;
+                const { chave, pacote, formulario } = diagnosticoCgoCriacaoAtiva;
+                if (formulario) {
+                    const origem = document.getElementById('origemFormularioCenarioCgo');
+                    origem.parentNode.insertBefore(formulario.ferramenta, origem.nextSibling);
+                    formulario.ferramenta.className = formulario.className;
+                    formulario.controles.forEach(item => {
+                        item.elemento.value = item.value;
+                        item.elemento.checked = item.checked;
+                        item.elemento.disabled = item.disabled;
+                        item.elemento.readOnly = item.readOnly;
+                        if (item.invalido === null) item.elemento.removeAttribute('aria-invalid');
+                        else item.elemento.setAttribute('aria-invalid', item.invalido);
+                    });
+                    formulario.visuais.forEach(item => { item.elemento.className = item.className; });
+                    document.getElementById('statusCenarioCgo').textContent = formulario.status;
+                    document.getElementById('previewCenarioCgo').textContent = formulario.preview;
+                    document.getElementById('btnConfirmarCenarioCgo').textContent = formulario.textoBotao;
+                    document.getElementById('revisaoCenarioCgo').open = formulario.revisaoAberta;
+                    document.getElementById('camposCenarioCgo').disabled = formulario.camposDesativados;
+                    cenarioCgoRevisao = formulario.revisao;
+                    cenarioCgoResultadoIndeterminado = formulario.indeterminado;
+                    cenarioCgoCadastroConcluido = formulario.concluido;
+                }
+                document.getElementById('salvarModeloCgoContainer').classList.add('hidden');
+                document.getElementById('avisoCamposModeloCgo').classList.add('hidden');
+                destacarCamposModeloCgo(false);
+                document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                document.getElementById('modelosDisponiveisCgo').textContent = '';
+                Object.keys(pacote.registros).forEach(imposto => {
+                    if (pacote.registros[imposto].fase === 'formulario') delete pacote.registros[imposto];
+                });
+                if (!Object.keys(pacote.registros).length) {
+                    diagnosticoCgoCriacoes.delete(chave);
+                }
+                diagnosticoCgoCriacaoAtiva = null;
+                document.getElementById('painelCriacaoDiagnosticoCgo').classList.add('hidden');
+                document.getElementById('resultadoDiagnosticoCgo').classList.remove('hidden');
+                ['selectClienteDiagnosticoCgo', 'entradaDiagnosticoCgo', 'btnExecutarDiagnosticoCgo'].forEach(id => {
+                    document.getElementById(id).disabled = false;
+                });
+                if (Object.values(pacote.registros).some(registro => registro.fase !== 'formulario')) {
+                    document.getElementById('statusDiagnosticoCgo').textContent =
+                        'O resultado do diagnóstico é anterior à tentativa de criação. Confira o acompanhamento e execute novamente a análise para atualizar os cenários.';
+                }
+                if (diagnosticoCgoGrupos.length) diagnosticoCgoRenderizar();
+            }
+
+            function atualizarPainelCriacaoDiagnosticoCgo() {
+                const { pacote } = diagnosticoCgoCriacaoAtiva;
+                document.getElementById('statusCriacaoDiagnosticoCgo').textContent =
+                    `cClassTrib ${pacote.classe} · CGOs: ${pacote.cgos.join(', ')}.`;
+                const progresso = pacote.progressoCriacao;
+                const painelProgresso = document.getElementById('progressoCriacaoDiagnosticoCgo');
+                painelProgresso.classList.toggle('hidden', !progresso);
+                if (progresso) {
+                    const total = progresso.impostos.length;
+                    const concluidos = progresso.impostos.filter(imposto =>
+                        pacote.registros[imposto] && pacote.registros[imposto].fase === 'concluido').length;
+                    const percentual = Math.round(concluidos * 100 / total);
+                    const situacao = progresso.emAndamento
+                        ? `Em andamento: ${diagnosticoCgoNomeImposto(progresso.atual)}.`
+                        : (concluidos === total ? 'Processamento concluído.' : 'Processamento encerrado com pendências; confira os resultados abaixo.');
+                    document.getElementById('textoProgressoCriacaoCgo').textContent =
+                        `${concluidos} de ${total} ${total === 1 ? 'cenário concluído' : 'cenários concluídos'} (${percentual}%). ${situacao}`;
+                    document.getElementById('barraProgressoCriacaoCgo').value = percentual;
+                }
+                document.getElementById('acoesCriacaoDiagnosticoCgo').innerHTML = Object.values(pacote.registros).map(registro => {
+                    const nome = diagnosticoCgoNomeImposto(registro.imposto);
+                    const podeVerificar = /^\d+$/.test(String(registro.idCenario || '')) &&
+                        ['criado', 'pendente', 'falhaVinculo', 'indeterminadoVinculo'].includes(registro.fase);
+                    const botao = podeVerificar
+                        ? `<button type="button" class="imendes-btn mt-2 rounded-lg px-3 py-2 text-sm font-bold" onclick="verificarVinculoCriacaoDiagnosticoCgo('${registro.imposto}')">Verificar / tentar apenas vínculo</button>`
+                        : (registro.fase === 'indeterminado'
+                            ? `<button type="button" class="imendes-btn mt-2 rounded-lg px-3 py-2 text-sm font-bold" onclick="retomarCriacaoDiagnosticoCgo('${registro.imposto}')">Revisar nova tentativa de ${nome}</button>` : '');
+                    const salvarManual = registro.modelo && ['pendente', 'indeterminado'].includes(registro.fase)
+                        ? `<button type="button" class="mt-2 ml-2 rounded-lg border border-slate-600 px-3 py-2 text-sm" onclick="salvarModeloManualCgo('${registro.imposto}')" ${registro.salvandoModelo ? 'disabled' : ''}>Salvar preenchimento atual como modelo</button>` : '';
+                    return `<div class="w-full rounded-lg border border-slate-700 p-3 text-sm"><strong>${escapeHtml(nome)}</strong> · CGOs: ${escapeHtml(registro.cgos.join(', '))}. ${escapeHtml(registro.mensagem || 'Aguardando preenchimento.')}${registro.avisoModelo ? `<p class="mt-2 text-xs text-amber-200">${escapeHtml(registro.avisoModelo)}</p>` : ''}${botao}${salvarManual}</div>`;
+                }).join('');
+            }
+
+            function retomarCriacaoDiagnosticoCgo(imposto) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                const registro = contexto && contexto.pacote.registros[imposto];
+                if (!registro || registro.fase !== 'indeterminado' || cenarioCgoEnvioAtivo ||
+                    diagnosticoCgoCriacaoOcupada || diagnosticoCgoLoteCriacaoAtivo ||
+                    !perfilPodeUsarCenarioCgo()) return;
+                if (contexto.formulario && contexto.selecionados.includes(imposto) &&
+                    document.getElementById('revisaoCriacaoMultiplaCgo').classList.contains('hidden')) {
+                    document.getElementById('statusCriacaoDiagnosticoCgo').textContent = 'Conclua a revisão dos dados em edição antes de retomar a criação.';
+                    return;
+                }
+                if (!confirm('O resultado anterior é indeterminado. Você conferiu no ERP que o cenário não foi criado e deseja revisar uma nova tentativa?')) return;
+                if (contexto.formulario && contexto.selecionados.includes(imposto) && registro.payload) {
+                    registro.fase = 'formulario';
+                    registro.mensagem = 'Nova tentativa autorizada após conferência; revise o payload antes de confirmar.';
+                    diagnosticoCgoMostrarRevisaoCriacao();
+                    return;
+                }
+                delete contexto.pacote.registros[imposto];
+                const indice = diagnosticoCgoGrupos.findIndex(grupo => grupo.cClassTrib === contexto.pacote.classe);
+                fecharCriacaoDiagnosticoCgo();
+                if (indice >= 0) abrirCriacaoDiagnosticoCgo(indice);
+            }
+
+            async function verificarVinculoCriacaoDiagnosticoCgo(imposto) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || diagnosticoCgoLoteCriacaoAtivo || diagnosticoCgoCriacaoOcupada) return;
+                const anterior = contexto.registro;
+                contexto.registro = contexto.pacote.registros[imposto];
+                if (contexto.registro) await verificarCriacaoDiagnosticoCgo(true);
+                if (diagnosticoCgoCriacaoAtiva === contexto) {
+                    contexto.registro = anterior;
+                    if (contexto.formulario && !document.getElementById('revisaoCriacaoMultiplaCgo').classList.contains('hidden')) {
+                        diagnosticoCgoMostrarRevisaoCriacao();
+                    }
+                }
+            }
+
+            function iniciarPreenchimentoCriacaoCgo() {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || !contexto.formulario || diagnosticoCgoLoteCriacaoAtivo || diagnosticoCgoCriacaoOcupada) return;
+                const selecionados = [['criarImpostoCbsCgo', '1'], ['criarImpostoIbsCgo', '2'], ['criarImpostoIsCgo', '3']]
+                    .filter(([id]) => document.getElementById(id).checked && !document.getElementById(id).disabled)
+                    .map(([, imposto]) => imposto);
+                if (!selecionados.length) {
+                    document.getElementById('statusCriacaoDiagnosticoCgo').textContent = 'Selecione pelo menos um imposto disponível.';
+                    return;
+                }
+                contexto.selecionados = selecionados;
+                selecionados.forEach(imposto => {
+                    contexto.pacote.registros[imposto] = {
+                        clienteId: contexto.pacote.clienteId, classe: contexto.pacote.classe,
+                        cgos: contexto.pacote.cgos.slice(), imposto, fase: 'formulario', payload: null,
+                        mensagem: 'Aguardando preenchimento.'
+                    };
+                });
+                document.getElementById('selecaoImpostosCriacaoCgo').classList.add('hidden');
+                diagnosticoCgoEditarCriacao(selecionados[0]);
+            }
+
+            function diagnosticoCgoEditarCriacao(imposto) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                const registro = contexto && contexto.pacote.registros[imposto];
+                if (!contexto || !contexto.formulario || !registro || registro.fase !== 'formulario' ||
+                    diagnosticoCgoLoteCriacaoAtivo || diagnosticoCgoCriacaoOcupada) return;
+                contexto.registro = registro;
+                const form = document.getElementById('formCenarioCgo');
+                form.reset();
+                if (registro.valores) {
+                    registro.valores.forEach(item => {
+                        const campo = document.getElementById(item.id);
+                        campo.value = item.value;
+                        campo.checked = item.checked;
+                    });
+                }
+                cenarioCgoRevisao = null;
+                cenarioCgoResultadoIndeterminado = false;
+                cenarioCgoCadastroConcluido = false;
+                document.getElementById('selectClienteCenarioCgo').value = registro.clienteId;
+                document.getElementById('selectClienteCenarioCgo').disabled = true;
+                document.getElementById('cenarioCgoCodigoCclass').value = registro.classe;
+                document.getElementById('cenarioCgoCodigoCclass').readOnly = true;
+                document.getElementById('cenarioCgoValores').value = registro.cgos.join('\n');
+                document.getElementById('cenarioCgoValores').readOnly = true;
+                document.getElementById('cenarioCgoIdImposto').value = imposto;
+                document.getElementById('cenarioCgoIdImposto').disabled = true;
+                document.getElementById('camposCenarioCgo').disabled = false;
+                document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                document.getElementById('avisoCamposModeloCgo').classList.toggle('hidden', !registro.sugestaoCarregada);
+                destacarCamposModeloCgo(!!registro.sugestaoCarregada);
+                if (registro.sugestaoCarregada && registro.valores) {
+                    document.getElementById('sugestaoCenarioCgo').classList.remove('hidden');
+                    document.getElementById('textoSugestaoCenarioCgo').textContent = registro.textoSugestao || 'Sugestão carregada da base do Inspector. Revise todos os campos antes de enviar.';
+                }
+                invalidarRevisaoCenarioCgo();
+                atualizarCamposVersaoCenarioCgo();
+                registro.estadoAntesModelo = modeloCgoEstadoCampos();
+                aplicarSugestaoCenarioCgo(contexto, registro);
+                document.getElementById('statusCenarioCgo').textContent =
+                    `Preencha os parâmetros independentes de ${diagnosticoCgoNomeImposto(imposto)} e clique em Revisar payload.`;
+                document.getElementById('revisaoCriacaoMultiplaCgo').classList.add('hidden');
+                contexto.formulario.ferramenta.classList.remove('hidden');
+                atualizarPainelCriacaoDiagnosticoCgo();
+            }
+
+            function diagnosticoCgoSalvarPayload(payload) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                const registro = contexto.registro;
+                registro.payload = payload;
+                registro.modelo = modeloCgoNormalizarPayload(payload);
+                registro.versaoModelo = payload.cenarioImposto ? '25' : '26';
+                registro.salvarModelo = document.getElementById('salvarModeloCgo').checked;
+                registro.sugestaoUtilizada = !!registro.sugestaoCarregada;
+                registro.textoSugestao = document.getElementById('textoSugestaoCenarioCgo').textContent;
+                registro.valores = [...document.getElementById('formCenarioCgo').querySelectorAll('input, select, textarea')]
+                    .filter(campo => campo.id).map(campo => ({ id: campo.id, value: campo.value, checked: campo.checked }));
+                registro.mensagem = 'Dados preenchidos; aguardando revisão e confirmação.';
+                const proximo = contexto.selecionados.find(id => !contexto.pacote.registros[id].payload);
+                if (proximo) diagnosticoCgoEditarCriacao(proximo);
+                else diagnosticoCgoMostrarRevisaoCriacao();
+            }
+
+            function diagnosticoCgoMostrarRevisaoCriacao() {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || !contexto.formulario || diagnosticoCgoLoteCriacaoAtivo) return;
+                const pendentes = contexto.selecionados.map(id => contexto.pacote.registros[id])
+                    .filter(registro => registro && registro.fase === 'formulario' && registro.payload);
+                const bloqueado = Object.values(contexto.pacote.registros).some(registro =>
+                    ['indeterminado', 'pendente', 'indeterminadoVinculo'].includes(registro.fase));
+                const revisao = document.getElementById('revisaoCriacaoMultiplaCgo');
+                contexto.formulario.ferramenta.classList.add('hidden');
+                document.getElementById('sugestaoCenarioCgo').classList.add('hidden');
+                document.getElementById('aplicarModeloTardioCgo').classList.add('hidden');
+                revisao.classList.remove('hidden');
+                revisao.innerHTML = pendentes.length ? '<h6 class="font-bold text-white">Revise cada payload antes de confirmar</h6>' +
+                    pendentes.map(registro => `<details open class="mt-3 rounded-lg border border-slate-700 p-3"><summary class="cursor-pointer font-bold">${escapeHtml(diagnosticoCgoNomeImposto(registro.imposto))}</summary><pre class="mt-2 max-h-[360px] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-slate-950 p-3 text-xs text-slate-200">${escapeHtml(JSON.stringify(registro.payload, null, 2))}</pre><button type="button" class="mt-2 rounded-lg border border-slate-600 px-3 py-2 text-sm" onclick="diagnosticoCgoEditarCriacao('${registro.imposto}')">Editar ${escapeHtml(diagnosticoCgoNomeImposto(registro.imposto))}</button></details>`).join('') +
+                    (bloqueado ? '<p class="mt-3 text-sm text-amber-200">Confira e resolva o resultado pendente ou indeterminado acima antes de continuar.</p>' : '') +
+                    `<button type="button" class="imendes-btn mt-4 rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-40" onclick="confirmarCriacoesDiagnosticoCgo()" ${bloqueado ? 'disabled' : ''}>Confirmar criação dos cenários</button>`
+                    : '<p class="text-sm text-slate-300">Não há cenários pendentes de envio.</p>';
+                atualizarPainelCriacaoDiagnosticoCgo();
+            }
+
+            async function confirmarCriacoesDiagnosticoCgo() {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || !contexto.formulario || diagnosticoCgoLoteCriacaoAtivo || !perfilPodeUsarCenarioCgo()) return;
+                if (diagnosticoCgoCriacaoOcupada) {
+                    document.getElementById('statusCriacaoDiagnosticoCgo').textContent = 'Aguarde a verificação de vínculos antes de criar cenários.';
+                    return;
+                }
+                if (Object.values(contexto.pacote.registros).some(registro =>
+                    ['indeterminado', 'pendente', 'indeterminadoVinculo'].includes(registro.fase))) {
+                    document.getElementById('statusCriacaoDiagnosticoCgo').textContent =
+                        'Confira e resolva o resultado pendente ou indeterminado antes de criar outros cenários.';
+                    return;
+                }
+                const pendentes = contexto.selecionados.map(id => contexto.pacote.registros[id])
+                    .filter(registro => registro && registro.fase === 'formulario' && registro.payload);
+                if (!pendentes.length || !confirm(`Confirma a criação de ${pendentes.length} cenário(s) no cliente selecionado? Confira os payloads e não repita sem verificar o ERP.`)) return;
+                diagnosticoCgoLoteCriacaoAtivo = true;
+                contexto.pacote.progressoCriacao = { impostos: pendentes.map(registro => registro.imposto), atual: pendentes[0].imposto, emAndamento: true };
+                document.getElementById('revisaoCriacaoMultiplaCgo').classList.add('hidden');
+                try {
+                    for (const registro of pendentes) {
+                        if (contexto.cancelada) break;
+                        contexto.registro = registro;
+                        contexto.pacote.progressoCriacao.atual = registro.imposto;
+                        atualizarPainelCriacaoDiagnosticoCgo();
+                        registro.valores.forEach(item => {
+                            const campo = document.getElementById(item.id);
+                            campo.value = item.value;
+                            campo.checked = item.checked;
+                        });
+                        document.getElementById('selectClienteCenarioCgo').value = registro.clienteId;
+                        document.getElementById('cenarioCgoCodigoCclass').value = registro.classe;
+                        document.getElementById('cenarioCgoValores').value = registro.cgos.join('\n');
+                        document.getElementById('cenarioCgoIdImposto').value = registro.imposto;
+                        cenarioCgoResultadoIndeterminado = false;
+                        cenarioCgoRevisao = { clienteId: registro.clienteId, payload: registro.payload, serializado: JSON.stringify(registro.payload, null, 2) };
+                        await confirmarCadastroCenarioCgo(true);
+                        if (!['concluido', 'falhaVinculo'].includes(registro.fase)) break;
+                    }
+                } finally {
+                    diagnosticoCgoLoteCriacaoAtivo = false;
+                    contexto.pacote.progressoCriacao.emAndamento = false;
+                    if (contexto.cancelada) fecharCriacaoDiagnosticoCgo();
+                    else if (diagnosticoCgoCriacaoAtiva === contexto) diagnosticoCgoMostrarRevisaoCriacao();
+                }
+            }
+
+            async function diagnosticoCgoConfirmarAusenciaCriacao(registro) {
+                const resposta = await vinculoCgoComTimeout(fetchHibrido('listar_cenarios', registro.clienteId, { pageSize: 10000 }));
+                if (!resposta || resposta.erro) throw new Error([resposta && resposta.erro, resposta && resposta.detalhes].filter(Boolean).join(' ') || 'Resposta inválida.');
+                const cenarios = diagnosticoCgoExtrairCenarios(resposta);
+                let wrapper = resposta;
+                for (let i = 0; i < 6 && wrapper && !Array.isArray(wrapper) && typeof wrapper === 'object'; i++) {
+                    if (wrapper.hasNext === true || wrapper.hasNext === 'true' || wrapper.hasMore === true || wrapper.hasMore === 'true' || wrapper.nextPage || wrapper.next ||
+                        (Number(wrapper.total) > cenarios.length) || (Number(wrapper.totalCount) > cenarios.length)) {
+                        throw new Error('A lista de cenários está paginada ou incompleta. Não é seguro criar outro cenário.');
+                    }
+                    wrapper = ['items', 'data', 'dados', 'cenarios'].map(chave => wrapper[chave]).find(valor => valor && typeof valor === 'object');
+                }
+                if (cenarios.length >= 10000) throw new Error('A lista pode estar truncada em 10.000 cenários. Não é seguro criar outro cenário.');
+                for (const c of cenarios) {
+                    if (!c || c.codigoClassTrib === undefined || c.codigoClassTrib === null) continue;
+                    const codigo = String(c.codigoClassTrib).trim();
+                    const equivalenciaNumerica = typeof c.codigoClassTrib === 'number' && /^\d+$/.test(registro.classe) &&
+                        codigo.replace(/^0+/, '') === registro.classe.replace(/^0+/, '');
+                    if (equivalenciaNumerica && codigo !== registro.classe) {
+                        throw new Error('A API retornou uma classificação numérica potencialmente equivalente. Confira no ERP antes de criar.');
+                    }
+                    if (codigo !== registro.classe) continue;
+                    const imposto = String(c.idImposto === undefined || c.idImposto === null ? '' : c.idImposto).trim();
+                    if (!['1', '2', '3'].includes(imposto)) throw new Error('Existe cenário com imposto não identificado para este cClassTrib. Confira no ERP.');
+                    if (imposto === registro.imposto) {
+                        throw new Error(`Já existe cenário de ${diagnosticoCgoNomeImposto(imposto)} para este cClassTrib. Execute novamente o diagnóstico.`);
+                    }
+                }
+            }
+
+            function diagnosticoCgoValidarPayloadCriacao(payload, clienteId) {
+                if (!diagnosticoCgoCriacaoAtiva) return;
+                const registro = diagnosticoCgoCriacaoAtiva.registro;
+                const imposto = payload.cenarioImposto || payload;
+                const cgos = payload.cenarioCondicaoItem.map(item => item.valor);
+                if (!registro || clienteId !== registro.clienteId || imposto.codigoTribCclassTrib !== registro.classe ||
+                    String(imposto.idImposto) !== registro.imposto ||
+                    JSON.stringify(cgos) !== JSON.stringify(registro.cgos)) {
+                    throw Object.assign(new Error('Cliente, cClassTrib e CGOs devem corresponder ao grupo do diagnóstico.'),
+                        { campos: ['cenarioCgoCodigoCclass', 'cenarioCgoValores'] });
+                }
+            }
+
+            async function verificarCriacaoDiagnosticoCgo(repetir) {
+                const contexto = diagnosticoCgoCriacaoAtiva;
+                if (!contexto || !contexto.registro || diagnosticoCgoCriacaoOcupada || !perfilPodeUsarCenarioCgo()) return;
+                const registro = contexto.registro;
+                if (!/^\d+$/.test(String(registro.idCenario || '')) ||
+                    !['criado', 'pendente', 'falhaVinculo', 'indeterminadoVinculo'].includes(registro.fase)) return;
+                if (repetir && registro.exigeConferencia &&
+                    !confirm('O resultado anterior está pendente ou indeterminado. Você já conferiu o cenário e os vínculos no ERP e deseja verificar novamente?')) return;
+                diagnosticoCgoCriacaoOcupada = true;
+                const tokenSessao = localStorage.getItem('imendes_token') || '';
+                let envioIniciado = false;
+                registro.mensagem = `Consultando o cenário ${registro.idCenario} e os CGOs no ERP.`;
+                atualizarPainelCriacaoDiagnosticoCgo();
+                try {
+                    const consultar = async () => {
+                        const resposta = await vinculoCgoComTimeout(fetchHibrido('consultar_cenario_cgo', registro.clienteId, { idCenario: String(registro.idCenario) }));
+                        if (!resposta || resposta.erro) throw new Error([resposta && resposta.erro, resposta && resposta.detalhes].filter(Boolean).join(' ') || 'Resposta inválida.');
+                        const detalhe = resposta.dados;
+                        if (!detalhe || typeof detalhe !== 'object' || !Array.isArray(detalhe.cenarioCondicaoItem) ||
+                            detalhe.cenarioCondicaoItem.some(item => !item || typeof item !== 'object' || typeof item.identificador !== 'string' ||
+                                !item.identificador.trim() || !['string', 'number'].includes(typeof item.valor) || !String(item.valor).trim()) ||
+                            String(detalhe.idCenario).trim() !== String(registro.idCenario) ||
+                            String(detalhe.codigoClassTrib || '').trim() !== registro.classe ||
+                            String(detalhe.idImposto).trim() !== registro.imposto) {
+                            throw new Error('O retorno não confirma o ID, a classificação, o imposto e as condições do cenário criado.');
+                        }
+                        return detalhe;
+                    };
+                    let detalhe = await consultar();
+                    registro.criacaoConfirmada = true;
+                    let faltantes = registro.cgos.filter(cgo => !vinculoCgoExistente(detalhe, cgo));
+                    if (!faltantes.length) {
+                        registro.fase = 'concluido';
+                        registro.exigeConferencia = false;
+                        registro.mensagem = `Cenário ${registro.idCenario} criado e vínculo de todos os CGOs confirmado no ERP.`;
+                    } else if (!diagnosticoCgoCenarioApto(detalhe, registro.classe)) {
+                        registro.fase = 'falhaVinculo';
+                        registro.exigeConferencia = false;
+                        registro.mensagem = `Cenário ${registro.idCenario} criado, mas os CGOs ${faltantes.join(', ')} não foram vinculados. O vínculo automático exige IBS/CBS ativo e validade final a partir de 2033.`;
+                    } else {
+                        if (!perfilPodeUsarCenarioCgo() || tokenSessao !== (localStorage.getItem('imendes_token') || '') || contexto.cancelada) {
+                            throw new Error('A sessão mudou. Nenhum vínculo adicional foi enviado.');
+                        }
+                        registro.mensagem = `Cenário ${registro.idCenario} criado. Vinculando somente os CGOs ainda ausentes.`;
+                        atualizarPainelCriacaoDiagnosticoCgo();
+                        let resposta;
+                        envioIniciado = true;
+                        registro.exigeConferencia = true;
+                        try {
+                            resposta = await vinculoCgoComTimeout(fetchHibrido('vincular_cgos_cenario', registro.clienteId, {
+                                idCenario: String(registro.idCenario), codigoClassTrib: registro.classe, idImposto: registro.imposto,
+                                cgos: faltantes, qtdCgos: faltantes.length, codigoTribCclassTrib: registro.classe, tipoImposto: registro.imposto
+                            }, 'POST'));
+                        } catch (erro) {
+                            resposta = { erro: erro.message, resultadoIndeterminado: true };
+                        }
+                        if (!resposta || resposta.sucesso !== true || resposta.erro || resposta.processamentoPendente || Number(resposta.statusCode) >= 400) {
+                            const incerto = !resposta || (resposta.sucesso === true && (Boolean(resposta.erro) || Number(resposta.statusCode) >= 400)) ||
+                                (resposta.sucesso !== true && !resposta.erro) ||
+                                resposta.resultadoIndeterminado === true || resposta.processamentoPendente || Number(resposta.statusCode) >= 500;
+                            registro.fase = incerto ? 'indeterminadoVinculo' : 'falhaVinculo';
+                            registro.exigeConferencia = incerto;
+                            registro.mensagem = `Cenário ${registro.idCenario} criado, mas o vínculo dos CGOs ${faltantes.join(', ')} ${incerto ? 'não pôde ser confirmado; confira o ERP antes de repetir' : 'falhou'}. ${[resposta && resposta.erro, resposta && resposta.detalhes].filter(Boolean).join(' ')}`.trim();
+                        } else {
+                            detalhe = await consultar();
+                            faltantes = registro.cgos.filter(cgo => !vinculoCgoExistente(detalhe, cgo));
+                            if (faltantes.length) {
+                                registro.fase = 'indeterminadoVinculo';
+                                registro.exigeConferencia = true;
+                                registro.mensagem = `Cenário ${registro.idCenario} criado, mas o vínculo dos CGOs ${faltantes.join(', ')} ainda não foi confirmado. Confira no ERP antes de repetir.`;
+                            } else {
+                                registro.fase = 'concluido';
+                                registro.exigeConferencia = false;
+                                registro.mensagem = `Cenário ${registro.idCenario} criado e vínculo de todos os CGOs confirmado no ERP.`;
+                            }
+                        }
+                    }
+                } catch (erro) {
+                    registro.fase = !registro.criacaoConfirmada ? 'pendente' : (envioIniciado ? 'indeterminadoVinculo' : 'falhaVinculo');
+                    registro.mensagem = !registro.criacaoConfirmada
+                        ? `A criação do cenário ${registro.idCenario} ainda não foi confirmada: ${erro.message}. Confira o ERP antes de verificar novamente.`
+                        : `Cenário ${registro.idCenario} criado, mas não foi possível confirmar os vínculos: ${erro.message}. ${envioIniciado ? 'Confira o ERP antes de repetir. ' : ''}Tente novamente apenas a verificação/vinculação.`;
+                    if (envioIniciado) registro.exigeConferencia = true;
+                } finally {
+                    diagnosticoCgoCriacaoOcupada = false;
+                    if (diagnosticoCgoCriacaoAtiva === contexto) atualizarPainelCriacaoDiagnosticoCgo();
+                    if (contexto.cancelada && !cenarioCgoEnvioAtivo && !diagnosticoCgoLoteCriacaoAtivo) fecharCriacaoDiagnosticoCgo();
+                }
             }
 
             function invalidarRevisaoCenarioCgo() {
@@ -4835,6 +6310,11 @@
                 const clienteId = document.getElementById('selectClienteCenarioCgo').value;
                 try {
                     const payload = coletarPayloadCenarioCgo();
+                    if (diagnosticoCgoCriacaoAtiva && (!diagnosticoCgoCriacaoAtiva.registro ||
+                        diagnosticoCgoCriacaoAtiva.registro.fase !== 'formulario' || diagnosticoCgoLoteCriacaoAtivo || diagnosticoCgoCriacaoOcupada)) {
+                        throw new Error('O cenário já foi enviado. Utilize apenas a verificação de vínculo.');
+                    }
+                    diagnosticoCgoValidarPayloadCriacao(payload, clienteId);
                     const cliente = bdClientes[clienteId];
                     if (!cliente) {
                         throw Object.assign(new Error('Selecione um cliente válido.'), { campos: ['selectClienteCenarioCgo'] });
@@ -4844,6 +6324,10 @@
                             { campos: ['selectClienteCenarioCgo'] });
                     }
                     marcarCamposInvalidosCenarioCgo([]);
+                    if (diagnosticoCgoCriacaoAtiva) {
+                        diagnosticoCgoSalvarPayload(payload);
+                        return;
+                    }
                     const serializado = JSON.stringify(payload, null, 2);
                     if (cenarioCgoCadastroConcluido && cenarioCgoRevisao &&
                         cenarioCgoRevisao.clienteId === clienteId && cenarioCgoRevisao.serializado === serializado) {
@@ -4853,6 +6337,7 @@
                     cenarioCgoRevisao = { clienteId, payload, serializado };
                     document.getElementById('previewCenarioCgo').textContent = serializado;
                     document.getElementById('revisaoCenarioCgo').classList.remove('hidden');
+                    if (diagnosticoCgoCriacaoAtiva) document.getElementById('revisaoCenarioCgo').open = true;
                     document.getElementById('btnConfirmarCenarioCgo').classList.remove('hidden');
                     document.getElementById('cenarioCgoConferidoContainer').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
                     document.getElementById('statusCenarioCgo').textContent = 'Confira o cliente e o payload. A confirmação enviará um único cenário com todos os CGOs listados.';
@@ -4869,11 +6354,12 @@
                 const botao = document.getElementById('btnConfirmarCenarioCgo');
                 botao.textContent = cenarioCgoResultadoIndeterminado
                     ? 'Confirmar nova tentativa após conferência'
-                    : 'Confirmar e cadastrar';
+                    : (diagnosticoCgoCriacaoAtiva ? 'Confirmar criação' : 'Confirmar e cadastrar');
             }
 
-            async function confirmarCadastroCenarioCgo() {
+            async function confirmarCadastroCenarioCgo(confirmadoEmLote = false) {
                 if (cenarioCgoEnvioAtivo || !cenarioCgoRevisao || !perfilPodeUsarCenarioCgo()) return;
+                if (diagnosticoCgoCriacaoAtiva && (!confirmadoEmLote || !diagnosticoCgoLoteCriacaoAtivo)) return;
                 if (cenarioCgoRevisao.clienteId !== document.getElementById('selectClienteCenarioCgo').value) {
                     invalidarRevisaoCenarioCgo();
                     return;
@@ -4887,22 +6373,64 @@
                     document.getElementById('statusCenarioCgo').textContent = 'Cadastro indisponível: selecione um cliente acessível pelo modo nuvem.';
                     return;
                 }
-                if (!confirm('Confirma o cadastro de um cenário no cliente selecionado? Após o envio, não repita a operação sem conferir o ERP.')) return;
+                if (!confirmadoEmLote && !confirm('Confirma o cadastro de um cenário no cliente selecionado? Após o envio, não repita a operação sem conferir o ERP.')) return;
                 const clienteId = cenarioCgoRevisao.clienteId;
                 const payload = cenarioCgoRevisao.payload;
                 const authToken = localStorage.getItem('imendes_token') || '';
+                const criacaoDiagnostico = diagnosticoCgoCriacaoAtiva;
+                if (criacaoDiagnostico) {
+                    try {
+                        diagnosticoCgoValidarPayloadCriacao(payload, clienteId);
+                        if (!['formulario', 'indeterminado'].includes(criacaoDiagnostico.registro.fase) ||
+                            JSON.stringify(coletarPayloadCenarioCgo(), null, 2) !== cenarioCgoRevisao.serializado) {
+                            throw new Error('Os dados foram alterados ou o cenário já foi enviado. Revise novamente.');
+                        }
+                    } catch (erro) {
+                        document.getElementById('statusCenarioCgo').textContent = erro.message;
+                        criacaoDiagnostico.registro.mensagem = `Criação não enviada: ${erro.message}`;
+                        return;
+                    }
+                }
                 const detalhesAuditoria = {
                     qtdCgos: payload.cenarioCondicaoItem.length,
                     codigoTribCclassTrib: payload.cenarioImposto
                         ? payload.cenarioImposto.codigoTribCclassTrib
                         : payload.codigoTribCclassTrib,
-                    modoExecucao: 'nuvem'
+                    modoExecucao: 'nuvem',
+                    sugestaoUtilizada: !!(criacaoDiagnostico && criacaoDiagnostico.registro.sugestaoUtilizada)
                 };
-                if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, 'navegador', 'inicio') === false) return;
-
                 cenarioCgoEnvioAtivo = true;
-                cenarioCgoResultadoIndeterminado = false;
                 document.getElementById('camposCenarioCgo').disabled = true;
+                if (criacaoDiagnostico) {
+                    document.getElementById('statusCenarioCgo').textContent = 'Confirmando que não existe cenário para o cClassTrib...';
+                    criacaoDiagnostico.registro.mensagem = 'Confirmando no ERP se o cenário já existe.';
+                    atualizarPainelCriacaoDiagnosticoCgo();
+                    try {
+                        await diagnosticoCgoConfirmarAusenciaCriacao(criacaoDiagnostico.registro);
+                        if (!perfilPodeUsarCenarioCgo() || authToken !== (localStorage.getItem('imendes_token') || '') || criacaoDiagnostico.cancelada) {
+                            throw new Error('A sessão mudou. Faça login e execute novamente o diagnóstico.');
+                        }
+                    } catch (erro) {
+                        document.getElementById('statusCenarioCgo').textContent = `Criação não enviada: ${erro.message}`;
+                        criacaoDiagnostico.registro.mensagem = document.getElementById('statusCenarioCgo').textContent;
+                        cenarioCgoEnvioAtivo = false;
+                        document.getElementById('camposCenarioCgo').disabled = false;
+                        if (criacaoDiagnostico.cancelada && !diagnosticoCgoLoteCriacaoAtivo) fecharCriacaoDiagnosticoCgo();
+                        return;
+                    }
+                }
+                if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, 'navegador', 'inicio') === false) {
+                    if (criacaoDiagnostico) criacaoDiagnostico.registro.mensagem = 'Criação não enviada: não foi possível registrar a auditoria.';
+                    cenarioCgoEnvioAtivo = false;
+                    document.getElementById('camposCenarioCgo').disabled = false;
+                    return;
+                }
+                cenarioCgoResultadoIndeterminado = false;
+                if (criacaoDiagnostico) {
+                    criacaoDiagnostico.registro.fase = 'enviando';
+                    criacaoDiagnostico.registro.mensagem = 'Enviando cenário ao ERP.';
+                    atualizarPainelCriacaoDiagnosticoCgo();
+                }
                 document.getElementById('statusCenarioCgo').textContent = 'Enviando ao Consinco. Não feche a tela nem repita o envio.';
                 const iniciadoEm = Date.now();
                 const controller = new AbortController();
@@ -4912,17 +6440,20 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         signal: controller.signal,
-                        body: JSON.stringify({ action: 'cadastrar_cenario_cgo', authToken, cliente: clienteId, payload })
+                        body: JSON.stringify({ action: 'cadastrar_cenario_cgo', authToken, cliente: clienteId, payload,
+                            sugestaoUtilizada: detalhesAuditoria.sugestaoUtilizada })
                     });
                     if (!response.ok) throw new Error('Resposta HTTP ' + response.status + ' do Inspector.');
                     const resultado = await response.json();
                     if (tratarSessaoExpirada(resultado, 'cadastrar_cenario_cgo', clienteId, detalhesAuditoria)) {
                         document.getElementById('statusCenarioCgo').textContent = 'Sessão expirada. Faça login novamente; nenhuma confirmação de cadastro foi recebida.';
                         cenarioCgoRevisao = null;
+                        if (criacaoDiagnostico) criacaoDiagnostico.registro.fase = 'formulario';
                         return;
                     }
-                    if (resultado.sucesso !== true) {
-                        cenarioCgoResultadoIndeterminado = resultado.resultadoIndeterminado === true || Number(resultado.statusCode) >= 500;
+                    if (resultado.sucesso !== true || resultado.erro || Number(resultado.statusCode) >= 400) {
+                        cenarioCgoResultadoIndeterminado = resultado.resultadoIndeterminado === true ||
+                            Number(resultado.statusCode) >= 500 || !resultado.erro || resultado.sucesso === true;
                         cenarioCgoRevisao = cenarioCgoResultadoIndeterminado ? cenarioCgoRevisao : null;
                         document.getElementById('btnConfirmarCenarioCgo').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
                         document.getElementById('cenarioCgoConferidoContainer').classList.toggle('hidden', !cenarioCgoResultadoIndeterminado);
@@ -4930,6 +6461,11 @@
                         document.getElementById('statusCenarioCgo').textContent = cenarioCgoResultadoIndeterminado
                             ? mensagem + ' Resultado indeterminado: confira no ERP antes de autorizar nova tentativa.'
                             : mensagem;
+                        if (criacaoDiagnostico) {
+                            criacaoDiagnostico.registro.fase = cenarioCgoResultadoIndeterminado ? 'indeterminado' : 'formulario';
+                            criacaoDiagnostico.registro.mensagem = document.getElementById('statusCenarioCgo').textContent;
+                            atualizarPainelCriacaoDiagnosticoCgo();
+                        }
                         registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
                         return;
                     }
@@ -4942,20 +6478,64 @@
                         : 'Cadastro confirmado pelo Consinco (HTTP ' + resultado.statusCode + ').';
                     const avisoAuditoria = resultado.avisoAuditoria ? ' ' + resultado.avisoAuditoria : '';
                     document.getElementById('statusCenarioCgo').textContent = mensagem + id + ' A precedência fiscal ainda requer homologação.' + avisoAuditoria;
+                    if (criacaoDiagnostico) {
+                        const registro = criacaoDiagnostico.registro;
+                        const imposto = payload.cenarioImposto || payload;
+                        registro.idCenario = String(resultado.idCenario === undefined || resultado.idCenario === null ? '' : resultado.idCenario).trim();
+                        registro.imposto = String(imposto.idImposto);
+                        const pendente = resultado.processamentoPendente || Number(resultado.statusCode) === 202;
+                        registro.criacaoConfirmada = !pendente;
+                        registro.fase = pendente ? 'pendente' : 'criado';
+                        registro.exigeConferencia = !!pendente;
+                        registro.mensagem = !/^\d+$/.test(registro.idCenario)
+                            ? 'A API aceitou a criação, mas não informou um ID de cenário válido. Confira no ERP; não crie outro cenário nem envie vínculos automaticamente.'
+                            : (pendente
+                                ? `A criação do cenário ${registro.idCenario} está pendente (HTTP 202). Confira no ERP antes de verificar os vínculos.`
+                                : `Cenário ${registro.idCenario} criado. Conferindo os vínculos dos CGOs.`);
+                        atualizarPainelCriacaoDiagnosticoCgo();
+                    }
                     registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+                    if (criacaoDiagnostico) {
+                        const registro = criacaoDiagnostico.registro;
+                        if (!resultado.processamentoPendente && [200, 201, 204].includes(Number(resultado.statusCode)) && registro.salvarModelo) {
+                            if (!criacaoDiagnostico.cancelada && authToken === (localStorage.getItem('imendes_token') || '')) {
+                                salvarModeloCriacaoCgo(criacaoDiagnostico, registro);
+                            } else {
+                                registro.avisoModelo = 'A sessão mudou; a sugestão não foi salva.';
+                                atualizarPainelCriacaoDiagnosticoCgo();
+                            }
+                        }
+                        if (registro.criacaoConfirmada && /^\d+$/.test(registro.idCenario) && !criacaoDiagnostico.cancelada) {
+                            await verificarCriacaoDiagnosticoCgo(false);
+                        }
+                    }
                 } catch (erro) {
+                    if (criacaoDiagnostico && !['formulario', 'enviando', 'indeterminado'].includes(criacaoDiagnostico.registro.fase)) {
+                        const registro = criacaoDiagnostico.registro;
+                        if (registro.criacaoConfirmada) registro.fase = 'falhaVinculo';
+                        registro.mensagem = `O resultado da criação foi recebido, mas não foi possível concluir o acompanhamento: ${erro.message}. Confira o ERP e não recrie o cenário.`;
+                        atualizarPainelCriacaoDiagnosticoCgo();
+                        return;
+                    }
                     cenarioCgoResultadoIndeterminado = true;
                     document.getElementById('btnConfirmarCenarioCgo').textContent = 'Confirmar nova tentativa após conferência';
                     document.getElementById('btnConfirmarCenarioCgo').classList.remove('hidden');
                     document.getElementById('cenarioCgoConferidoContainer').classList.remove('hidden');
                     document.getElementById('statusCenarioCgo').textContent = 'Não foi possível confirmar o resultado (' + erro.message + '). Confira o ERP antes de autorizar nova tentativa; não reenviaremos automaticamente.';
+                    if (criacaoDiagnostico) {
+                        criacaoDiagnostico.registro.fase = 'indeterminado';
+                        criacaoDiagnostico.registro.mensagem = document.getElementById('statusCenarioCgo').textContent;
+                        atualizarPainelCriacaoDiagnosticoCgo();
+                    }
                     registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: false, resultadoIndeterminado: true }, 'navegador', 'conclusao', Date.now() - iniciadoEm);
                 } finally {
                     clearTimeout(timeout);
                     cenarioCgoEnvioAtivo = false;
-                    document.getElementById('camposCenarioCgo').disabled = false;
+                    document.getElementById('camposCenarioCgo').disabled = !!(criacaoDiagnostico &&
+                        !['formulario', 'indeterminado'].includes(criacaoDiagnostico.registro.fase));
                     document.getElementById('cenarioCgoConferido').checked = false;
                     if (cenarioCgoResultadoIndeterminado) atualizarConfirmacaoCenarioCgo();
+                    if (criacaoDiagnostico && criacaoDiagnostico.cancelada && !diagnosticoCgoLoteCriacaoAtivo) fecharCriacaoDiagnosticoCgo();
                 }
             }
 
