@@ -1099,7 +1099,7 @@
                     <h4 class="text-white font-bold">Cadastro de cenário da Reforma Tributária por CGO</h4>
                     <p class="text-sm text-slate-300">Cria um cenário para o cliente selecionado, com o cClasTrib informado e todos os CGOs listados. Não altera o cClasTrib do produto.</p>
                     <div class="cgo-aviso">
-                        A precedência do cenário sobre a classificação do produto precisa ser confirmada em homologação Consinco. O payload da API não possui campo explícito de prioridade. Clientes em modo VPN ainda não são suportados por esta primeira entrega.
+                        A precedência do cenário sobre a classificação do produto precisa ser confirmada em homologação Consinco. O payload da API não possui campo explícito de prioridade. Clientes VPN exigem conexão à rede do cliente e acesso do navegador à API.
                     </div>
                     <p class="cgo-legenda">Campos marcados com <span class="cgo-obrigatorio">*</span> são obrigatórios. Campos opcionais vazios são enviados como <code>null</code>.</p>
                     <form id="formCenarioCgo" novalidate onsubmit="event.preventDefault(); revisarCadastroCenarioCgo()">
@@ -1324,6 +1324,7 @@
                     </section>
                     <section id="painelVinculoCgo" class="hidden rounded-xl border border-slate-700 bg-slate-900 p-4">
                         <h5 class="text-white font-bold">Vinculação de CGOs em cenários</h5>
+                        <p class="mt-2 text-xs text-slate-300">Cenários genéricos não permitem vinculação de CGOs e serão excluídos da seleção.</p>
                         <p id="statusVinculoCgo" role="status" aria-live="polite" class="mt-2 text-sm text-slate-300"></p>
                         <div id="conteudoVinculoCgo" class="mt-3"></div>
                     </section>
@@ -2586,7 +2587,7 @@
             const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwqW5AZSYmrzfyhek_71RILVuKZRaZi1f5p5Ft1GvLjxJGFlDnI_LqXgNGMvoStj8otXA/exec";
             
             // VERSÃO FRONT ATUALIZADA - MODO HÍBRIDO
-            const VERSAO_FRONT = "v5.58.1";
+            const VERSAO_FRONT = "v5.60.0";
             // Launchers hospedados no GitHub - atualizam o HTML e o servico local.
             const URL_LAUNCHER_BAT = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.bat";
             const URL_LAUNCHER_SH = "https://raw.githubusercontent.com/luanmanini-im/c5-inspector/main/Inspector_Launcher.sh";
@@ -2629,7 +2630,7 @@
                 for (const campo of ['sku', 'ean', 'idFamilia', 'idDivisao', 'idTributacao', 'novoIdTributacao',
                     'idCenario', 'idCenarioAntigo', 'novoIdCenario', 'tipoImposto', 'valorIpi', 'skus',
                     'familias', 'page', 'titulo', 'status', 'dataInicio', 'arquivo', 'linhas', 'quantidade',
-                    'qtdCgos', 'codigoTribCclassTrib', 'modoExecucao', 'sistema', 'aba', 'view', 'tipo', 'etapa',
+                    'qtdCgos', 'codigoTribCclassTrib', 'modoExecucao', 'sugestaoUtilizada', 'sistema', 'aba', 'view', 'tipo', 'etapa',
                     'idRegimeTributacao', 'idRegTributacao', 'ufEmpresa', 'ufClienteFornecedor',
                     'clienteOrigem', 'idTributacaoOrigem']) {
                     if (parametros[campo] !== undefined) detalhes[campo] = String(parametros[campo]).slice(0, 2000);
@@ -3685,6 +3686,20 @@
                                     const cgos = parametrosAdicionais.cgos;
                                     if (!Array.isArray(cgos) || !cgos.length || cgos.some(cgo => typeof cgo !== 'string' || !cgo.trim() || cgo !== cgo.trim()) || new Set(cgos).size !== cgos.length) {
                                         return { erro: 'Lista de CGOs inválida.' };
+                                    }
+                                    let detalhe;
+                                    try {
+                                        const verificacao = await fetch(urlLocal, { method: 'GET', headers: { Authorization: `Bearer ${token}` } });
+                                        if (!verificacao.ok) throw new Error('HTTP ' + verificacao.status);
+                                        detalhe = await verificacao.json();
+                                        if (!detalhe || typeof detalhe !== 'object' || Array.isArray(detalhe) || String(detalhe.idCenario).trim() !== id) {
+                                            throw new Error('Resposta do cenário inválida.');
+                                        }
+                                    } catch (erro) {
+                                        return { erro: 'Não foi possível verificar o cenário antes da vinculação. Nenhum vínculo foi enviado.', detalhes: erro.message };
+                                    }
+                                    if (cenarioCgoGenerico(detalhe)) {
+                                        return { erro: `O cenário ${id} é genérico e não permite vinculação de CGOs. Nenhum vínculo foi enviado.` };
                                     }
                                     urlLocal += '/condicoes';
                                     fetchOptions.method = 'POST';
@@ -4917,6 +4932,10 @@
                 return correspondencia ? Number(correspondencia[1]) : null;
             }
 
+            function cenarioCgoGenerico(cenario) {
+                return String(cenario.indCenarioGenerico || '').trim().toUpperCase() === 'S';
+            }
+
             function diagnosticoCgoCenarioApto(cenario, classe) {
                 return /^\d+$/.test(String(cenario.idCenario || '').trim()) &&
                     String(cenario.codigoClassTrib || '').trim() === classe &&
@@ -5266,7 +5285,8 @@
                     document.getElementById('statusDiagnosticoCgo').textContent = 'Cenários aptos ausentes ou IDs duplicados. Execute o diagnóstico novamente.';
                     return;
                 }
-                vinculoCgoEstado = { clienteId, classe: grupo.cClassTrib, cgos: grupo.cgos.slice(), cenarios, detalhes: new Map(), selecoes: [] };
+                vinculoCgoEstado = { clienteId, classe: grupo.cClassTrib, cgos: grupo.cgos.slice(),
+                    cenarios, candidatos: cenarios.slice(), detalhes: new Map(), selecoes: [], avisoGenericos: '' };
                 const painel = document.getElementById('painelVinculoCgo');
                 painel.classList.remove('hidden');
                 document.getElementById('statusVinculoCgo').textContent = `Cliente: ${bdClientes[clienteId].nome || clienteId}. Confira o grupo antes de consultar os vínculos.`;
@@ -5296,13 +5316,16 @@
                 }
             }
 
-            async function vinculoCgoConsultarDetalhe(cenario) {
+            async function vinculoCgoConsultarDetalhe(cenario, permitirGenerico = false) {
                 const resposta = await vinculoCgoComTimeout(fetchHibrido('consultar_cenario_cgo', vinculoCgoEstado.clienteId, { idCenario: String(cenario.idCenario).trim() }));
                 if (!resposta || resposta.erro) {
                     const mensagem = [resposta && resposta.erro, resposta && resposta.detalhes].filter(Boolean).join(' ') || 'Resposta inválida.';
                     throw new Error(`Cenário ${cenario.idCenario}: ${mensagem}`);
                 }
                 const detalhe = resposta.dados;
+                if (detalhe && typeof detalhe === 'object' && cenarioCgoGenerico(detalhe) && !permitirGenerico) {
+                    throw new Error(`O cenário ${cenario.idCenario} é genérico e não permite vinculação de CGOs.`);
+                }
                 if (!detalhe || typeof detalhe !== 'object' || !Array.isArray(detalhe.cenarioCondicaoItem) ||
                     detalhe.cenarioCondicaoItem.some(item => !item || typeof item !== 'object' || typeof item.identificador !== 'string' ||
                         !item.identificador.trim() || !['string', 'number'].includes(typeof item.valor) || !String(item.valor).trim()) ||
@@ -5332,10 +5355,21 @@
                 status.textContent = 'Consultando todos os cenários aptos. Nenhum vínculo será alterado nesta etapa.';
                 try {
                     const detalhes = new Map();
-                    for (const cenario of vinculoCgoEstado.cenarios) {
-                        detalhes.set(String(cenario.idCenario).trim(), await vinculoCgoConsultarDetalhe(cenario));
+                    for (const cenario of vinculoCgoEstado.candidatos) {
+                        detalhes.set(String(cenario.idCenario).trim(), await vinculoCgoConsultarDetalhe(cenario, true));
                     }
+                    const genericos = vinculoCgoEstado.candidatos.filter(cenario =>
+                        cenarioCgoGenerico(detalhes.get(String(cenario.idCenario).trim())));
+                    vinculoCgoEstado.cenarios = vinculoCgoEstado.candidatos.filter(cenario =>
+                        !cenarioCgoGenerico(detalhes.get(String(cenario.idCenario).trim())));
+                    vinculoCgoEstado.avisoGenericos = genericos.length
+                        ? `Cenário(s) genérico(s) ${genericos.map(cenario => cenario.idCenario).join(', ')} não permitem vinculação de CGOs e foram excluídos. ` : '';
                     vinculoCgoEstado.detalhes = detalhes;
+                    if (!['1', '2'].every(imposto => vinculoCgoEstado.cenarios.some(cenario => String(cenario.idImposto).trim() === imposto))) {
+                        status.textContent = vinculoCgoEstado.avisoGenericos +
+                            'Não há cenários não genéricos aptos de IBS e CBS para continuar. Nenhuma vinculação foi enviada.';
+                        return;
+                    }
                     vinculoCgoMostrarSelecao();
                 } catch (erro) {
                     status.textContent = `Consulta interrompida: ${erro.message}. Nenhuma vinculação foi enviada.`;
@@ -5366,7 +5400,8 @@
                     };
                     return [escapeHtml(cgo), opcoes('2'), opcoes('1')];
                 });
-                document.getElementById('statusVinculoCgo').textContent = 'Consultas concluídas. Escolha um cenário IBS e um CBS para cada CGO; vínculos existentes não serão reenviados.';
+                document.getElementById('statusVinculoCgo').textContent = estado.avisoGenericos +
+                    'Consultas concluídas. Escolha um cenário IBS e um CBS para cada CGO; vínculos existentes não serão reenviados.';
                 document.getElementById('conteudoVinculoCgo').innerHTML =
                     (existentes.length ? '<h6 class="mb-2 mt-3 font-bold text-emerald-300">Vínculos encontrados</h6>' +
                         vinculoCgoTabela(['CGO', 'Cenário', 'Data de inclusão', 'Usuário'], existentes) : '<p class="mb-3 text-sm text-slate-400">Nenhum vínculo existente encontrado para os CGOs deste grupo.</p>') +
@@ -6094,6 +6129,10 @@
                         registro.fase = 'concluido';
                         registro.exigeConferencia = false;
                         registro.mensagem = `Cenário ${registro.idCenario} criado e vínculo de todos os CGOs confirmado no ERP.`;
+                    } else if (cenarioCgoGenerico(detalhe)) {
+                        registro.fase = 'falhaVinculo';
+                        registro.exigeConferencia = false;
+                        registro.mensagem = `Cenário ${registro.idCenario} criado, mas é genérico; os CGOs ${faltantes.join(', ')} não podem ser vinculados automaticamente.`;
                     } else if (!diagnosticoCgoCenarioApto(detalhe, registro.classe)) {
                         registro.fase = 'falhaVinculo';
                         registro.exigeConferencia = false;
@@ -6319,10 +6358,6 @@
                     if (!cliente) {
                         throw Object.assign(new Error('Selecione um cliente válido.'), { campos: ['selectClienteCenarioCgo'] });
                     }
-                    if (cliente.modoVpn) {
-                        throw Object.assign(new Error('Cadastro indisponível: clientes em modo VPN ainda não são suportados. Não haverá envio pelo navegador.'),
-                            { campos: ['selectClienteCenarioCgo'] });
-                    }
                     marcarCamposInvalidosCenarioCgo([]);
                     if (diagnosticoCgoCriacaoAtiva) {
                         diagnosticoCgoSalvarPayload(payload);
@@ -6357,6 +6392,51 @@
                     : (diagnosticoCgoCriacaoAtiva ? 'Confirmar criação' : 'Confirmar e cadastrar');
             }
 
+            async function cadastrarCenarioCgoLocal(cliente, payload, authToken, contexto, signal) {
+                if (typeof cliente.urlBase !== 'string' || !cliente.urlBase.trim()) {
+                    return { erro: 'URL da API local não configurada. Nenhum cenário foi enviado.' };
+                }
+                let token;
+                try {
+                    token = await vinculoCgoComTimeout(autenticarLocal(cliente));
+                } catch (erro) {
+                    return { erro: 'Não foi possível autenticar na rede local. Nenhum cenário foi enviado.', detalhes: erro.message };
+                }
+                if (!token || signal.aborted || !perfilPodeUsarCenarioCgo() ||
+                    authToken !== (localStorage.getItem('imendes_token') || '') || (contexto && contexto.cancelada)) {
+                    return { erro: 'Sessão alterada ou tempo limite excedido. Nenhum cenário foi enviado.' };
+                }
+                const url = cliente.urlBase.replace(/\/+$/, '') + '/ConfiguradorCenariosTributariosAPI/api/v1/Cenarios';
+                const response = await fetch(url, {
+                    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload), signal
+                });
+                const texto = await response.text();
+                const statusCode = response.status;
+                if (![200, 201, 202, 204].includes(statusCode)) {
+                    return { erro: 'Consinco rejeitou o cadastro do cenário (HTTP ' + statusCode + ').',
+                        detalhes: texto.slice(0, 1000), statusCode, resultadoIndeterminado: statusCode >= 500 };
+                }
+                let dados = {};
+                if (texto) {
+                    try {
+                        dados = JSON.parse(texto);
+                    } catch (erro) {
+                        if (statusCode !== 202) return { erro: 'Resposta inesperada do Consinco. Confira o ERP antes de repetir.', statusCode, resultadoIndeterminado: true };
+                    }
+                    if (statusCode !== 202 && (!dados || typeof dados !== 'object' || Array.isArray(dados) ||
+                        dados.erro || dados.error || dados.sucesso === false)) {
+                        return { erro: 'O Consinco não confirmou o cadastro. Confira o ERP antes de repetir.', statusCode, resultadoIndeterminado: true };
+                    }
+                }
+                const resultado = { sucesso: true, statusCode, processamentoPendente: statusCode === 202 };
+                if (dados && typeof dados === 'object') {
+                    const id = dados.idCenario !== undefined ? dados.idCenario : dados.IdCenario;
+                    if (typeof id === 'string' || typeof id === 'number') resultado.idCenario = id;
+                }
+                return resultado;
+            }
+
             async function confirmarCadastroCenarioCgo(confirmadoEmLote = false) {
                 if (cenarioCgoEnvioAtivo || !cenarioCgoRevisao || !perfilPodeUsarCenarioCgo()) return;
                 if (diagnosticoCgoCriacaoAtiva && (!confirmadoEmLote || !diagnosticoCgoLoteCriacaoAtivo)) return;
@@ -6369,8 +6449,8 @@
                     return;
                 }
                 const cliente = bdClientes[cenarioCgoRevisao.clienteId];
-                if (!cliente || cliente.modoVpn) {
-                    document.getElementById('statusCenarioCgo').textContent = 'Cadastro indisponível: selecione um cliente acessível pelo modo nuvem.';
+                if (!cliente) {
+                    document.getElementById('statusCenarioCgo').textContent = 'Cadastro indisponível: selecione um cliente válido.';
                     return;
                 }
                 if (!confirmadoEmLote && !confirm('Confirma o cadastro de um cenário no cliente selecionado? Após o envio, não repita a operação sem conferir o ERP.')) return;
@@ -6396,7 +6476,7 @@
                     codigoTribCclassTrib: payload.cenarioImposto
                         ? payload.cenarioImposto.codigoTribCclassTrib
                         : payload.codigoTribCclassTrib,
-                    modoExecucao: 'nuvem',
+                    modoExecucao: cliente.modoVpn ? 'vpn' : 'nuvem',
                     sugestaoUtilizada: !!(criacaoDiagnostico && criacaoDiagnostico.registro.sugestaoUtilizada)
                 };
                 cenarioCgoEnvioAtivo = true;
@@ -6419,7 +6499,9 @@
                         return;
                     }
                 }
-                if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, 'navegador', 'inicio') === false) {
+                const origemAuditoria = cliente.modoVpn ? 'vpn' : 'navegador';
+                const usuarioAuditoria = localStorage.getItem('imendes_usuario');
+                if (registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: true }, origemAuditoria, 'inicio', 0, usuarioAuditoria) === false) {
                     if (criacaoDiagnostico) criacaoDiagnostico.registro.mensagem = 'Criação não enviada: não foi possível registrar a auditoria.';
                     cenarioCgoEnvioAtivo = false;
                     document.getElementById('camposCenarioCgo').disabled = false;
@@ -6436,15 +6518,20 @@
                 const controller = new AbortController();
                 const timeout = setTimeout(() => controller.abort(), 60000);
                 try {
-                    const response = await fetch(WEB_APP_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        signal: controller.signal,
-                        body: JSON.stringify({ action: 'cadastrar_cenario_cgo', authToken, cliente: clienteId, payload,
-                            sugestaoUtilizada: detalhesAuditoria.sugestaoUtilizada })
-                    });
-                    if (!response.ok) throw new Error('Resposta HTTP ' + response.status + ' do Inspector.');
-                    const resultado = await response.json();
+                    let resultado;
+                    if (cliente.modoVpn) {
+                        resultado = await cadastrarCenarioCgoLocal(cliente, payload, authToken, criacaoDiagnostico, controller.signal);
+                    } else {
+                        const response = await fetch(WEB_APP_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            signal: controller.signal,
+                            body: JSON.stringify({ action: 'cadastrar_cenario_cgo', authToken, cliente: clienteId, payload,
+                                sugestaoUtilizada: detalhesAuditoria.sugestaoUtilizada })
+                        });
+                        if (!response.ok) throw new Error('Resposta HTTP ' + response.status + ' do Inspector.');
+                        resultado = await response.json();
+                    }
                     if (tratarSessaoExpirada(resultado, 'cadastrar_cenario_cgo', clienteId, detalhesAuditoria)) {
                         document.getElementById('statusCenarioCgo').textContent = 'Sessão expirada. Faça login novamente; nenhuma confirmação de cadastro foi recebida.';
                         cenarioCgoRevisao = null;
@@ -6466,7 +6553,7 @@
                             criacaoDiagnostico.registro.mensagem = document.getElementById('statusCenarioCgo').textContent;
                             atualizarPainelCriacaoDiagnosticoCgo();
                         }
-                        registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+                        registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, origemAuditoria, 'conclusao', Date.now() - iniciadoEm, usuarioAuditoria);
                         return;
                     }
                     cenarioCgoCadastroConcluido = true;
@@ -6494,7 +6581,7 @@
                                 : `Cenário ${registro.idCenario} criado. Conferindo os vínculos dos CGOs.`);
                         atualizarPainelCriacaoDiagnosticoCgo();
                     }
-                    registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+                    registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, resultado, origemAuditoria, 'conclusao', Date.now() - iniciadoEm, usuarioAuditoria);
                     if (criacaoDiagnostico) {
                         const registro = criacaoDiagnostico.registro;
                         if (!resultado.processamentoPendente && [200, 201, 204].includes(Number(resultado.statusCode)) && registro.salvarModelo) {
@@ -6527,7 +6614,7 @@
                         criacaoDiagnostico.registro.mensagem = document.getElementById('statusCenarioCgo').textContent;
                         atualizarPainelCriacaoDiagnosticoCgo();
                     }
-                    registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: false, resultadoIndeterminado: true }, 'navegador', 'conclusao', Date.now() - iniciadoEm);
+                    registrarAtividadeLocal('cadastrar_cenario_cgo', clienteId, detalhesAuditoria, { sucesso: false, resultadoIndeterminado: true }, origemAuditoria, 'conclusao', Date.now() - iniciadoEm, usuarioAuditoria);
                 } finally {
                     clearTimeout(timeout);
                     cenarioCgoEnvioAtivo = false;
